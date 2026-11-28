@@ -2,11 +2,11 @@
 title: "Vagas Alocadas por Política Focalizada, 2009–2024"
 date: 2026-09-19
 categories: [CENSUP, Cotas, ProUni, FIES, Políticas Públicas]
-image: ../../posts/vagas-focalizadas/thumbnail.png
+image: ../../posts/vagas-focalizadas/fig-pt.png
 description: "Vagas de cotas, bolsas do ProUni e contratos do FIES como proporção da matrícula total no ensino superior brasileiro, e em números absolutos, 2009–2024."
 ---
 
-![](../../posts/vagas-focalizadas/thumbnail.png)
+![](../../posts/vagas-focalizadas/fig-pt.png)
 
 ## Visão Geral
 
@@ -61,7 +61,8 @@ Uma versão permanente (tag do Git + DOI no Zenodo) será linkada aqui assim que
 Rode estes scripts nesta ordem, a partir da raiz do projeto (cada um grava em `data-raw/`, de onde o seguinte lê):
 
 1. [`shared-pipeline/censup/001_Code_Download_Decompress_all_Public_CENSUP_data.R`](../../shared-pipeline/censup/001_Code_Download_Decompress_all_Public_CENSUP_data.R) — baixa e descompacta os microdados públicos do Censo da Educação Superior de 2009–2024 do INEP em `data-raw/INEP/CENSUP_Publico/<ano>/dados/`
-2. [`plot.R`](../../posts/vagas-focalizadas/plot.R) — agrega o arquivo `CADASTRO_CURSOS` de cada ano por setor (guardando o resultado em `data-raw/INEP/derived/censup_agg_vagas_focalizadas.rds`); grava a figura em `output/figures/vagas-focalizadas/` — compare com o `thumbnail.png` deste post
+2. [`plot.R`](../../posts/vagas-focalizadas/plot.R) — agrega o arquivo `CADASTRO_CURSOS` de cada ano por setor (guardando o resultado em `data-raw/INEP/derived/censup_agg_vagas_focalizadas.rds`); grava a figura em `output/figures/vagas-focalizadas-pt/` com `FIG_IDIOMA=pt` (padrão, a versão da dissertação) e em `output/figures/vagas-focalizadas/` com `FIG_IDIOMA=en`.
+   Compare com `fig-pt.png` e com `thumbnail.png`, a versão em inglês, deste post.
 
 A etapa upstream é Tier A e também é executada por [`shared-pipeline/build_public_data.R`](../../shared-pipeline/build_public_data.R).
 

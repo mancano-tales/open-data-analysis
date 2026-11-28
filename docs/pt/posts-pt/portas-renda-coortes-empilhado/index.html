@@ -164,7 +164,7 @@ window.Quarto = {
 </ul>
             <ul class="navbar-nav navbar-nav-scroll ms-auto">
   <li class="nav-item">
-    <a class="nav-link" href="../../index.html"> 
+    <a class="nav-link" href="https://mancano-tales.github.io/open-data-analysis/">
 <span class="menu-text">English</span></a>
   </li>  
 </ul>
@@ -220,7 +220,7 @@ window.Quarto = {
 </header>
 
 
-<p><img src="../../posts/portas-renda-coortes-empilhado/thumbnail.png" class="img-fluid"></p>
+<p><img src="../../posts/portas-renda-coortes-empilhado/fig-pt.png" class="img-fluid"></p>
 <section id="visão-geral" class="level2">
 <h2 class="anchored" data-anchor-id="visão-geral">Visão Geral</h2>
 <p>Cada barra é a parcela de um decil de renda de uma coorte do ensino médio que ingressou no ensino superior em até três anos depois do último ano escolar. Os segmentos dividem esse ingresso por porta de entrada: instituição pública por reserva de vaga, instituição pública por ampla concorrência, ProUni, FIES ou instituição privada sem subsídio. A altura da barra é a probabilidade total de ingresso do decil; a porcentagem impressa em cada segmento é a parcela daquela porta entre os ingressantes do decil. Entre as coortes de 2013 e 2020, o FIES quase desaparece em todos os níveis de renda, a reserva de vagas cresce e a privada sem subsídio passa a responder por cerca de 60% do ingresso em todos os decis, contra 42–49% em 2013.</p>
@@ -240,7 +240,7 @@ window.Quarto = {
 <p>A primeira versão desta figura contava apenas registros de matrícula marcados com <code>IN_MATRICULA = 1</code>, que indica matrícula ativa ou concluída na data de referência do censo. Nessa definição, quem ingressou e saiu antes do censo do ano de ingresso contava como se nunca tivesse ingressado. Retirar o filtro acrescenta cerca de 55 mil ingressantes à coorte de 2013 (+8,7%) e 41 mil à de 2020 (+8,2%). Quase todos caem na privada sem subsídio, que sobe de 2,8 a 4,4 pontos percentuais nos sete decis inferiores; ProUni e FIES variam menos de meio ponto. A figura abaixo reproduz a definição anterior para comparação.</p>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><img src="../../posts/portas-renda-coortes-empilhado/thumbnail-in-matricula.png" class="img-fluid figure-img"></p>
+<p><img src="../../posts/portas-renda-coortes-empilhado/fig-in-matricula-pt.png" class="img-fluid figure-img"></p>
 <figcaption>Definição anterior: só matrículas ativas na data do censo contam como ingresso.</figcaption>
 </figure>
 </div>
@@ -320,7 +320,8 @@ window.Quarto = {
 </table>
 <p>Cada arquivo <code>.sql</code> é o texto exato enviado à API do SEDAP+, copiado do log de consultas, com um cabeçalho que registra quando rodou, os parâmetros de privacidade e a parcela de células suprimidas. Para desenhar as duas figuras a partir das tabelas:</p>
 <ol type="1">
-<li><a href="../../posts/portas-renda-coortes-empilhado/plot.R"><code>plot.R</code></a> — constrói os decis de renda per capita e grava as duas figuras em <code>output/figures/portas-renda-coortes-empilhado/</code> e <code>output/figures/portas-renda-coortes-empilhado-in-matricula/</code> — compare com o <code>thumbnail.png</code> e o <code>thumbnail-in-matricula.png</code> deste post</li>
+<li><a href="../../posts/portas-renda-coortes-empilhado/plot.R"><code>plot.R</code></a> — constrói os decis de renda per capita e grava as duas figuras em <code>output/figures/portas-renda-coortes-empilhado-pt/</code> e <code>output/figures/portas-renda-coortes-empilhado-in-matricula-pt/</code> com <code>FIG_IDIOMA=pt</code> (padrão), ou sem o sufixo <code>-pt</code> com <code>FIG_IDIOMA=en</code>. Compare com <code>fig-pt.png</code> e com <code>thumbnail.png</code> e <code>thumbnail-in-matricula.png</code>, as versões em inglês, deste post.</li>
+<li><a href="../../posts/portas-renda-coortes-empilhado/plot-pt.R"><code>plot-pt.R</code></a> roda o <code>plot.R</code> em inglês e traduz só o texto da figura, com <a href="../../shared-pipeline/utils/traduzir_figura_pt.R"><code>shared-pipeline/utils/traduzir_figura_pt.R</code></a>. O script confere que a parte não textual da figura não muda e grava a versão da dissertação da figura com a definição anterior em <code>output/figures/portas-renda-coortes-empilhado-in-matricula-pt/</code>. Compare com <code>fig-in-matricula-pt.png</code> deste post.</li>
 </ol>
 <p>Para reextrair as tabelas dos microdados vinculados (exige credencial SEDAP+ do INEP exportada como <code>SEDAP_TOKEN</code>), rode, a partir da raiz do projeto:</p>
 <ol type="1">

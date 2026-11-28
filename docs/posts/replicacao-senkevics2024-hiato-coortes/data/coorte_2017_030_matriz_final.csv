@@ -1,0 +1,301 @@
+income_D,performance,choice,n
+10D,10D,No Access,1958
+10D,10D,Private,19642
+10D,10D,Public,30621
+10D,1D,No Access,323
+10D,1D,Private,986
+10D,1D,Public,58
+10D,2D,No Access,381
+10D,2D,Private,1552
+10D,2D,Public,90
+10D,3D,No Access,428
+10D,3D,Private,2134
+10D,3D,Public,145
+10D,4D,No Access,507
+10D,4D,Private,2845
+10D,4D,Public,231
+10D,5D,No Access,546
+10D,5D,Private,3991
+10D,5D,Public,394
+10D,6D,No Access,629
+10D,6D,Private,5696
+10D,6D,Public,739
+10D,7D,No Access,808
+10D,7D,Private,7698
+10D,7D,Public,1442
+10D,8D,No Access,871
+10D,8D,Private,10922
+10D,8D,Public,2958
+10D,9D,No Access,1171
+10D,9D,Private,15459
+10D,9D,Public,7919
+1D,10D,No Access,96
+1D,10D,Private,357
+1D,10D,Public,992
+1D,1D,No Access,24720
+1D,1D,Private,8315
+1D,1D,Public,1190
+1D,2D,No Access,18518
+1D,2D,Private,7840
+1D,2D,Public,1337
+1D,3D,No Access,13686
+1D,3D,Private,7073
+1D,3D,Public,1475
+1D,4D,No Access,10552
+1D,4D,Private,6437
+1D,4D,Public,1680
+1D,5D,No Access,7303
+1D,5D,Private,5523
+1D,5D,Public,1861
+1D,6D,No Access,4869
+1D,6D,Private,4462
+1D,6D,Public,2129
+1D,7D,No Access,2925
+1D,7D,Private,3480
+1D,7D,Public,2158
+1D,8D,No Access,1402
+1D,8D,Private,2481
+1D,8D,Public,2172
+1D,9D,No Access,491
+1D,9D,Private,1378
+1D,9D,Public,1781
+2D,10D,No Access,111
+2D,10D,Private,473
+2D,10D,Public,1319
+2D,1D,No Access,16342
+2D,1D,Private,6904
+2D,1D,Public,802
+2D,2D,No Access,13706
+2D,2D,Private,7488
+2D,2D,Public,951
+2D,3D,No Access,11269
+2D,3D,Private,7733
+2D,3D,Public,1216
+2D,4D,No Access,8980
+2D,4D,Private,7716
+2D,4D,Public,1472
+2D,5D,No Access,7069
+2D,5D,Private,6884
+2D,5D,Public,1855
+2D,6D,No Access,4944
+2D,6D,Private,6163
+2D,6D,Public,2228
+2D,7D,No Access,3174
+2D,7D,Private,4961
+2D,7D,Public,2615
+2D,8D,No Access,1726
+2D,8D,Private,3535
+2D,8D,Public,2931
+2D,9D,No Access,672
+2D,9D,Private,2022
+2D,9D,Public,2762
+3D,10D,No Access,185
+3D,10D,Private,717
+3D,10D,Public,1926
+3D,1D,No Access,7461
+3D,1D,Private,4933
+3D,1D,Public,521
+3D,2D,No Access,7268
+3D,2D,Private,5895
+3D,2D,Public,684
+3D,3D,No Access,6627
+3D,3D,Private,6606
+3D,3D,Public,975
+3D,4D,No Access,5955
+3D,4D,Private,6864
+3D,4D,Public,1208
+3D,5D,No Access,5270
+3D,5D,Private,6873
+3D,5D,Public,1629
+3D,6D,No Access,4191
+3D,6D,Private,6792
+3D,6D,Public,2049
+3D,7D,No Access,2970
+3D,7D,Private,6043
+3D,7D,Public,2572
+3D,8D,No Access,1785
+3D,8D,Private,4739
+3D,8D,Public,3126
+3D,9D,No Access,745
+3D,9D,Private,2898
+3D,9D,Public,3319
+4D,10D,No Access,131
+4D,10D,Private,718
+4D,10D,Public,1868
+4D,1D,No Access,9230
+4D,1D,Private,4590
+4D,1D,Public,552
+4D,2D,No Access,7845
+4D,2D,Private,5126
+4D,2D,Public,727
+4D,3D,No Access,6865
+4D,3D,Private,5370
+4D,3D,Public,849
+4D,4D,No Access,5879
+4D,4D,Private,5529
+4D,4D,Public,1151
+4D,5D,No Access,4700
+4D,5D,Private,5576
+4D,5D,Public,1461
+4D,6D,No Access,3805
+4D,6D,Private,5302
+4D,6D,Public,1802
+4D,7D,No Access,2724
+4D,7D,Private,4827
+4D,7D,Public,2346
+4D,8D,No Access,1670
+4D,8D,Private,3989
+4D,8D,Public,2711
+4D,9D,No Access,666
+4D,9D,Private,2608
+4D,9D,Public,2982
+5D,10D,No Access,432
+5D,10D,Private,1651
+5D,10D,Public,3830
+5D,1D,No Access,6510
+5D,1D,Private,5132
+5D,1D,Public,420
+5D,2D,No Access,6402
+5D,2D,Private,6677
+5D,2D,Public,651
+5D,3D,No Access,6319
+5D,3D,Private,7950
+5D,3D,Public,922
+5D,4D,No Access,5920
+5D,4D,Private,8823
+5D,4D,Public,1195
+5D,5D,No Access,5378
+5D,5D,Private,9390
+5D,5D,Public,1699
+5D,6D,No Access,4790
+5D,6D,Private,9578
+5D,6D,Public,2278
+5D,7D,No Access,3702
+5D,7D,Private,9207
+5D,7D,Public,3093
+5D,8D,No Access,2521
+5D,8D,Private,7536
+5D,8D,Public,4036
+5D,9D,No Access,1213
+5D,9D,Private,5335
+5D,9D,Public,4984
+6D,10D,No Access,390
+6D,10D,Private,1993
+6D,10D,Public,4326
+6D,1D,No Access,6006
+6D,1D,Private,4505
+6D,1D,Public,444
+6D,2D,No Access,5545
+6D,2D,Private,5601
+6D,2D,Public,598
+6D,3D,No Access,5226
+6D,3D,Private,6407
+6D,3D,Public,787
+6D,4D,No Access,4850
+6D,4D,Private,7107
+6D,4D,Public,1050
+6D,5D,No Access,4418
+6D,5D,Private,7776
+6D,5D,Public,1469
+6D,6D,No Access,3778
+6D,6D,Private,7985
+6D,6D,Public,1954
+6D,7D,No Access,3011
+6D,7D,Private,7969
+6D,7D,Public,2695
+6D,8D,No Access,2087
+6D,8D,Private,7198
+6D,8D,Public,3613
+6D,9D,No Access,1121
+6D,9D,Private,5483
+6D,9D,Public,4799
+7D,10D,No Access,572
+7D,10D,Private,2816
+7D,10D,Public,5739
+7D,1D,No Access,2976
+7D,1D,Private,3158
+7D,1D,Public,247
+7D,2D,No Access,3278
+7D,2D,Private,4389
+7D,2D,Public,423
+7D,3D,No Access,3355
+7D,3D,Private,5559
+7D,3D,Public,581
+7D,4D,No Access,3457
+7D,4D,Private,6675
+7D,4D,Public,837
+7D,5D,No Access,3356
+7D,5D,Private,7625
+7D,5D,Public,1176
+7D,6D,No Access,3241
+7D,6D,Private,8213
+7D,6D,Public,1727
+7D,7D,No Access,2748
+7D,7D,Private,8707
+7D,7D,Public,2626
+7D,8D,No Access,2056
+7D,8D,Private,8455
+7D,8D,Public,3692
+7D,9D,No Access,1218
+7D,9D,Private,6893
+7D,9D,Public,5348
+8D,10D,No Access,817
+8D,10D,Private,4926
+8D,10D,Public,9663
+8D,1D,No Access,2171
+8D,1D,Private,2802
+8D,1D,Public,208
+8D,2D,No Access,2353
+8D,2D,Private,4095
+8D,2D,Public,295
+8D,3D,No Access,2624
+8D,3D,Private,5429
+8D,3D,Public,507
+8D,4D,No Access,2793
+8D,4D,Private,6728
+8D,4D,Public,706
+8D,5D,No Access,2862
+8D,5D,Private,8006
+8D,5D,Public,1194
+8D,6D,No Access,2797
+8D,6D,Private,9320
+8D,6D,Public,1719
+8D,7D,No Access,2513
+8D,7D,Private,10413
+8D,7D,Public,2689
+8D,8D,No Access,2096
+8D,8D,Private,10918
+8D,8D,Public,4285
+8D,9D,No Access,1504
+8D,9D,Private,9923
+8D,9D,Public,7208
+9D,10D,No Access,1169
+9D,10D,Private,7919
+9D,10D,Public,15949
+9D,1D,No Access,1412
+9D,1D,Private,2289
+9D,1D,Public,197
+9D,2D,No Access,1563
+9D,2D,Private,3299
+9D,2D,Public,276
+9D,3D,No Access,1590
+9D,3D,Private,4406
+9D,3D,Public,418
+9D,4D,No Access,1728
+9D,4D,Private,5709
+9D,4D,Public,579
+9D,5D,No Access,1712
+9D,5D,Private,7039
+9D,5D,Public,943
+9D,6D,No Access,1875
+9D,6D,Private,8645
+9D,6D,Public,1472
+9D,7D,No Access,1869
+9D,7D,Private,10414
+9D,7D,Public,2422
+9D,8D,No Access,1740
+9D,8D,Private,11959
+9D,8D,Public,4433
+9D,9D,No Access,1531
+9D,9D,Private,12319
+9D,9D,Public,8738

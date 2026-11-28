@@ -2,11 +2,11 @@
 title: "Taxa de Acesso ao Ensino Superior por Decil de Renda, Série Histórica"
 date: 2026-09-03
 categories: [PNAD/PNADC, Censo, Acesso, Série Histórica]
-image: ../../posts/decil-acesso-serie-historica/thumbnail.png
+image: ../../posts/decil-acesso-serie-historica/fig-pt.png
 description: "Taxa de acesso ao ensino superior por decil de renda, série histórica de linhas a partir de 1992."
 ---
 
-![](../../posts/decil-acesso-serie-historica/thumbnail.png)
+![](../../posts/decil-acesso-serie-historica/fig-pt.png)
 
 ## Visão Geral
 
@@ -67,7 +67,8 @@ Rode estes scripts nesta ordem, a partir da raiz do projeto (cada um grava em `d
 3. [`shared-pipeline/pnadc/050_PNAD_Historica_Manual_Import_1992_1999.R`](../../shared-pipeline/pnadc/050_PNAD_Historica_Manual_Import_1992_1999.R) — o mesmo para a PNAD Anual 1992–1999 (`PNAD_Anual_1992_1999.parquet`)
 4. [`shared-pipeline/pnadc/035_Splice_Microdados.R`](../../shared-pipeline/pnadc/035_Splice_Microdados.R) — emenda PNAD Anual e PNAD Contínua no painel harmonizado — `Microdados_Todas_Idades_1992_2025.parquet` e `Microdados_Jovens_18_24_1992_2025.parquet` em `data-raw/harmonizing-br-data/output/` (carrega `shared-pipeline/utils/codigos_curso_pnad.R`)
 5. [`shared-pipeline/censo/040_Censo_Pontos_Validacao.R`](../../shared-pipeline/censo/040_Censo_Pontos_Validacao.R) — constrói os pontos de validação do Censo Demográfico com `censobr` (`Censo_Pontos_Validacao_1991_2022.parquet`). O ponto de 2022 exige os microdados da amostra em acesso controlado do IBGE (ver Reprodutibilidade abaixo); a comparação diagnóstica com Salata et al. (2025) no fim do script é pulada se o parquet de replicação deles não estiver em `data-raw/Salata-etal-2025/`
-6. [`plot.R`](../../posts/decil-acesso-serie-historica/plot.R) — lê `Microdados_Jovens_18_24_1992_2025.parquet`, `Censo_Pontos_Validacao_1991_2022.parquet` e `data-raw/pnadc_consolidado_2012_2025_interview1.rds`; grava a figura em `output/figures/decil-acesso-serie-historica/` — compare com o `thumbnail.png` deste post
+6. [`plot.R`](../../posts/decil-acesso-serie-historica/plot.R) — lê `Microdados_Jovens_18_24_1992_2025.parquet`, `Censo_Pontos_Validacao_1991_2022.parquet` e `data-raw/pnadc_consolidado_2012_2025_interview1.rds`; grava a figura em `output/figures/decil-acesso-serie-historica-pt/` com `FIG_IDIOMA=pt` (padrão, a versão da dissertação) e em `output/figures/decil-acesso-serie-historica/` com `FIG_IDIOMA=en`.
+   Compare com `fig-pt.png` e com `thumbnail.png`, a versão em inglês, deste post.
 
 Todas as etapas upstream acima são Tier A e também são executadas, nesta mesma ordem, por [`shared-pipeline/build_public_data.R`](../../shared-pipeline/build_public_data.R).
 

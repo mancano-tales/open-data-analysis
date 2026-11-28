@@ -1,9 +1,5 @@
 # ==============================================================================
 # SCRIPT: 055_Fig_Portas_Renda_EaD.R
-# ODA: portado de 4-DA-Code/2026-08_SEDAP/080_Wagstaff_Cotas/055_Fig_Portas_Renda_EaD.R (dissertacao)
-#      em 2026-09-23; le as matrizes redistribuidas em data/ (ou a reextracao
-#      em data-raw/sedap/portas/). Figuras em output/graphs/ (rascunho) e
-#      output/figures/<fig_label>/ (PROMOVER = TRUE, padrao).
 #
 # Figura irma de 052_Fig_Portas_Renda_Empilhado.R, mas para MODALIDADE de
 # ensino (EaD x presencial) em vez de via de financiamento: para cada decil
@@ -37,7 +33,7 @@
 # FONTE DOS DADOS: saidas/matriz_<ano>_fina_ead[_com_in_matricula].csv,
 # geradas por 054_Extrair_EaD.R (a segunda com FILTRO_IN_MATRICULA=TRUE).
 #
-# SAIDAS: 6-images-tables/graphs/<timestamp>_055_Fig_Portas_Renda_EaD[_com_in_matricula].png/.pdf
+# SAIDAS: output/graphs/<timestamp>_055_Fig_Portas_Renda_EaD[_com_in_matricula].png/.pdf
 # ==============================================================================
 
 MOSTRAR_TITULO <- FALSE
@@ -62,10 +58,19 @@ COORTES    <- c(2013L, 2020L)
 
 # Ordem de empilhamento: position_stack() poe o primeiro nivel (EaD) no topo;
 # a legenda segue a mesma ordem (esquerda -> direita).
-LBL_MODALIDADE <- c(
-  "1" = "Distance learning (EaD)",
-  "2" = "In-person"
-)
+# IDIOMA (2026-10-21, mesmo esquema do 097D): FIG_IDIOMA=pt (padrao) ou en.
+# Em pt so a versao principal (capitulo) e gerada; a de apendice segue em en.
+IDIOMA <- Sys.getenv("FIG_IDIOMA", "pt")
+stopifnot(IDIOMA %in% c("pt", "en"))
+TXT <- list(
+  pt = list(mod = c("Educação a distância (EaD)", "Presencial"),
+            coorte = "Coorte de", x = "Decil de renda familiar per capita (1 = mais pobres)",
+            y = "Ingressou em até três anos (%)"),
+  en = list(mod = c("Distance learning (EaD)", "In-person"),
+            coorte = "Cohort of", x = "Decile of per-capita family income (1 = poorest)",
+            y = "Entered within three years (%)")
+)[[IDIOMA]]
+LBL_MODALIDADE <- setNames(TXT$mod, c("1", "2"))
 NIVEIS_MODALIDADE <- unname(LBL_MODALIDADE)
 
 COR_MODALIDADE <- setNames(
@@ -141,7 +146,7 @@ montar_dados <- function(sufixo) {
 # ==============================================================================
 # 3. FIGURA — BARRAS EMPILHADAS
 # ==============================================================================
-rot_painel <- c("2013" = "Cohort of 2013", "2020" = "Cohort of 2020")
+rot_painel <- c("2013" = paste(TXT$coorte, 2013), "2020" = paste(TXT$coorte, 2020))
 
 fazer_figura <- function(dados) {
   # Rotulo de composicao (pedido do autor, 2026-09-23): so a fracao EaD da
@@ -161,8 +166,7 @@ fazer_figura <- function(dados) {
     scale_fill_manual(name = NULL, values = COR_MODALIDADE) +
     scale_y_continuous(expand = expansion(mult = c(0, 0.10))) +
     guides(fill = guide_legend(nrow = 1)) +
-    labs(x = "Decile of per-capita family income (1 = poorest)",
-         y = "Entered within three years (%)") +
+    labs(x = TXT$x, y = TXT$y) +
     theme(
       panel.grid.minor = element_blank(),
       panel.grid.major.x = element_blank(),
@@ -217,6 +221,31 @@ VERSOES <- list(
       "three years, ", NOTA_BASE),
     apendice = "sec-fignote-portas-renda-coortes-in-matricula")
 )
+if (IDIOMA == "pt") {
+  VERSOES <- list(principal = list(
+    sufixo = "",
+    fig_label = "portas-renda-coortes-ead-pt",
+    fig_cap = paste0("Probabilidade de ingresso na educação terciária por modalidade (a ",
+                     "distância ou presencial) e decil de renda familiar per capita, Brasil, ",
+                     "coortes de concluintes do ensino médio de 2013 e 2020."),
+    nota = paste0(
+      "Cada barra é a proporção do decil de renda de uma coorte com registro de matrícula ",
+      "cujo ano de ingresso cai nos três anos seguintes ao último ano do ensino médio, ",
+      "qualquer que seja a situação posterior do registro (inclusive quem trancou, desistiu ",
+      "ou se transferiu no primeiro ano), por modalidade; o percentual acima de cada barra é ",
+      "a participação da educação a distância entre os ingressantes do decil. Quando a mesma ",
+      "pessoa tem matrícula presencial e a distância na janela, a educação a distância tem ",
+      "prioridade por convenção. Como a educação a distância não exige o ENEM para o ",
+      "ingresso, esta figura, como todas as desta série, mede o ingresso entre os ",
+      "participantes do ENEM e não na população: a cobertura sub-representa a educação a ",
+      "distância privada em cerca de um terço (0,68$\\times$ em 2022, ver apêndice). Os decis ",
+      "são de renda familiar per capita, obtida dividindo o ponto médio da faixa de renda ",
+      "familiar declarada no ENEM pelo ponto médio da faixa de tamanho do domicílio ",
+      "declarada; o denominador é todo o decil, inclusive quem nunca ingressou. Células ",
+      "suprimidas: 0,49\\% (2013) e 0\\% (2020); as contagens são exatas, salvo essa ",
+      "supressão, e por isso não há faixas de confiança."),
+    apendice = "sec-fignote-portas-renda-coortes-ead"))
+}
 
 # ------------------------------------------------------------------------------
 # GUARDA DE TIPOGRAFIA. Usa `.lm_ok`, nao `systemfonts::system_fonts()$family`
@@ -229,12 +258,12 @@ fonte_pdf_disponivel <- function() {
 # PROMOVIDA (decisao do autor, 2026-09-22): entra ao fim da secao "Crescimento
 # da renda" do 0202, ao lado da 052 na secao de politicas. Versao de apendice
 # promovida em 2026-09-23.
-PROMOVER <- as.logical(Sys.getenv("PROMOVER", "TRUE"))
+PROMOVER <- TRUE
 .ok_fonte <- fonte_pdf_disponivel()
 if (PROMOVER && !isTRUE(.ok_fonte)) {
   cat(sprintf(paste0("\nPROMOCAO RECUSADA: a fonte '%s' nao esta instalada nesta maquina.\n",
                      "O PDF sairia com fallback silencioso. Figura gerada apenas em",
-                     " 6-images-tables/graphs/.\n"), FONTE_PDF))
+                     " output/graphs/.\n"), FONTE_PDF))
   PROMOVER <- FALSE
 }
 SCRIPT_PATH <- here::here("posts", "portas-renda-coortes-ead", "plot.R")
@@ -249,7 +278,7 @@ for (v in VERSOES) {
   }
 
   p_fig <- fazer_figura(dados)
-  prefixo <- paste0("055_Fig_Portas_Renda_EaD", v$sufixo)
+  prefixo <- paste0("055_Fig_Portas_Renda_EaD", v$sufixo, "_", IDIOMA)
   for (fmt in c("png", "pdf")) {
     salvar_grafico(p_fig, prefixo = prefixo,
                    largura = LARGURA_TEXTO, altura = ALTURA_PADRAO,
@@ -261,7 +290,9 @@ for (v in VERSOES) {
       plot        = p_fig,
       fig_label   = v$fig_label,
       fig_cap     = v$fig_cap,
-      fonte       = paste0("INEP --- Censo Escolar, ENEM and Censo da Educação ",
+      fonte       = if (IDIOMA == "pt") paste0(
+        "INEP --- Censo Escolar, ENEM e Censo da Educação Superior, vinculados por CPF ",
+        "mascarado via SEDAP+") else paste0("INEP --- Censo Escolar, ENEM and Censo da Educação ",
                            "Superior, linked by masked CPF via SEDAP+"),
       nota        = v$nota,
       apendice    = v$apendice,
@@ -271,7 +302,7 @@ for (v in VERSOES) {
   }
 }
 if (!PROMOVER) {
-  cat("\nPROMOVER = FALSE: figuras em 6-images-tables/graphs/ apenas (rascunho para avaliacao).\n")
+  cat("\nPROMOVER = FALSE: figuras em output/graphs/ apenas (rascunho para avaliacao).\n")
 }
 
 cat("====== 055 concluido ======\n")

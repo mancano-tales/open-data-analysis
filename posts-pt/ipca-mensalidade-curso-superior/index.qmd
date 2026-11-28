@@ -2,11 +2,11 @@
 title: "Preços de Mensalidades do Ensino Superior em Relação à Inflação e ao Salário Mínimo"
 date: 2026-07-06
 categories: [IPCA, SIDRA, Mensalidades]
-image: ../../posts/ipca-mensalidade-curso-superior/thumbnail.png
+image: ../../posts/ipca-mensalidade-curso-superior/fig-pt.png
 description: "Série de preços de mensalidades do ensino superior em relação aos preços gerais ao consumidor e ao salário mínimo."
 ---
 
-![](../../posts/ipca-mensalidade-curso-superior/thumbnail.png)
+![](../../posts/ipca-mensalidade-curso-superior/fig-pt.png)
 
 ## Visão Geral
 
@@ -60,7 +60,8 @@ Uma versão permanente (tag do Git + DOI no Zenodo) será linkada aqui assim que
 
 Scripts desta análise:
 
-- Plotagem: [`plot.R`](../../posts/ipca-mensalidade-curso-superior/plot.R) — grava a figura em `output/figures/ipca-mensalidade-curso-superior/` — compare com o `thumbnail.png` deste post
+- Plotagem: [`plot.R`](../../posts/ipca-mensalidade-curso-superior/plot.R) — grava a figura em `output/figures/ipca-mensalidade-curso-superior-pt/` com `FIG_IDIOMA=pt` (padrão, a versão da dissertação) e em `output/figures/ipca-mensalidade-curso-superior/` com `FIG_IDIOMA=en`.
+   Compare com `fig-pt.png` e com `thumbnail.png`, a versão em inglês, deste post.
 - Pipeline upstream: autocontido — baixa as séries do subitem do IPCA (SIDRA) e do salário mínimo (IPEADATA) e as guarda em `data-raw/ipca-mensalidades/output/`. É o mesmo script de [`shared-pipeline/ipca/010_IPCA_Curso_Superior_Series.R`](../../shared-pipeline/ipca/010_IPCA_Curso_Superior_Series.R).
 
 ## Reprodutibilidade

@@ -2,11 +2,11 @@
 title: "Expansão e Composição da Matrícula de Graduação, 1980–2024"
 date: 2026-08-27
 categories: [educabr2, Matrículas, Expansão Histórica]
-image: ../../posts/expansao-composicao-matriculas/thumbnail.png
+image: ../../posts/expansao-composicao-matriculas/fig-pt.png
 description: "Expansão de longo prazo e composição setorial da matrícula de graduação no Brasil, 1980–2024."
 ---
 
-![](../../posts/expansao-composicao-matriculas/thumbnail.png)
+![](../../posts/expansao-composicao-matriculas/fig-pt.png)
 
 ## Visão Geral
 
@@ -60,7 +60,8 @@ Uma versão permanente (tag do Git + DOI no Zenodo) será linkada aqui assim que
 
 Scripts desta análise:
 
-- Plotagem: [`plot.R`](../../posts/expansao-composicao-matriculas/plot.R) — grava a figura em `output/figures/expansao-composicao-matriculas/` — compare com o `thumbnail.png` deste post
+- Plotagem: [`plot.R`](../../posts/expansao-composicao-matriculas/plot.R) — grava a figura em `output/figures/expansao-composicao-matriculas-pt/` com `FIG_IDIOMA=pt` (padrão, a versão da dissertação) e em `output/figures/expansao-composicao-matriculas/` com `FIG_IDIOMA=en`.
+   Compare com `fig-pt.png` e com `thumbnail.png`, a versão em inglês, deste post.
 - Pipeline upstream: nenhum script upstream neste repositório — na primeira execução baixa a planilha-fonte `data_tertiary_v6_clean.xlsx` do repositório público [`educabr2`](https://github.com/mancano-tales/educabr2) (`data-raw/sources/tertiary_multisource/`) para `data-raw/educabr2/`.
 
 ## Reprodutibilidade

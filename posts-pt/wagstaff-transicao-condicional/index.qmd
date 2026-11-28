@@ -2,19 +2,49 @@
 title: "Funil do Ensino Médio vs. Transição ao Superior, Índice de Wagstaff"
 date: 2026-09-16
 categories: [PNAD/PNADC, Wagstaff, Desigualdade, Ensino Médio, Acesso]
-image: ../../posts/wagstaff-transicao-condicional/thumbnail.png
+image: ../../posts/wagstaff-transicao-condicional/fig-pt.png
 description: "Desigualdade de renda na conclusão do ensino médio, no acesso ao superior e na transição ao superior entre concluintes, 18–24 anos, Brasil 1992–2025 (índice de concentração de Wagstaff)."
 ---
 
-![](../../posts/wagstaff-transicao-condicional/thumbnail.png)
+![](../../posts/wagstaff-transicao-condicional/fig-pt.png)
 
 ## Visão Geral
 
-Esta figura separa duas fontes de desigualdade de renda no acesso ao ensino superior entre brasileiros de 18 a 24 anos: a desigualdade em *quem conclui o ensino médio* e a desigualdade em *quem segue para o superior entre os que concluíram*. Três séries do índice de concentração de Wagstaff cobrem 1992–2025 — conclusão do ensino médio, ingresso no ensino superior e ingresso no superior condicional à conclusão, com os postos de renda recalculados dentro dos concluintes. A distância entre a segunda e a terceira série é a contribuição do funil do ensino médio para a desigualdade no superior; a terceira série sozinha é o que resta de seletividade por renda no próprio degrau terciário. Os dados vêm da PNAD e da PNAD Contínua (IBGE).
+Esta figura mostra a desigualdade de renda em três resultados dos jovens de 18 a 24 anos no Brasil, de 1992 a 2025.
+As linhas contínuas são a conclusão do ensino médio e o ingresso em algum momento na educação terciária, calculados na coorte inteira.
+A linha tracejada é o ingresso na educação terciária calculado só entre os concluintes do ensino médio, com os postos de renda recalculados nesse grupo.
+Esse é o índice de concentração condicional usual.
+Ele não é um componente do índice da coorte inteira, e a distância entre as duas séries não mede a parcela da desigualdade que vem da conclusão do ensino médio.
+A decomposição exata está no post [Elegibilidade e transição](../wagstaff-decomposicao-funil/).
 
 ## Metodologia
 
-As três séries usam o mesmo estimador: o índice de Wagstaff ($W = C / (1 - \mu)$), calculado por regressão GLM ponderada pelo desenho amostral sobre postos fracionários de renda, sob uma aproximação uniforme de efeito de delineamento de Kish ($\text{DEFF} = 2{,}0$) na PNAD Anual e na PNAD Contínua, com cada ano vindo de uma única fonte (PNAD Anual até 2015, PNAD Contínua a partir de 2016). A população são os jovens de 18 a 24 anos em domicílios com renda per capita estritamente positiva; a área rural da região Norte está ausente da PNAD Anual em 2004–2015, e 2020–2021 são excluídos. As duas séries sólidas são índices ordinários sobre a coorte inteira: ensino médio concluído (`medio_completo`: onze ou mais anos de estudo ou qualquer matrícula no superior na PNAD Anual, `VD3004` $\geq$ 5 na PNAD Contínua) e ingresso no superior em algum momento (`ens_sup`). A série tracejada restringe a amostra a quem concluiu o ensino médio, recalcula os postos fracionários de renda dentro dessa subpopulação e estima $W$ para o ingresso no superior nessa base — o índice de concentração condicional padrão. Condicionar à conclusão é condicionar a um desfecho que depende da renda, e o conjunto de concluintes cresce de 17,6% da coorte em 1992 para 73,6% em 2025, de modo que a série condicional mistura mudanças na transição com mudanças em quem é elegível: é descritiva e não identifica efeito de política. Em 1992–1995 a variável de anos de estudo da PNAD Anual falta para cerca de 21–22% dos respondentes e é codificada como não concluído a menos que `ens_sup` seja um, o que enviesa o conjunto de concluintes nesses anos; os quatro primeiros anos não devem ser lidos substantivamente. A emenda de instrumentos 2015/2016 aparece como um degrau. As faixas cinza são intervalos de confiança de 95%. Os rótulos de governo indicam o presidente em exercício.
+**O índice.** O índice de concentração é calculado diretamente, sem regressão, como $C = 2\,\mathrm{cov}_w(y, r)/\mu$.
+Nessa fórmula, $y$ é o resultado binário, $r$ é o posto fracionário ponderado da renda domiciliar per capita e $\mu$ é a média ponderada de $y$.
+O índice de Wagstaff divide $C$ pelo seu teto para resultados binários: $W = C/(1-\mu)$.
+Um $W$ próximo de zero indica pouca concentração do resultado segundo a renda, e um $W$ alto e positivo indica concentração nos domicílios mais ricos.
+A figura mostra só o valor de cada ano, sem intervalos de confiança.
+
+**Amostra.** Cada ano vem de uma única pesquisa, a PNAD Anual até 2015 e a PNAD Contínua a partir de 2016.
+Entram as pessoas em domicílios com renda per capita positiva.
+Os anos de 2020 e 2021 não aparecem.
+
+**As três séries.** A conclusão do ensino médio é `medio_completo`: onze ou mais anos de estudo ou qualquer matrícula na educação terciária na PNAD Anual, e `VD3004` igual ou maior que 5 na PNAD Contínua.
+O ingresso em algum momento na educação terciária é `ens_sup`.
+A série tracejada restringe a amostra aos concluintes, recalcula os postos de renda nesse grupo e calcula $W$ do ingresso nessa base.
+
+**Leitura.** Condicionar à conclusão é condicionar a um resultado que depende da renda.
+Os concluintes passam de 17,6% da coorte em 1992 para 73,6% em 2025.
+Por isso, a série condicional mistura mudanças na transição com mudanças em quem é elegível.
+Ela é descritiva e não identifica o efeito de nenhuma política.
+
+**Ressalvas.** De 1992 a 1995, a variável de anos de estudo da PNAD Anual (`V4703`) falta para cerca de 21% a 22% dos respondentes e conta como não conclusão, salvo quando `ens_sup` é igual a um.
+Os quatro primeiros anos não devem receber leitura substantiva.
+A passagem da PNAD Anual para a PNAD Contínua aparece como um degrau em 2016.
+
+**Mudança de versão (novembro de 2026).** A versão anterior deste post estimava $W$ por regressão ponderada, com um efeito de desenho fixo de 2,0, e desenhava faixas de confiança de 95%.
+A dissertação passou a usar o cálculo direto, sem faixas.
+O script compara os valores novos com os da versão anterior, e a maior diferença absoluta em $W$ é menor que $10^{-12}$.
 
 ## Como Citar
 
@@ -60,19 +90,25 @@ Uma versão permanente (tag do Git + DOI no Zenodo) será linkada aqui assim que
 
 Esta figura usa o painel da [Harmonização PNAD / PNAD Contínua, 1992–2025](../harmonizacao-pnad-pnadc/).
 
-Rode estes scripts nesta ordem, a partir da raiz do projeto (cada um grava em `data-raw/`, de onde o seguinte lê):
+Rode estes scripts nesta ordem, a partir da raiz do projeto.
 
-1. [`shared-pipeline/pnadc/000_PNADC_Download_Consolidate.R`](../../shared-pipeline/pnadc/000_PNADC_Download_Consolidate.R) — baixa a PNAD Contínua 2012–2025 (1ª entrevista) com `PNADcIBGE::get_pnadc()` em `data-raw/pnadc_raw/` e consolida em `data-raw/pnadc_consolidado_2012_2025_interview1.rds`
-2. [`shared-pipeline/pnadc/020_PNAD_Anual_Manual_Import_2001_2015.R`](../../shared-pipeline/pnadc/020_PNAD_Anual_Manual_Import_2001_2015.R) — baixa os microdados da PNAD Anual 2001–2015 do FTP do IBGE em `data-raw/pnad_anual_raw/` e os importa em `data-raw/harmonizing-br-data/output/PNAD_Anual_2001_2015.parquet`
-3. [`shared-pipeline/pnadc/050_PNAD_Historica_Manual_Import_1992_1999.R`](../../shared-pipeline/pnadc/050_PNAD_Historica_Manual_Import_1992_1999.R) — o mesmo para a PNAD Anual 1992–1999 (`PNAD_Anual_1992_1999.parquet`)
-4. [`shared-pipeline/pnadc/035_Splice_Microdados.R`](../../shared-pipeline/pnadc/035_Splice_Microdados.R) — emenda PNAD Anual e PNAD Contínua no painel harmonizado — `Microdados_Todas_Idades_1992_2025.parquet` em `data-raw/harmonizing-br-data/output/` (carrega `shared-pipeline/utils/codigos_curso_pnad.R`)
-5. [`shared-pipeline/pnadc/097F_Diag_Wagstaff_Transicao_Decomposicao.R`](../../shared-pipeline/pnadc/097F_Diag_Wagstaff_Transicao_Decomposicao.R) — estima as três séries de Wagstaff (e a decomposição) para 18–24 e 25–64 anos a partir de `Microdados_Todas_Idades_1992_2025.parquet` e as guarda em `data-raw/harmonizing-br-data/output/097F_diag_wagstaff_transicao_decomposicao.rds`
-6. [`plot.R`](../../posts/wagstaff-transicao-condicional/plot.R) — lê o cache do 097F; grava a figura em `output/figures/wagstaff-transicao-condicional/` — compare com o `thumbnail.png` deste post
-
-Todas as etapas upstream acima são Tier A e também são executadas, nesta mesma ordem, por [`shared-pipeline/build_public_data.R`](../../shared-pipeline/build_public_data.R).
+1. [`shared-pipeline/pnadc/000_PNADC_Download_Consolidate.R`](../../shared-pipeline/pnadc/000_PNADC_Download_Consolidate.R) baixa a PNAD Contínua de 2012 a 2025 (1ª entrevista) e a consolida em `data-raw/pnadc_consolidado_2012_2025_interview1.rds`.
+2. [`shared-pipeline/pnadc/020_PNAD_Anual_Manual_Import_2001_2015.R`](../../shared-pipeline/pnadc/020_PNAD_Anual_Manual_Import_2001_2015.R) baixa os microdados da PNAD Anual de 2001 a 2015 do FTP do IBGE para `data-raw/pnad_anual_raw/` e os importa.
+3. [`shared-pipeline/pnadc/050_PNAD_Historica_Manual_Import_1992_1999.R`](../../shared-pipeline/pnadc/050_PNAD_Historica_Manual_Import_1992_1999.R) faz o mesmo para a PNAD Anual de 1992 a 1999.
+4. [`shared-pipeline/pnadc/021_PNAD_Anual_Import_Com_Renda_Zero.R`](../../shared-pipeline/pnadc/021_PNAD_Anual_Import_Com_Renda_Zero.R) reimporta a PNAD Anual de 2001 a 2015 com os domicílios de renda zero, que o script 238 usa.
+5. [`shared-pipeline/pnadc/035_Splice_Microdados.R`](../../shared-pipeline/pnadc/035_Splice_Microdados.R) junta as duas pesquisas no painel harmonizado `Microdados_Todas_Idades_1992_2025.parquet`, em `data-raw/harmonizing-br-data/output/`.
+6. [`shared-pipeline/pnadc/238_Serie_Desigualdade_Oficial.R`](../../shared-pipeline/pnadc/238_Serie_Desigualdade_Oficial.R) grava a série oficial do índice de Gini (`238_serie_desigualdade_oficial.rds`).
+7. [`posts/renda-mediana-domiciliar-pc/plot.R`](../../posts/renda-mediana-domiciliar-pc/plot.R) grava a série da renda mediana (`242_serie_renda_domiciliar.rds`), usada no painel B da figura de acesso e matrícula.
+8. [`shared-pipeline/pnadc/043_Extrair_Rede_Publica_Privada.R`](../../shared-pipeline/pnadc/043_Extrair_Rede_Publica_Privada.R) extrai a matrícula por rede de 2001 a 2025 e a grava em `data-raw/rede-publica-privada/`.
+9. [`plot.R`](../../posts/wagstaff-transicao-condicional/plot.R) calcula os índices e grava as quatro figuras de Wagstaff em `output/figures/`.
+   Com `FIG_IDIOMA=pt` (padrão), as figuras saem em português, idênticas às da dissertação, em pastas com o sufixo `-pt`.
+   Com `FIG_IDIOMA=en`, saem em inglês.
+   Compare com `fig-pt.png` e `fig-en.png` deste post.
+   O mesmo script está nos quatro posts das figuras de Wagstaff.
 
 ## Reprodutibilidade
 
 **Tier: A**
 
-Esta figura usa apenas dados públicos, acessíveis via pacote/API sem credencial (PNADcIBGE e o FTP do IBGE para a PNAD Anual). Rode os scripts de `shared-pipeline/` na ordem acima para reconstruir os dados intermediários; a cadeia PNAD/PNADC baixa vários GB de microdados e leva horas na primeira execução, e os caches em `data-raw/` evitam repetir downloads.
+Esta figura usa apenas dados públicos do IBGE, baixados pelos scripts sem credencial.
+A cadeia da PNAD baixa vários GB de microdados e leva horas na primeira execução, e os caches em `data-raw/` evitam repetir os downloads.

@@ -4,6 +4,8 @@ date: 2026-11-14
 categories: [SIOP, Gasto Público, FIES, ProUni, Série Histórica]
 image: thumbnail.png
 description: "Federal spending on universities, excluding retirees and pensions, and on FIES student loans and the ProUni tax expenditure, in 2024 reais."
+resources:
+  - data/**
 ---
 
 ![](fig-en.png)
@@ -19,6 +21,9 @@ This figure compares the two ways the federal government pays for tertiary educa
 **Panel B, subsidies to private-sector students.** FIES: executed spending on new and ongoing loan disbursements (budget actions 0579 and 00IG), excluding the administration of the fund and payments into guarantee funds. ProUni: the tax expenditure from the federal taxes waived for participating institutions (IRPJ, CSLL, PIS-Pasep and Cofins), taken from the Federal Revenue Service's *Demonstrativo dos Gastos Tributários – Bases Efetivas*, using for each year the edition of that same year (2006–2023).
 
 **Deflator.** Annual average of the IPCA (*Índice Nacional de Preços ao Consumidor Amplo*, IBGE's broad consumer price index, SIDRA table 1737), 2024 prices. Government labels indicate the president in office.
+
+**Dissertation version.** The English figure on this page is identical to the English version of the dissertation figure.
+The Portuguese page shows the figure of the deposited dissertation, and the Portuguese labels in this post's `plot.R` follow it since November 2026.
 
 ## How to Cite
 
@@ -79,3 +84,5 @@ The SIOP updates recent years, so a new collection may differ from the one used 
 This pipeline uses only public data, accessible without any credential. The two CSV files in `data/` are enough to redraw the figure without running the collection.
 
 **Reference:** Carvalho, H. A. de (2011). *A política pública para a educação superior no Brasil (1995–2008): Ruptura e/ou continuidade?* [Doctoral dissertation, Universidade Estadual de Campinas]. https://doi.org/10.47749/T/UNICAMP.2011.784998 — Table VII, p. 331.
+
+Download the aggregates: [gasto_federal_es_anual.csv](data/gasto_federal_es_anual.csv) · [ipca_media_anual.csv](data/ipca_media_anual.csv).

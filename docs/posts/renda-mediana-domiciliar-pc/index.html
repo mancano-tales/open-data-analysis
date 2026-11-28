@@ -136,7 +136,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </ul>
             <ul class="navbar-nav navbar-nav-scroll ms-auto">
   <li class="nav-item">
-    <a class="nav-link" href="../../pt/index.html"> 
+    <a class="nav-link" href="https://mancano-tales.github.io/open-data-analysis/pt/index-pt.html">
 <span class="menu-text">Português</span></a>
   </li>  
 </ul>
@@ -241,7 +241,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <li><a href="../../shared-pipeline/pnadc/050_PNAD_Historica_Manual_Import_1992_1999.R"><code>shared-pipeline/pnadc/050_PNAD_Historica_Manual_Import_1992_1999.R</code></a> — downloads the raw PNAD Anual 1992–1999 microdata (fixed-width files + SAS layouts) from the IBGE FTP into <code>data-raw/pnad_anual_raw/&lt;year&gt;/</code> — <code>plot.R</code> reads these raw files directly</li>
 <li><a href="../../shared-pipeline/pnadc/020_PNAD_Anual_Manual_Import_2001_2015.R"><code>shared-pipeline/pnadc/020_PNAD_Anual_Manual_Import_2001_2015.R</code></a> — same for PNAD Anual 2001–2015</li>
 <li><a href="../../shared-pipeline/pnadc/022_PNADC_Visita5_2020_2021.R"><code>shared-pipeline/pnadc/022_PNADC_Visita5_2020_2021.R</code></a> — <em>(optional)</em> downloads the fifth-visit PNAD Contínua files for 2019–2022 from the IBGE FTP into <code>data-raw/pnadc_raw/</code> and writes <code>data-raw/harmonizing-br-data/output/PNADC_Visita5_2019_2022.parquet</code>; without it, the figure is drawn without the hollow 2020–2021 markers</li>
-<li><a href="plot.R"><code>plot.R</code></a> — reads the raw PNAD Anual files, the PNAD Contínua cache and (if present) the fifth-visit parquet; caches the extracted series in <code>data-raw/harmonizing-br-data/output/242_serie_renda_domiciliar.rds</code> (delete it to re-extract); writes the figure to <code>output/figures/renda-mediana-domiciliar-pc/</code> — compare it with this post’s <code>thumbnail.png</code></li>
+<li><a href="plot.R"><code>plot.R</code></a> — reads the raw PNAD Anual files, the PNAD Contínua cache and (if present) the fifth-visit parquet; caches the extracted series in <code>data-raw/harmonizing-br-data/output/242_serie_renda_domiciliar.rds</code> (delete it to re-extract); writes the figure to <code>output/figures/renda-mediana-domiciliar-pc-pt/</code> with <code>FIG_IDIOMA=pt</code> (the default, the dissertation version) and to <code>output/figures/renda-mediana-domiciliar-pc/</code> with <code>FIG_IDIOMA=en</code>. Compare them with this post’s <code>thumbnail.png</code>, the English version, and <code>fig-pt.png</code>.</li>
 </ol>
 <p>All of the upstream steps above are Tier A and are also run, in this same order, by <a href="../../shared-pipeline/build_public_data.R"><code>shared-pipeline/build_public_data.R</code></a>.</p>
 </section>

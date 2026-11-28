@@ -2,11 +2,11 @@
 title: "Cobertura Temporal das Fontes Harmonizadas pelo educabr2"
 date: 2026-07-12
 categories: [educabr2, Cobertura de Fontes]
-image: ../../posts/educabr2-source-coverage/thumbnail.png
+image: ../../posts/educabr2-source-coverage/fig-pt.png
 description: "Cobertura temporal das onze fontes de dados harmonizadas pelo educabr2, 1870–2024."
 ---
 
-![](../../posts/educabr2-source-coverage/thumbnail.png)
+![](../../posts/educabr2-source-coverage/fig-pt.png)
 
 ## Visão Geral
 
@@ -60,7 +60,11 @@ Uma versão permanente (tag do Git + DOI no Zenodo) será linkada aqui assim que
 
 Scripts desta análise:
 
-- Plotagem: [`plot.R`](../../posts/educabr2-source-coverage/plot.R) — grava a figura em `output/figures/educabr2-source-coverage/` — compare com o `thumbnail.png` deste post
+- Plotagem: [`plot.R`](../../posts/educabr2-source-coverage/plot.R) — grava a figura em inglês em `output/figures/educabr2-source-coverage/`.
+   Compare com o `thumbnail.png` deste post.
+- Versão em português: [`plot-pt.R`](../../posts/educabr2-source-coverage/plot-pt.R) roda o `plot.R` em inglês e traduz só o texto da figura, com [`shared-pipeline/utils/traduzir_figura_pt.R`](../../shared-pipeline/utils/traduzir_figura_pt.R).
+  O script confere que a parte não textual da figura não muda e grava a versão da dissertação em `output/figures/educabr2-source-coverage-pt/`.
+  Compare com `fig-pt.png` deste post.
 - Pipeline upstream: nenhum script upstream neste repositório — os dados vêm embutidos no pacote R [`educabr2`](https://github.com/mancano-tales/educabr2) (`remotes::install_github("mancano-tales/educabr2")`).
 
 ## Reprodutibilidade

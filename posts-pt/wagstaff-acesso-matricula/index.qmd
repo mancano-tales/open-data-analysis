@@ -2,19 +2,45 @@
 title: "Desigualdade no Acesso e na Matrícula no Ensino Superior (Índice de Wagstaff)"
 date: 2026-08-27
 categories: [PNAD/PNADC, Wagstaff, Desigualdade, Acesso]
-image: ../../posts/wagstaff-acesso-matricula/thumbnail.png
+image: ../../posts/wagstaff-acesso-matricula/fig-pt.png
 description: "Desigualdade relativa no acesso e na matrícula no ensino superior, por faixa etária, medida pelo índice de concentração de Wagstaff."
 ---
 
-![](../../posts/wagstaff-acesso-matricula/thumbnail.png)
+![](../../posts/wagstaff-acesso-matricula/fig-pt.png)
 
 ## Visão Geral
 
-Esta figura mostra o quão fortemente o acesso e a matrícula no ensino superior estiveram atrelados à renda domiciliar no Brasil, e como essa relação evoluiu ao longo do tempo. Ela compara dois resultados — já ter acessado o ensino superior e estar atualmente matriculado — com um painel complementar mostrando o índice de Gini da renda geral como referência. Um valor próximo de zero no índice de concentração significa que o acesso está distribuído de forma equilibrada entre os níveis de renda (independente da capacidade de pagar); um valor alto significa que o acesso continua concentrado entre os mais ricos.
+Esta figura mostra quanto o acesso e a matrícula na educação terciária estiveram ligados à renda domiciliar no Brasil, de 1992 a 2025.
+O painel A compara dois resultados, ter ingressado alguma vez e estar matriculado, em duas faixas etárias.
+O painel B mostra o índice de Gini da renda e a renda mediana no mesmo período, como referência.
+Um índice próximo de zero indica que o acesso se distribui de forma parecida entre os níveis de renda.
+Um índice alto indica que o acesso continua concentrado nos domicílios mais ricos.
 
 ## Metodologia
 
-Painel A. O índice de concentração de Wagstaff (W) é um escalar do tipo Gini, delimitado para resultados binários: W próximo de zero indica que o acesso se tornou descomodificado — independente da renda domiciliar —, enquanto um W alto e positivo indica que o acesso continua sendo uma mercadoria, alocada principalmente pela capacidade de pagar. W é calculado via regressão GLM ponderada de survey, sob uma aproximação uniforme de efeito de delineamento de Kish (DEFF = 2,0) tanto na PNAD Anual quanto na PNAD Contínua, para preservar a comparabilidade longitudinal ao longo da transição de instrumento. As faixas cinzas são intervalos de confiança de 95%. Linhas/círculos sólidos denotam já ter acessado o ensino superior (`ens_sup`); linhas/triângulos tracejados denotam matrícula atual (`ens_sup_a`). Os rótulos no topo marcam o mandato de cada governo. Painel B. O índice de Gini da renda domiciliar per capita, da mesma série oficial do IBGE usada em todo o projeto, validada contra os números publicados pelo próprio IBGE (desvio médio de −0,0001). A linha vertical marca a emenda PNAD Anual/PNAD Contínua de 2015/2016; círculos vazados marcam a PNAD Contínua retroponderada e coletada por telefone de 2020–2021, plotada mas não tratada como comparável ao restante da série.
+**O índice.** O índice de concentração é calculado diretamente, sem regressão, como $C = 2\,\mathrm{cov}_w(y, r)/\mu$.
+Nessa fórmula, $y$ é o resultado binário, $r$ é o posto fracionário ponderado da renda domiciliar per capita e $\mu$ é a média ponderada de $y$.
+O índice de Wagstaff divide $C$ pelo seu teto para resultados binários: $W = C/(1-\mu)$.
+Um $W$ próximo de zero indica pouca concentração do resultado segundo a renda, e um $W$ alto e positivo indica concentração nos domicílios mais ricos.
+A figura mostra só o valor de cada ano, sem intervalos de confiança.
+
+**Amostra.** Cada ano vem de uma única pesquisa, a PNAD Anual até 2015 e a PNAD Contínua a partir de 2016.
+Entram as pessoas em domicílios com renda per capita positiva.
+Os anos de 2020 e 2021 não aparecem.
+
+**Painel A.** As linhas contínuas com círculos indicam ingresso em algum momento na educação terciária (`ens_sup`).
+As linhas tracejadas com triângulos indicam matrícula no momento da pesquisa (`ens_sup_a`).
+A cor indica a faixa etária, de 18 a 24 ou de 18 a 64 anos.
+Os rótulos no topo indicam os mandatos presidenciais.
+
+**Painel B.** O índice de Gini da renda domiciliar per capita vem da série oficial do IBGE (eixo esquerdo), validada contra os números publicados pelo próprio IBGE, com desvio médio de −0,0001.
+A renda domiciliar per capita mediana está em reais de janeiro de 2024 (eixo direito).
+A linha vertical marca a passagem da PNAD Anual para a PNAD Contínua, entre 2015 e 2016.
+Os marcadores vazados indicam a PNAD Contínua de 2020 e 2021, coletada por telefone e reponderada, mostrada sem supor comparabilidade com o resto da série.
+
+**Mudança de versão (novembro de 2026).** A versão anterior deste post estimava $W$ por regressão ponderada, com um efeito de desenho fixo de 2,0, e desenhava faixas de confiança de 95%.
+A dissertação passou a usar o cálculo direto, sem faixas.
+O script compara os valores novos com os da versão anterior, e a maior diferença absoluta em $W$ é menor que $10^{-12}$.
 
 ## Como Citar
 
@@ -60,20 +86,25 @@ Uma versão permanente (tag do Git + DOI no Zenodo) será linkada aqui assim que
 
 Esta figura usa o painel da [Harmonização PNAD / PNAD Contínua, 1992–2025](../harmonizacao-pnad-pnadc/).
 
-Rode estes scripts nesta ordem, a partir da raiz do projeto (cada um grava em `data-raw/`, de onde o seguinte lê):
+Rode estes scripts nesta ordem, a partir da raiz do projeto.
 
-1. [`shared-pipeline/pnadc/000_PNADC_Download_Consolidate.R`](../../shared-pipeline/pnadc/000_PNADC_Download_Consolidate.R) — baixa a PNAD Contínua 2012–2025 (1ª entrevista) com `PNADcIBGE::get_pnadc()` para `data-raw/pnadc_raw/` e a consolida em `data-raw/pnadc_consolidado_2012_2025_interview1.rds`
-2. [`shared-pipeline/pnadc/020_PNAD_Anual_Manual_Import_2001_2015.R`](../../shared-pipeline/pnadc/020_PNAD_Anual_Manual_Import_2001_2015.R) — baixa os microdados da PNAD Anual 2001–2015 do FTP do IBGE para `data-raw/pnad_anual_raw/` e os importa em `data-raw/harmonizing-br-data/output/PNAD_Anual_2001_2015.parquet`
-3. [`shared-pipeline/pnadc/050_PNAD_Historica_Manual_Import_1992_1999.R`](../../shared-pipeline/pnadc/050_PNAD_Historica_Manual_Import_1992_1999.R) — o mesmo para a PNAD Anual 1992–1999 (`PNAD_Anual_1992_1999.parquet`)
-4. [`shared-pipeline/pnadc/021_PNAD_Anual_Import_Com_Renda_Zero.R`](../../shared-pipeline/pnadc/021_PNAD_Anual_Import_Com_Renda_Zero.R) — reimporta a PNAD Anual 2001–2015 mantendo domicílios com renda zero (`PNAD_Anual_2001_2015_com_zero.parquet`), exigido pelo script 238
-5. [`shared-pipeline/pnadc/035_Splice_Microdados.R`](../../shared-pipeline/pnadc/035_Splice_Microdados.R) — emenda PNAD Anual e PNAD Contínua no painel harmonizado — `Microdados_Todas_Idades_1992_2025.parquet` e `Microdados_Jovens_18_24_1992_2025.parquet` em `data-raw/harmonizing-br-data/output/` (carrega `shared-pipeline/utils/codigos_curso_pnad.R`)
-6. [`shared-pipeline/pnadc/238_Serie_Desigualdade_Oficial.R`](../../shared-pipeline/pnadc/238_Serie_Desigualdade_Oficial.R) — deriva a série oficial de desigualdade de renda (`238_serie_desigualdade_oficial.rds`). Entrada opcional: `PNADC_Visita5_2019_2022.parquet` (microdados da 5ª entrevista da PNAD Contínua, não gerado por nenhum script deste repositório) enxerta os pontos de 2020–2021; sem ele, esses dois anos simplesmente não aparecem
-7. [`plot.R`](../../posts/wagstaff-acesso-matricula/plot.R) — lê `Microdados_Todas_Idades_1992_2025.parquet` e `238_serie_desigualdade_oficial.rds`; grava a figura em `output/figures/wagstaff-acesso-matricula/` — compare com o `thumbnail.png` deste post
-
-Todas as etapas upstream acima são Tier A e também são executadas, nesta mesma ordem, por [`shared-pipeline/build_public_data.R`](../../shared-pipeline/build_public_data.R).
+1. [`shared-pipeline/pnadc/000_PNADC_Download_Consolidate.R`](../../shared-pipeline/pnadc/000_PNADC_Download_Consolidate.R) baixa a PNAD Contínua de 2012 a 2025 (1ª entrevista) e a consolida em `data-raw/pnadc_consolidado_2012_2025_interview1.rds`.
+2. [`shared-pipeline/pnadc/020_PNAD_Anual_Manual_Import_2001_2015.R`](../../shared-pipeline/pnadc/020_PNAD_Anual_Manual_Import_2001_2015.R) baixa os microdados da PNAD Anual de 2001 a 2015 do FTP do IBGE para `data-raw/pnad_anual_raw/` e os importa.
+3. [`shared-pipeline/pnadc/050_PNAD_Historica_Manual_Import_1992_1999.R`](../../shared-pipeline/pnadc/050_PNAD_Historica_Manual_Import_1992_1999.R) faz o mesmo para a PNAD Anual de 1992 a 1999.
+4. [`shared-pipeline/pnadc/021_PNAD_Anual_Import_Com_Renda_Zero.R`](../../shared-pipeline/pnadc/021_PNAD_Anual_Import_Com_Renda_Zero.R) reimporta a PNAD Anual de 2001 a 2015 com os domicílios de renda zero, que o script 238 usa.
+5. [`shared-pipeline/pnadc/035_Splice_Microdados.R`](../../shared-pipeline/pnadc/035_Splice_Microdados.R) junta as duas pesquisas no painel harmonizado `Microdados_Todas_Idades_1992_2025.parquet`, em `data-raw/harmonizing-br-data/output/`.
+6. [`shared-pipeline/pnadc/238_Serie_Desigualdade_Oficial.R`](../../shared-pipeline/pnadc/238_Serie_Desigualdade_Oficial.R) grava a série oficial do índice de Gini (`238_serie_desigualdade_oficial.rds`).
+7. [`posts/renda-mediana-domiciliar-pc/plot.R`](../../posts/renda-mediana-domiciliar-pc/plot.R) grava a série da renda mediana (`242_serie_renda_domiciliar.rds`), usada no painel B da figura de acesso e matrícula.
+8. [`shared-pipeline/pnadc/043_Extrair_Rede_Publica_Privada.R`](../../shared-pipeline/pnadc/043_Extrair_Rede_Publica_Privada.R) extrai a matrícula por rede de 2001 a 2025 e a grava em `data-raw/rede-publica-privada/`.
+9. [`plot.R`](../../posts/wagstaff-acesso-matricula/plot.R) calcula os índices e grava as quatro figuras de Wagstaff em `output/figures/`.
+   Com `FIG_IDIOMA=pt` (padrão), as figuras saem em português, idênticas às da dissertação, em pastas com o sufixo `-pt`.
+   Com `FIG_IDIOMA=en`, saem em inglês.
+   Compare com `fig-pt.png` e `fig-en.png` deste post.
+   O mesmo script está nos quatro posts das figuras de Wagstaff.
 
 ## Reprodutibilidade
 
 **Tier: A**
 
-Este pipeline usa apenas dados públicos, acessíveis via pacote/API sem necessidade de credencial (PNADcIBGE, censobr, sidrar, ipeadatar). Rode os scripts em `shared-pipeline/` na ordem numérica para reconstruir os dados intermediários.
+Esta figura usa apenas dados públicos do IBGE, baixados pelos scripts sem credencial.
+A cadeia da PNAD baixa vários GB de microdados e leva horas na primeira execução, e os caches em `data-raw/` evitam repetir os downloads.

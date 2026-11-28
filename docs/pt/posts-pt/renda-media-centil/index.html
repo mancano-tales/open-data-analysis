@@ -135,7 +135,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </ul>
             <ul class="navbar-nav navbar-nav-scroll ms-auto">
   <li class="nav-item">
-    <a class="nav-link" href="../../index.html"> 
+    <a class="nav-link" href="https://mancano-tales.github.io/open-data-analysis/">
 <span class="menu-text">English</span></a>
   </li>  
 </ul>
@@ -188,7 +188,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </header>
 
 
-<p><img src="../../posts/renda-media-centil/thumbnail.png" class="img-fluid"></p>
+<p><img src="../../posts/renda-media-centil/fig-pt.png" class="img-fluid"></p>
 <section id="visão-geral" class="level2">
 <h2 class="anchored" data-anchor-id="visão-geral">Visão Geral</h2>
 <p>Esta figura plota a renda domiciliar média ao longo de toda a distribuição de renda, do centil mais pobre ao mais rico, para um conjunto selecionado de anos. Ela mostra diretamente o formato da desigualdade de renda: uma linha mais achatada na maior parte dos centis seguida de uma subida abrupta bem no topo significa que a renda está concentrada numa pequena elite, enquanto uma inclinação mais gradual e uniforme indica uma distribuição mais igualitária. Marcadores de referência mostram onde a renda cruza uma, uma vez e meia e três vezes o salário mínimo.</p>
@@ -238,7 +238,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <ol type="1">
 <li><a href="../../shared-pipeline/pnadc/020_PNAD_Anual_Manual_Import_2001_2015.R"><code>shared-pipeline/pnadc/020_PNAD_Anual_Manual_Import_2001_2015.R</code></a> — baixa os microdados brutos da PNAD Anual 2001–2015 (<code>.txt</code> de largura fixa + layouts SAS) do FTP do IBGE para <code>data-raw/pnad_anual_raw/&lt;ano&gt;/</code> — o <code>plot.R</code> lê esses arquivos brutos diretamente</li>
 <li><a href="../../shared-pipeline/pnadc/000_PNADC_Download_Consolidate.R"><code>shared-pipeline/pnadc/000_PNADC_Download_Consolidate.R</code></a> — baixa a PNAD Contínua 2012–2025 (1ª entrevista) com <code>PNADcIBGE::get_pnadc()</code> para <code>data-raw/pnadc_raw/</code> e a consolida em <code>data-raw/pnadc_consolidado_2012_2025_interview1.rds</code></li>
-<li><a href="../../posts/renda-media-centil/plot.R"><code>plot.R</code></a> — reconstrói a renda domiciliar per capita dos arquivos brutos da PNAD Anual em <code>data-raw/pnad_anual_raw/</code> (via <code>shared-pipeline/utils/renda_domiciliar_pnad.R</code>) e lê os anos da PNAD Contínua de <code>data-raw/pnadc_consolidado_2012_2025_interview1.rds</code>; a série de salário mínimo é buscada online no IPEADATA (<code>ipeadatar</code>) na primeira execução; grava a figura em <code>output/figures/renda-media-centil/</code> — compare com o <code>thumbnail.png</code> deste post</li>
+<li><a href="../../posts/renda-media-centil/plot.R"><code>plot.R</code></a> — reconstrói a renda domiciliar per capita dos arquivos brutos da PNAD Anual em <code>data-raw/pnad_anual_raw/</code> (via <code>shared-pipeline/utils/renda_domiciliar_pnad.R</code>) e lê os anos da PNAD Contínua de <code>data-raw/pnadc_consolidado_2012_2025_interview1.rds</code>; a série de salário mínimo é buscada online no IPEADATA (<code>ipeadatar</code>) na primeira execução; grava a figura em <code>output/figures/renda-media-centil-pt/</code> com <code>FIG_IDIOMA=pt</code> (padrão, a versão da dissertação) e em <code>output/figures/renda-media-centil/</code> com <code>FIG_IDIOMA=en</code>. Compare com <code>fig-pt.png</code> e com <code>thumbnail.png</code>, a versão em inglês, deste post.</li>
 </ol>
 <p>Todas as etapas upstream acima são Tier A e também são executadas, nesta mesma ordem, por <a href="../../shared-pipeline/build_public_data.R"><code>shared-pipeline/build_public_data.R</code></a>.</p>
 </section>

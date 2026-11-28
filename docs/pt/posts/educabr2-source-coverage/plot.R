@@ -43,7 +43,7 @@ df_es <- get_enrollment(
   level = "superior", network = "total", institution_type = "total",
   modality = "total", indicator = "count", include_derived = FALSE, lang = "en"
 ) %>%
-  filter(source %in% c("ibge_seculo_xx", "durham_2005", "maduro_junior_2007",
+  filter(source %in% c("ibge_seculo_xx", "maduro_junior_2007",
                        "kang_paese_felix_2021", "inep_sinopse_censup",
                        "inep_microdados_censup")) %>%
   distinct(year, source, value, .keep_all = TRUE)
@@ -51,7 +51,7 @@ df_es <- get_enrollment(
 # Série harmonizada: hierarquia de deduplicação documentada do pacote
 precedencia <- c(inep_microdados_censup = 1, inep_sinopse_censup = 2,
                  kang_paese_felix_2021 = 3, maduro_junior_2007 = 4,
-                 durham_2005 = 5, ibge_seculo_xx = 6)
+                 ibge_seculo_xx = 5)
 df_spliced <- df_es %>%
   mutate(prec = precedencia[source]) %>%
   group_by(year) %>% slice_min(prec, n = 1, with_ties = FALSE) %>% ungroup() %>%
@@ -78,8 +78,8 @@ finalizar_figura(
   plot = p1,
   fig_label = "educabr2-enrollment-sources",
   fig_cap = "Tertiary education enrollment in Brazil, 1907-2024: harmonized series and competing sources.",
-  fonte = "educabr2 R package (v0.1.0), drawing from IBGE, Durham, Maduro Jr., Kang et al., and INEP.",
-  nota = "The blue line splices the six sources by the package's deduplication hierarchy (most disaggregated official source wins); grey points show every competing estimate. Their overlap makes the cross-source agreement, and the few divergent stretches, directly visible. The vertical axis is logarithmic: enrollment grew roughly a thousandfold across the century.",
+  fonte = "educabr2 R package (v0.1.2), drawing from IBGE, Maduro Jr., Kang et al., and INEP.",
+  nota = "The blue line splices the five sources by the package's deduplication hierarchy (most disaggregated official source wins); grey points show every competing estimate. Their overlap makes the cross-source agreement, and the few divergent stretches, directly visible. The vertical axis is logarithmic: enrollment grew roughly a thousandfold across the century.",
   script_path = script_path
 )
 
@@ -271,19 +271,18 @@ finalizar_figura(
 # ──────────────────────────────────────────────────────────────────────────────
 cat("Gerando D6: mapa de cobertura das fontes...\n")
 
-fontes_pacote <- c("ibge_seculo_xx", "durham_2005", "maduro_junior_2007",
+fontes_pacote <- c("ibge_seculo_xx", "maduro_junior_2007",
                    "kang_paese_felix_2021", "kang_menetrier_2024",
                    "kang_menetrier_comim_2024", "walter_kang_2023",
                    "inep_sinopse_censup", "inep_microdados_censup",
-                   "inep_censup_powerbi", "lee_lee_2016")
+                   "lee_lee_2016")
 
 src <- list_sources() %>%
   filter(key %in% fontes_pacote) %>%
   mutate(
     year_end = ifelse(is.na(year_end), 2024L, year_end),
     tipo = case_when(
-      key %in% c("inep_sinopse_censup", "inep_microdados_censup",
-                 "inep_censup_powerbi") ~ "INEP registers",
+      key %in% c("inep_sinopse_censup", "inep_microdados_censup") ~ "INEP registers",
       key == "ibge_seculo_xx" ~ "IBGE compilations",
       TRUE ~ "Academic reconstructions"
     ),
@@ -312,7 +311,7 @@ p6 <- ggplot(src, aes(y = rotulo)) +
 finalizar_figura(
   plot = p6,
   fig_label = "educabr2-source-coverage",
-  fig_cap = "Temporal coverage of the eleven sources harmonized by educabr2, 1870-2024.",
+  fig_cap = "Temporal coverage of the nine sources harmonized by educabr2, 1870-2024.",
   fonte = "educabr2 R package, inst/dict/vocabularies/sources.yaml.",
   nota = "Each bar spans the years covered by one bundled source. No single source covers the century: official registers begin only in 1995, historical compilations stop in 1980, and the gap between them is bridged by academic reconstructions. Harmonizing these overlapping, partial series into one continuous panel is the package's reason to exist.",
   script_path = script_path

@@ -1,0 +1,94 @@
+---
+title: "Secondary and Tertiary Enrollment Ratios, Brazil and World Regions, 1950–2010"
+date: 2026-11-28
+categories: [Lee-Lee, Matrículas, Comparação Internacional]
+image: thumbnail.png
+description: "Secondary and tertiary enrollment ratios, Brazil and world regions, 1950–2010."
+---
+
+![](fig-en.png)
+
+## Overview
+
+This figure compares Brazil's secondary and tertiary enrollment ratios with the averages of world regions, from 1950 to 2010.
+The data come from the long-run dataset of Lee and Lee (2016).
+
+## Methodology
+
+**Data.** The series come from the long-run dataset of Lee and Lee (2016), which covers 111 countries at five-year intervals.
+The figure uses the period from 1950 to 2010 and both sexes combined.
+For this period, the authors take the enrollment data from Barro and Lee (2013).
+Primary and secondary rates are gross enrollment ratios adjusted to discount grade repetition.
+The tertiary rate is the unadjusted gross ratio, because there are no repetition data for that level.
+
+**Regions and weighting.** The regions are the dataset's own, in the variable `region_code`.
+Brazil is left out of the Latin American average.
+Each regional average weights countries by the population aged 15 to 64 from the same dataset.
+The panel is balanced, and the composition of each average does not change over time.
+
+**A likely break in the Brazilian secondary series.** Brazil's secondary rate rises from 16% in 1990 to 85% in 2000, much faster than any regional average.
+The Brazilian figures for the 1980s are close to the net enrollment rate in upper secondary only reported by Kang (2023, p. 6), 13.7% in 1983.
+This suggests that the Brazilian series counted only the old 2º grau as secondary until the 1990s.
+If so, the comparison exaggerates Brazil's gap in the 1980s, and the 1990 to 2000 segment mixes expansion with reclassification.
+
+**Portuguese version.** The figure's script draws in English.
+The Portuguese version, the one in the dissertation, comes from `plot-pt.R`, which swaps only the text and checks that the rest of the figure stays identical.
+The caption and note of the Portuguese version are those of the dissertation chapter.
+
+## How to Cite
+
+If you use this figure or the pipeline behind it, please cite both the dissertation and this specific analysis. References follow APA 7th edition.
+
+**Dissertation (in preparation; the entry will be updated after the defense):**
+
+> Mançano, T. (2026). *Inequality in access to tertiary education in Brazil: Household incomes, reforming policies, and the politics of who gets in (1990s–2020s)* [Unpublished master's thesis]. University of São Paulo.
+
+**This figure and pipeline:**
+
+> Mançano, T. (2026, November 28). *Secondary and Tertiary Enrollment Ratios, Brazil and World Regions, 1950–2010* [Figure and reproducible pipeline]. Open Data Analysis. https://mancano-tales.github.io/open-data-analysis/posts/leelee-secundario-terciario/
+
+**In text:** (Mançano, 2026) — when citing several analyses from this catalog in the same work, APA distinguishes them as 2026a, 2026b, … in the order they appear in the reference list.
+
+**BibTeX:**
+
+```bibtex
+@mastersthesis{Mancano2026Thesis,
+  author = {Man\c{c}ano, Tales},
+  title  = {Inequality in Access to Tertiary Education in Brazil: Household
+            Incomes, Reforming Policies, and the Politics of Who Gets In
+            (1990s--2020s)},
+  school = {University of S\~{a}o Paulo},
+  year   = {2026},
+  type   = {Master's thesis},
+  note   = {Unpublished; Graduate Program in Political Science}
+}
+
+@misc{Mancano2026_leelee_secundario_terciario,
+  author       = {Man\c{c}ano, Tales},
+  title        = {Secondary and Tertiary Enrollment Ratios, Brazil and World Regions, 1950–2010},
+  year         = {2026},
+  month        = nov,
+  howpublished = {Open Data Analysis, \url{https://mancano-tales.github.io/open-data-analysis/posts/leelee-secundario-terciario/}},
+  note         = {Figure and reproducible pipeline. Source code: \url{https://github.com/mancano-tales/open-data-analysis}, folder posts/leelee-secundario-terciario/. Accessed YYYY-MM-DD}
+}
+```
+
+A permanent version (Git tag + Zenodo DOI) will be linked here once the dissertation is defended; until then, cite the page URL above and add the date you accessed it (source code: https://github.com/mancano-tales/open-data-analysis, folder `posts/leelee-secundario-terciario/`).
+
+## Pipeline
+
+Run, from the project root:
+
+1. Save the LeeLee_v1 dataset of Lee and Lee (2016), distributed by the authors, as a CSV with semicolons as separator, at `data-raw/lee-lee/LeeLee.csv`.
+2. [`plot.R`](plot.R) draws, in English, this figure and the one in the post [Three levels of schooling](../leelee-tres-niveis-regioes/).
+   It writes both to `output/figures/` and the list of countries by region to `output/310_LeeLee_regioes.csv`.
+3. [`plot-pt.R`](plot-pt.R) runs `plot.R` in English and translates only the figure's text, with [`shared-pipeline/utils/traduzir_figura_pt.R`](../../shared-pipeline/utils/traduzir_figura_pt.R).
+   The script checks that the non-text part of the figure does not change.
+   It writes the Portuguese version, the one in the dissertation, to `output/figures/leelee-secundario-terciario-pt/`.
+   Compare it with this post's `fig-pt.png`.
+
+## Reproducibility
+
+**Tier: A, with manual download**
+
+The Lee and Lee (2016) dataset is public, but it is not redistributed here, and the script does not download it.

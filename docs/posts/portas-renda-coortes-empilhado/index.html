@@ -165,7 +165,7 @@ window.Quarto = {
 </ul>
             <ul class="navbar-nav navbar-nav-scroll ms-auto">
   <li class="nav-item">
-    <a class="nav-link" href="../../pt/index.html"> 
+    <a class="nav-link" href="https://mancano-tales.github.io/open-data-analysis/pt/index-pt.html">
 <span class="menu-text">Português</span></a>
   </li>  
 </ul>
@@ -321,7 +321,8 @@ window.Quarto = {
 </table>
 <p>Each <code>.sql</code> file is the exact text sent to the SEDAP+ API, copied from the query log, with a header recording when it ran, the privacy parameters and the share of cells suppressed. To draw both figures from the tables:</p>
 <ol type="1">
-<li><a href="plot.R"><code>plot.R</code></a> — builds the per-capita income deciles and writes both figures to <code>output/figures/portas-renda-coortes-empilhado/</code> and <code>output/figures/portas-renda-coortes-empilhado-in-matricula/</code> — compare them with this post’s <code>thumbnail.png</code> and <code>thumbnail-in-matricula.png</code></li>
+<li><a href="plot.R"><code>plot.R</code></a> — builds the per-capita income deciles and writes both figures to <code>output/figures/portas-renda-coortes-empilhado-pt/</code> and <code>output/figures/portas-renda-coortes-empilhado-in-matricula-pt/</code> with <code>FIG_IDIOMA=pt</code> (the default), or without the <code>-pt</code> suffix with <code>FIG_IDIOMA=en</code>. Compare them with this post’s <code>thumbnail.png</code> and <code>thumbnail-in-matricula.png</code>, the English versions, and <code>fig-pt.png</code>.</li>
+<li><a href="plot-pt.R"><code>plot-pt.R</code></a> runs <code>plot.R</code> in English and translates only the figure’s text, with <a href="../../shared-pipeline/utils/traduzir_figura_pt.R"><code>shared-pipeline/utils/traduzir_figura_pt.R</code></a>. The script checks that the non-text part of the figure does not change and writes the dissertation version of the figure with the earlier definition to <code>output/figures/portas-renda-coortes-empilhado-in-matricula-pt/</code>. Compare it with this post’s <code>fig-in-matricula-pt.png</code>.</li>
 </ol>
 <p>To re-extract the tables from the linked microdata (requires an INEP SEDAP+ credential exported as <code>SEDAP_TOKEN</code>), run, from the project root:</p>
 <ol type="1">

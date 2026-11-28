@@ -2,11 +2,11 @@
 title: "Acesso por Desempenho no ENEM e Decil de Renda: as Coortes de 2012 e 2019 (Replicação de Senkevics et al., 2024)"
 date: 2026-09-14
 categories: [SEDAP+, ENEM, Renda, Replication]
-image: ../../posts/replicacao-senkevics2024-coortes/thumbnail.png
+image: ../../posts/replicacao-senkevics2024-coortes/fig-pt.png
 description: "Probabilidade prevista de não acesso, ingresso no setor público e no setor privado por decil de desempenho no ENEM, para os decis de renda mais pobre e mais rico, coortes do ensino médio de 2012 e 2019."
 ---
 
-![](../../posts/replicacao-senkevics2024-coortes/thumbnail.png)
+![](../../posts/replicacao-senkevics2024-coortes/fig-pt.png)
 
 ## Visão Geral
 
@@ -70,7 +70,10 @@ Uma versão permanente (tag do Git + DOI no Zenodo) será linkada aqui assim que
 
 A figura lê duas tabelas agregadas redistribuídas na pasta [`data/`](../../posts/replicacao-senkevics2024-coortes/data/) do post — [`coorte_2012_030_matriz_final.csv`](../../posts/replicacao-senkevics2024-coortes/data/coorte_2012_030_matriz_final.csv) e [`coorte_2019_030_matriz_final.csv`](../../posts/replicacao-senkevics2024-coortes/data/coorte_2019_030_matriz_final.csv), cada uma com 300 linhas (`income_D`, `performance`, `choice`, `n`). Para desenhar a figura a partir delas:
 
-1. [`plot.R`](../../posts/replicacao-senkevics2024-coortes/plot.R) — ajusta o logit multinomial saturado por coorte e grava a figura em `output/figures/replicacao-senkevics2024-coortes/` — compare com o `thumbnail.png` deste post
+1. [`plot.R`](../../posts/replicacao-senkevics2024-coortes/plot.R) — ajusta o logit multinomial saturado por coorte e grava a figura em `output/figures/replicacao-senkevics2024-coortes-pt/` com `FIG_IDIOMA=pt` (padrão, a versão da dissertação) e em `output/figures/replicacao-senkevics2024-coortes/` com `FIG_IDIOMA=en`.
+   Compare com `fig-pt.png` e com `thumbnail.png`, a versão em inglês, deste post.
+   Os arquivos `010_coorte_tamanho.csv` de cada coorte, em `data/`, dão o tamanho da coorte escolar usado na nota da figura.
+   Os arquivos `030_excluidos_D7_total.csv` trazem só o total de estudantes excluídos por falta de renda, também usado na nota.
 
 Para reextrair as tabelas dos microdados vinculados (exige credencial SEDAP+ do INEP exportada como `SEDAP_TOKEN`), rode, a partir da raiz do projeto e uma vez por coorte com `COORTE_ANO=2012` e `COORTE_ANO=2019` no ambiente:
 

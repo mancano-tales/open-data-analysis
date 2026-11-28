@@ -2,11 +2,11 @@
 title: "Ingresso a Distância e Presencial por Decil de Renda per Capita: as Coortes do Ensino Médio de 2013 e 2020"
 date: 2026-09-23
 categories: [SEDAP+, ENEM, Renda, EaD, Modalidade]
-image: ../../posts/portas-renda-coortes-ead/thumbnail.png
+image: ../../posts/portas-renda-coortes-ead/fig-pt.png
 description: "Probabilidade de ingressar no ensino superior em até três anos, dividida entre ensino a distância e presencial, por decil de renda familiar per capita, coortes do ensino médio de 2013 e 2020."
 ---
 
-![](../../posts/portas-renda-coortes-ead/thumbnail.png)
+![](../../posts/portas-renda-coortes-ead/fig-pt.png)
 
 ## Visão Geral
 
@@ -28,7 +28,7 @@ Os dados são registros administrativos vinculados (Censo Escolar, ENEM, Censo d
 
 A primeira versão desta figura contava apenas registros de matrícula marcados com `IN_MATRICULA = 1`, que indica matrícula ativa ou concluída na data de referência do censo. Nessa definição, quem ingressou e saiu antes do censo do ano de ingresso contava como se nunca tivesse ingressado. A diferença é maior no EaD: na coorte de 2020, o ingresso a distância sobe de 4 a 5 pontos percentuais nos oito decis inferiores quando o filtro sai, e no decil mais pobre vai de 15,5% para 19,5%. A figura abaixo reproduz a definição anterior para comparação.
 
-![Definição anterior: só matrículas ativas na data do censo contam como ingresso.](../../posts/portas-renda-coortes-ead/thumbnail-in-matricula.png)
+![Definição anterior: só matrículas ativas na data do censo contam como ingresso.](../../posts/portas-renda-coortes-ead/fig-in-matricula-pt.png)
 
 ## Como Citar
 
@@ -83,7 +83,11 @@ A figura lê quatro tabelas agregadas redistribuídas na pasta [`data/`](../../p
 
 Cada arquivo `.sql` é o texto exato enviado à API do SEDAP+, copiado do log de consultas, com um cabeçalho que registra quando rodou, os parâmetros de privacidade e a parcela de células suprimidas. Para desenhar as duas figuras a partir das tabelas:
 
-1. [`plot.R`](../../posts/portas-renda-coortes-ead/plot.R) — constrói os decis de renda per capita e grava as duas figuras em `output/figures/portas-renda-coortes-ead/` e `output/figures/portas-renda-coortes-ead-in-matricula/` — compare com o `thumbnail.png` e o `thumbnail-in-matricula.png` deste post
+1. [`plot.R`](../../posts/portas-renda-coortes-ead/plot.R) — constrói os decis de renda per capita e grava as duas figuras em `output/figures/portas-renda-coortes-ead-pt/` e `output/figures/portas-renda-coortes-ead-in-matricula-pt/` com `FIG_IDIOMA=pt` (padrão), ou sem o sufixo `-pt` com `FIG_IDIOMA=en`.
+   Compare com `fig-pt.png` e com `thumbnail.png` e `thumbnail-in-matricula.png`, as versões em inglês, deste post.
+2. [`plot-pt.R`](../../posts/portas-renda-coortes-ead/plot-pt.R) roda o `plot.R` em inglês e traduz só o texto da figura, com [`shared-pipeline/utils/traduzir_figura_pt.R`](../../shared-pipeline/utils/traduzir_figura_pt.R).
+   O script confere que a parte não textual da figura não muda e grava a versão da dissertação da figura com a definição anterior em `output/figures/portas-renda-coortes-ead-in-matricula-pt/`.
+   Compare com `fig-in-matricula-pt.png` deste post.
 
 Para reextrair as tabelas dos microdados vinculados (exige credencial SEDAP+ do INEP exportada como `SEDAP_TOKEN`), rode, a partir da raiz do projeto:
 

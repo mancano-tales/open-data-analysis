@@ -136,7 +136,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </ul>
             <ul class="navbar-nav navbar-nav-scroll ms-auto">
   <li class="nav-item">
-    <a class="nav-link" href="../../pt/index.html"> 
+    <a class="nav-link" href="https://mancano-tales.github.io/open-data-analysis/pt/index-pt.html">
 <span class="menu-text">Português</span></a>
   </li>  
 </ul>
@@ -239,7 +239,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <ol type="1">
 <li><a href="../../shared-pipeline/pnadc/020_PNAD_Anual_Manual_Import_2001_2015.R"><code>shared-pipeline/pnadc/020_PNAD_Anual_Manual_Import_2001_2015.R</code></a> — downloads the raw PNAD Anual 2001–2015 microdata (fixed-width <code>.txt</code> + SAS layouts) from the IBGE FTP into <code>data-raw/pnad_anual_raw/&lt;year&gt;/</code> — <code>plot.R</code> reads these raw files directly</li>
 <li><a href="../../shared-pipeline/pnadc/000_PNADC_Download_Consolidate.R"><code>shared-pipeline/pnadc/000_PNADC_Download_Consolidate.R</code></a> — downloads PNAD Contínua 2012–2025 (1st interview) with <code>PNADcIBGE::get_pnadc()</code> into <code>data-raw/pnadc_raw/</code> and consolidates it into <code>data-raw/pnadc_consolidado_2012_2025_interview1.rds</code></li>
-<li><a href="plot.R"><code>plot.R</code></a> — rebuilds per-capita household income from the raw PNAD Anual files in <code>data-raw/pnad_anual_raw/</code> (via <code>shared-pipeline/utils/renda_domiciliar_pnad.R</code>) and reads the PNAD Contínua years from <code>data-raw/pnadc_consolidado_2012_2025_interview1.rds</code>; the minimum-wage series is fetched online from IPEADATA (<code>ipeadatar</code>) on first run; writes the figure to <code>output/figures/renda-media-centil/</code> — compare it with this post’s <code>thumbnail.png</code></li>
+<li><a href="plot.R"><code>plot.R</code></a> — rebuilds per-capita household income from the raw PNAD Anual files in <code>data-raw/pnad_anual_raw/</code> (via <code>shared-pipeline/utils/renda_domiciliar_pnad.R</code>) and reads the PNAD Contínua years from <code>data-raw/pnadc_consolidado_2012_2025_interview1.rds</code>; the minimum-wage series is fetched online from IPEADATA (<code>ipeadatar</code>) on first run; writes the figure to <code>output/figures/renda-media-centil-pt/</code> with <code>FIG_IDIOMA=pt</code> (the default, the dissertation version) and to <code>output/figures/renda-media-centil/</code> with <code>FIG_IDIOMA=en</code>. Compare them with this post’s <code>thumbnail.png</code>, the English version, and <code>fig-pt.png</code>.</li>
 </ol>
 <p>All of the upstream steps above are Tier A and are also run, in this same order, by <a href="../../shared-pipeline/build_public_data.R"><code>shared-pipeline/build_public_data.R</code></a>.</p>
 </section>

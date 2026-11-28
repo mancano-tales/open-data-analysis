@@ -61,7 +61,8 @@ A permanent version (Git tag + Zenodo DOI) will be linked here once the disserta
 Run these scripts in this order, from the project root (each one writes to `data-raw/`, which the next one reads):
 
 1. [`shared-pipeline/censup/001_Code_Download_Decompress_all_Public_CENSUP_data.R`](../../shared-pipeline/censup/001_Code_Download_Decompress_all_Public_CENSUP_data.R) — downloads and decompresses the public Censo da Educação Superior microdata for 2009–2024 from INEP into `data-raw/INEP/CENSUP_Publico/<year>/dados/`
-2. [`plot.R`](plot.R) — aggregates each year's `CADASTRO_CURSOS` file by sector (caching the result in `data-raw/INEP/derived/censup_agg_vagas_focalizadas.rds`); writes the figure to `output/figures/vagas-focalizadas/` — compare it with this post's `thumbnail.png`
+2. [`plot.R`](plot.R) — aggregates each year's `CADASTRO_CURSOS` file by sector (caching the result in `data-raw/INEP/derived/censup_agg_vagas_focalizadas.rds`); writes the figure to `output/figures/vagas-focalizadas-pt/` with `FIG_IDIOMA=pt` (the default, the dissertation version) and to `output/figures/vagas-focalizadas/` with `FIG_IDIOMA=en`.
+   Compare them with this post's `thumbnail.png`, the English version, and `fig-pt.png`.
 
 The upstream step is Tier A and is also run by [`shared-pipeline/build_public_data.R`](../../shared-pipeline/build_public_data.R).
 

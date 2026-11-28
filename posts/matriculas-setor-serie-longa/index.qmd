@@ -1,0 +1,100 @@
+---
+title: "Undergraduate Enrollment by Sector and Upper Secondary Enrollment, Brazil, 1933–2024"
+date: 2026-11-28
+categories: [educabr2, Matrículas, Expansão Histórica]
+image: thumbnail.png
+description: "Undergraduate enrollment by sector and upper secondary enrollment, Brazil, 1933–2024."
+---
+
+![](fig-en.png)
+
+## Overview
+
+This figure shows total undergraduate enrollment in Brazil from 1933 to 2024, including distance learning.
+From 1973, it also shows the public and private components.
+A fourth line shows upper secondary enrollment at all ages, up to 2010.
+Panel A uses a linear scale, and panel B a logarithmic one.
+
+## Methodology
+
+**Sources.** The figure reads the multi-source enrollment series built for the `educabr2` package, the same as in the post [Expansion and composition of enrollment](../expansao-composicao-matriculas/), with the same priority order among sources.
+From 1933 to 1961, totals come from Kang, Paese and Felix (2021), which match Maduro Júnior (2007).
+From 1962 to 1979, totals come from the Anuário Estatístico do Brasil (IBGE, Estatísticas do Século XX), which also gives the 1979 split by sector.
+Maduro Júnior (2007) gives the split by sector from 1973 to 1978 and both series from 1980 to 1994.
+From 1995 to 2008, values come from the tables published in INEP's Sinopse, and, from 2009, from the Higher Education Census microdata.
+
+**Start and gaps.** The total starts in 1933, the first year of the continuous annual series.
+The split by sector starts in 1973, because the source has no values for 1971 and 1972.
+In 2002 there is no published total, and the figure uses the in-person total.
+From 2000 to 2008, the split by sector exists only for in-person enrollment.
+In those years, private enrollment is the total times the private share of in-person enrollment, and public enrollment is the remainder.
+The script checks that public and private add up to the total in every year.
+
+**A repeated year.** The 1993 values in Maduro Júnior (2007) and in Kang, Paese and Felix (2021) are identical to those of 1992.
+The flat segment between the two years should not be read as stagnation.
+
+**Upper secondary.** The fourth line is upper secondary enrollment at all ages, from the national series of Kang, Paese and Felix (2021) distributed in the `educabr2` package (object `enrollment_kang_fgv`), which ends in 2010.
+
+**Two scales.** On the linear scale, the decades before 1970 sit close to zero, because enrollment grows from about 23 thousand in 1933 to 10.2 million in 2024.
+On the logarithmic scale, equal vertical distances correspond to equal growth rates.
+
+**Portuguese version.** The figure's script draws in English.
+The Portuguese version, the one in the dissertation, comes from `plot-pt.R`, which swaps only the text and checks that the rest of the figure stays identical.
+The caption and note of the Portuguese version are those of the dissertation chapter.
+
+## How to Cite
+
+If you use this figure or the pipeline behind it, please cite both the dissertation and this specific analysis. References follow APA 7th edition.
+
+**Dissertation (in preparation; the entry will be updated after the defense):**
+
+> Mançano, T. (2026). *Inequality in access to tertiary education in Brazil: Household incomes, reforming policies, and the politics of who gets in (1990s–2020s)* [Unpublished master's thesis]. University of São Paulo.
+
+**This figure and pipeline:**
+
+> Mançano, T. (2026, November 28). *Undergraduate Enrollment by Sector and Upper Secondary Enrollment, Brazil, 1933–2024* [Figure and reproducible pipeline]. Open Data Analysis. https://mancano-tales.github.io/open-data-analysis/posts/matriculas-setor-serie-longa/
+
+**In text:** (Mançano, 2026) — when citing several analyses from this catalog in the same work, APA distinguishes them as 2026a, 2026b, … in the order they appear in the reference list.
+
+**BibTeX:**
+
+```bibtex
+@mastersthesis{Mancano2026Thesis,
+  author = {Man\c{c}ano, Tales},
+  title  = {Inequality in Access to Tertiary Education in Brazil: Household
+            Incomes, Reforming Policies, and the Politics of Who Gets In
+            (1990s--2020s)},
+  school = {University of S\~{a}o Paulo},
+  year   = {2026},
+  type   = {Master's thesis},
+  note   = {Unpublished; Graduate Program in Political Science}
+}
+
+@misc{Mancano2026_matriculas_setor_serie_longa,
+  author       = {Man\c{c}ano, Tales},
+  title        = {Undergraduate Enrollment by Sector and Upper Secondary Enrollment, Brazil, 1933–2024},
+  year         = {2026},
+  month        = nov,
+  howpublished = {Open Data Analysis, \url{https://mancano-tales.github.io/open-data-analysis/posts/matriculas-setor-serie-longa/}},
+  note         = {Figure and reproducible pipeline. Source code: \url{https://github.com/mancano-tales/open-data-analysis}, folder posts/matriculas-setor-serie-longa/. Accessed YYYY-MM-DD}
+}
+```
+
+A permanent version (Git tag + Zenodo DOI) will be linked here once the dissertation is defended; until then, cite the page URL above and add the date you accessed it (source code: https://github.com/mancano-tales/open-data-analysis, folder `posts/matriculas-setor-serie-longa/`).
+
+## Pipeline
+
+Run, from the project root:
+
+1. [`plot.R`](plot.R) downloads, on its first run, the multi-source enrollment spreadsheet from the public repository of the `educabr2` package into `data-raw/educabr2/` and draws the figure in English in `output/figures/matriculas-setor-serie-longa/`.
+   The upper secondary line comes from the installed `educabr2` package (`remotes::install_github("mancano-tales/educabr2")`).
+2. [`plot-pt.R`](plot-pt.R) runs `plot.R` in English and translates only the figure's text, with [`shared-pipeline/utils/traduzir_figura_pt.R`](../../shared-pipeline/utils/traduzir_figura_pt.R).
+   The script checks that the non-text part of the figure does not change.
+   It writes the Portuguese version, the one in the dissertation, to `output/figures/matriculas-setor-serie-longa-pt/`.
+   Compare it with this post's `fig-pt.png`.
+
+## Reproducibility
+
+**Tier: A (cross-repo)**
+
+The data come from the public `educabr2` package and its repository, without any credential.

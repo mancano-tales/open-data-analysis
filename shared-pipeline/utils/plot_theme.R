@@ -692,8 +692,12 @@ salvar_grafico <- function(
 finalizar_figura <- function(
   plot, fig_label, fig_cap, script_path,
   nota = NULL, fonte = NULL, apendice = NULL,
-  largura = LARGURA_TEXTO, altura = ALTURA_PADRAO, unidades = "in"
+  largura = LARGURA_TEXTO, altura = ALTURA_PADRAO, unidades = "in",
+  # Idioma das palavras fixas da fignote ("Apêndice"/"Fonte"). Padrao "en",
+  # como no plot_theme.R da dissertacao. Os scripts bilingues passam idioma = IDIOMA.
+  idioma = "en"
 ) {
+  stopifnot(idioma %in% c("pt", "en"))
   nome_script <- tools::file_path_sans_ext(basename(script_path))
   stem <- paste0(format(Sys.time(), "%Y-%m-%d_%H%M"), "_", nome_script)
   dir_fig <- here::here("output", "figures", fig_label)
@@ -765,12 +769,14 @@ finalizar_figura <- function(
     nota_txt <- if (!is.null(nota)) nota else ""
     apendice_txt <- if (!is.null(apendice)) {
       paste0(
-        " \\hyperref[", apendice, "]{Appendix~\\ref*{", apendice, "}}."
+        " \\hyperref[", apendice, "]{",
+        if (idioma == "pt") "Apêndice" else "Appendix",
+        "~\\ref*{", apendice, "}}."
       )
     } else {
       ""
     }
-    fonte_txt <- if (!is.null(fonte)) paste0(" Source: ", fonte, ".") else ""
+    fonte_txt <- if (!is.null(fonte)) paste0(if (idioma == "pt") " Fonte: " else " Source: ", fonte, ".") else ""
     paste0(nota_txt, apendice_txt, fonte_txt)
   }
   fignote_block <- if (nchar(fignote_content) > 0) {

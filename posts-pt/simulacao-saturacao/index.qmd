@@ -1,0 +1,79 @@
+---
+title: "Simulação: Razão de Chance Antes e Depois da Saturação do Decil Mais Rico"
+date: 2026-11-28
+categories: [Simulação, Razão de Chance, Desigualdade]
+image: ../../posts/simulacao-saturacao/fig-pt.png
+description: "Simulação didática: taxas de acesso de dois decis de renda e razão de chance entre eles, antes e depois da saturação do decil mais rico."
+---
+
+![](../../posts/simulacao-saturacao/fig-pt.png)
+
+## Visão Geral
+
+Esta figura é uma simulação didática, sem dados observados.
+Ela mostra as taxas de acesso de dois decis de renda, o mais rico e o mais pobre, e a razão de chance entre eles ao longo de uma expansão.
+Na primeira fase, a razão de chance fica constante.
+Na segunda, o decil mais rico se aproxima do teto e desacelera, o mais pobre segue no mesmo ritmo, e a razão de chance cai.
+
+## Metodologia
+
+A taxa de acesso de cada grupo é modelada no logaritmo das chances.
+Até o período 20, a expansão desloca o logaritmo das chances dos dois grupos pelo mesmo valor a cada período, e a razão de chance fica fixa em 8.
+O 10º decil começa com taxa de 20% e chega a 80% no período 20.
+Do período 20 ao 35 (área sombreada), o logaritmo das chances do 10º decil desacelera de forma suave e tende a um teto, enquanto o do 1º decil continua com o mesmo passo.
+A linha tracejada é a razão de chance, lida no eixo da direita.
+O script confere que a razão de chance vale 8 em toda a primeira fase e que ela cai em todos os períodos da segunda.
+
+## Como Citar
+
+Se você usar esta figura ou o pipeline que a gera, cite tanto a dissertação quanto esta análise específica. As referências seguem a 7ª edição da APA.
+
+**Dissertação (em elaboração; a entrada será atualizada após a defesa):**
+
+> Mançano, T. (2026). *Inequality in access to tertiary education in Brazil: Household incomes, reforming policies, and the politics of who gets in (1990s–2020s)* [Dissertação de mestrado não publicada]. Universidade de São Paulo.
+
+**Esta figura e o pipeline:**
+
+> Mançano, T. (2026, 28 de novembro). *Simulação: Razão de Chance Antes e Depois da Saturação do Decil Mais Rico* [Figura e pipeline reprodutível]. Open Data Analysis. https://mancano-tales.github.io/open-data-analysis/pt/posts-pt/simulacao-saturacao/
+
+**No texto:** (Mançano, 2026) — ao citar várias análises deste catálogo no mesmo trabalho, a APA as distingue como 2026a, 2026b, … na ordem em que aparecem na lista de referências.
+
+**BibTeX:**
+
+```bibtex
+@mastersthesis{Mancano2026Thesis,
+  author = {Man\c{c}ano, Tales},
+  title  = {Inequality in Access to Tertiary Education in Brazil: Household
+            Incomes, Reforming Policies, and the Politics of Who Gets In
+            (1990s--2020s)},
+  school = {University of S\~{a}o Paulo},
+  year   = {2026},
+  type   = {Master's thesis},
+  note   = {Unpublished; Graduate Program in Political Science}
+}
+
+@misc{Mancano2026_simulacao_saturacao_pt,
+  author       = {Man\c{c}ano, Tales},
+  title        = {Simulação: Razão de Chance Antes e Depois da Saturação do Decil Mais Rico},
+  year         = {2026},
+  month        = nov,
+  howpublished = {Open Data Analysis, \url{https://mancano-tales.github.io/open-data-analysis/pt/posts-pt/simulacao-saturacao/}},
+  note         = {Figura e pipeline reprodutível. Código-fonte: \url{https://github.com/mancano-tales/open-data-analysis}, pasta posts/simulacao-saturacao/. Acesso em AAAA-MM-DD}
+}
+```
+
+Uma versão permanente (tag do Git + DOI no Zenodo) será linkada aqui assim que a dissertação for defendida; até lá, cite a URL da página acima e acrescente a data de acesso (código-fonte: https://github.com/mancano-tales/open-data-analysis, pasta `posts/simulacao-saturacao/`).
+
+## Pipeline
+
+1. [`plot.R`](../../posts/simulacao-saturacao/plot.R) simula os valores e desenha a figura, sem dados de entrada.
+   Com `FIG_IDIOMA=pt` (padrão), grava a versão em português, a da dissertação, em `output/figures/simulacao-saturacao-pt/`.
+   Com `FIG_IDIOMA=en`, grava a versão em inglês em `output/figures/simulacao-saturacao/`.
+   Compare com `fig-pt.png` e `fig-en.png` deste post.
+
+## Reprodutibilidade
+
+**Tier: A**
+
+A figura não usa dados.
+Todos os valores são simulados pelo próprio script.

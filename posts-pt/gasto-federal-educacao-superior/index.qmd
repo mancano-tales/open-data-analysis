@@ -2,7 +2,7 @@
 title: "Gasto Federal com as Universidades e com os Estudantes do Setor Privado, Brasil 1995–2025"
 date: 2026-11-14
 categories: [SIOP, Gasto Público, FIES, ProUni, Série Histórica]
-image: ../../posts/gasto-federal-educacao-superior/thumbnail.png
+image: ../../posts/gasto-federal-educacao-superior/fig-pt.png
 description: "Gasto federal com as universidades, sem aposentadorias e pensões, e com os desembolsos do FIES e a renúncia fiscal do ProUni, em reais de 2024."
 ---
 
@@ -19,6 +19,10 @@ Esta figura compara as duas formas pelas quais a União paga pela educação ter
 **Painel B, subsídios aos estudantes do setor privado.** FIES: gasto liquidado com a concessão de financiamento (ações 0579 e 00IG), sem a administração do fundo e a integralização de cotas dos fundos garantidores. ProUni: a renúncia dos tributos federais dispensados às instituições participantes (IRPJ, CSLL, PIS-Pasep e Cofins), segundo o Demonstrativo dos Gastos Tributários – Bases Efetivas da Receita Federal, usando para cada ano a edição do próprio ano (2006–2023).
 
 **Deflator.** Média anual do Índice Nacional de Preços ao Consumidor Amplo (IPCA, tabela 1737 do SIDRA), preços de 2024. Os rótulos no topo indicam o presidente em exercício.
+
+**Versão da dissertação.** A figura desta página é a da versão depositada da dissertação.
+No painel A, a figura diz "sem inativos e pensões", e o texto desta página diz "sem aposentadorias e pensões", para o mesmo recorte do gasto.
+Os rótulos em português do `plot.R` deste post seguem a dissertação desde novembro de 2026.
 
 ## Como Citar
 
@@ -79,3 +83,5 @@ O SIOP atualiza os anos recentes; por isso, uma coleta nova pode diferir da usad
 Este pipeline usa apenas dados públicos, acessíveis sem credencial. Os dois CSVs em `data/` bastam para redesenhar a figura sem rodar a coleta.
 
 **Referência:** Carvalho, H. A. de (2011). *A política pública para a educação superior no Brasil (1995–2008): Ruptura e/ou continuidade?* [Tese de doutorado, Universidade Estadual de Campinas]. https://doi.org/10.47749/T/UNICAMP.2011.784998 — Tabela VII, p. 331.
+
+Baixe os agregados: [gasto_federal_es_anual.csv](../../posts/gasto-federal-educacao-superior/data/gasto_federal_es_anual.csv) · [ipca_media_anual.csv](../../posts/gasto-federal-educacao-superior/data/ipca_media_anual.csv).

@@ -2,8 +2,9 @@
 # SCRIPT: 041H_Tese_Decil_Lines_Censo.R
 #
 # Versao TESE do 041C/041D: taxa de acesso ao ES (ens_sup, 18-24) por decil de
-# renda domiciliar per capita + media nacional, 1992-2024, com IC 95% e
-# diamantes de validacao censitaria (1991, 2000, 2010).
+# renda domiciliar per capita + media nacional, 1992-2025, com IC 95% e
+# diamantes de validacao censitaria (2000, 2010, 2022; 1991 fica fora do eixo).
+# Rodar por idioma: FIG_IDIOMA=pt (padrao) ou FIG_IDIOMA=en.
 #
 # Diferencas vs 041C/041D:
 #   - Splice de fonte alinhado a serie de referencia validada (Apendice B.4)
@@ -68,7 +69,11 @@ if (!file.exists(CACHED_PNADC)) {
        "shared-pipeline/pnadc/000_PNADC_Download_Consolidate.R", call. = FALSE)
 }
 SCRIPT_PATH <- here::here("posts", "decil-acesso-serie-historica", "plot.R")
-FIG_LABEL <- "decil-acesso-serie-historica"
+# IDIOMA (2026-10-21, mesmo esquema do 097D): FIG_IDIOMA=pt (padrao) ou en.
+# Muda o texto interno da figura, a legenda/nota e a pasta de promocao.
+IDIOMA <- Sys.getenv("FIG_IDIOMA", "pt")
+stopifnot(IDIOMA %in% c("pt", "en"))
+FIG_LABEL <- paste0("decil-acesso-serie-historica", if (IDIOMA == "pt") "-pt" else "")
 
 ANO_SPLICE <- 2015L # PNAD Anual ate ANO_SPLICE; PNADC a partir de ANO_SPLICE+1
 DEFF <- 2.0
@@ -92,6 +97,18 @@ LBL_SERIE <- c(
   "D4" = "D4: 30–40%", "D3" = "D3: 20–30%", "D2" = "D2: 10–20%",
   "D1" = "D1: bottom 10%", "National Average" = "National access rate"
 )
+if (IDIOMA == "pt") {
+  LBL_SERIE[c("D10", "D1", "National Average")] <- c(
+    "D10: 10% mais ricos", "D1: 10% mais pobres", "Taxa nacional de acesso"
+  )
+}
+Y_LAB <- if (IDIOMA == "pt") "Taxa de acesso (%)" else "Access rate (%)"
+
+# Tipo de linha de cada serie, usado tambem na legenda: ate 2026-10-21 o
+# override.aes forcava "solid" em todas as chaves, e a taxa nacional aparecia
+# continua na legenda mas tracejada no painel.
+LTY_SERIE <- setNames(rep("solid", 11), LEVELS_SERIE)
+LTY_SERIE["National Average"] <- "longdash"
 # NOTA TERMINOLOGICA (decisao 2026-07-04): "National access rate", nao "Net
 # enrollment rate" — a serie nacional e ens_sup (ja ingressou alguma vez,
 # acesso acumulado, D19), nao matricula corrente. "Net enrollment rate" so
@@ -321,7 +338,12 @@ gov_trans <- gov_trans[gov_trans <= max_ano + 0.5]
 # 4. PONTOS DE VALIDACAO CENSITARIA
 # ==============================================================================
 cat("Carregando pontos censitarios...\n")
-censo_all <- arrow::read_parquet(PARQUET_CENSO)
+# O parquet traz tambem 1991 (so decis, D26/D27), fora do periodo mostrado.
+# Antes o ggplot descartava esses pontos em silencio pelo limite do eixo;
+# agora o recorte e explicito.
+censo_all <- arrow::read_parquet(PARQUET_CENSO) |>
+  filter(ano >= min(anos_disp), ano <= max_ano)
+stopifnot(setequal(unique(censo_all$ano), c(2000L, 2010L, 2022L)))
 censo_dec <- censo_all |>
   filter(decil > 0L) |>
   mutate(serie = factor(paste0("D", as.integer(decil)), levels = LEVELS_SERIE))
@@ -363,10 +385,12 @@ camadas_comuns <- function() {
     scale_colour_manual(
       values = COR_SERIE, labels = LBL_SERIE, name = NULL,
       guide = guide_legend(
-        nrow = 2, byrow = TRUE, order = 1,
+        # Em PT os rotulos dos extremos sao mais longos e a fila de 6 itens
+        # estourava a largura (2026-10-21): 3 filas de 4.
+        nrow = if (IDIOMA == "pt") 3 else 2, byrow = TRUE, order = 1,
         override.aes = list(
           linewidth = 1.1,
-          linetype = "solid"
+          linetype = unname(LTY_SERIE)
         )
       )
     ),
@@ -385,7 +409,7 @@ camadas_comuns <- function() {
     # ylim volta a 0-100: o headroom ate 108 existia so para caber a faixa de
     # governos dentro do painel, e a faixa agora e um grafico separado.
     coord_cartesian(ylim = c(0, 100), clip = "off"),
-    labs(x = NULL, y = "Access rate (%)"),
+    labs(x = NULL, y = Y_LAB),
     theme(
       # LEGENDA ABAIXO DO PAINEL (decisao do autor, 2026-08-03).
       #
@@ -414,7 +438,7 @@ camadas_comuns <- function() {
       # saia cortado na borda direita.
       legend.text            = element_text(size = 7, family = THESIS_FONT),
       legend.key.height      = unit(0.28, "cm"),
-      legend.key.width       = unit(0.42, "cm"),
+      legend.key.width       = unit(if (IDIOMA == "pt") 0.8 else 0.42, "cm"), # 0.8: o tracejado da taxa nacional aparece na chave
       legend.key             = element_blank(),
       legend.spacing.x       = unit(0.05, "cm"),
       axis.text.x            = element_text(angle = 45, hjust = 1, size = 8),
@@ -524,7 +548,7 @@ p_banner <- banner_governos(fim_dados = max_ano, scale_x = escala_x_gov)
 p_A <- p_banner / p_A + patchwork::plot_layout(heights = c(1, 11))
 
 salvar_grafico(p_A,
-  prefixo = "041H_Tese_Decil_Lines_Censo_A_linhas_retrato",
+  prefixo = paste0("041H_Tese_Decil_Lines_Censo_A_linhas_retrato_", IDIOMA),
   largura = LARGURA_TEXTO, altura = ALTURA_FIG_2_1, unidades = "in",
   formato = "pdf"
 )
@@ -543,7 +567,7 @@ if (!is.null(VARIANTE_FINAL)) {
   p_final <- if (VARIANTE_FINAL == "A") p_A else p_B
 
   frase_geometria <- if (VARIANTE_FINAL == "A") {
-    "Lines are interrupted in years without a survey (2000, 2010, 2020--2021). "
+    "Lines are interrupted in years without a comparable survey (1994, 2000, 2010, 2020--2021). "
   } else {
     "Shown as points with 95\\% confidence bars; years without a survey carry no point. "
   }
@@ -552,28 +576,68 @@ if (!is.null(VARIANTE_FINAL)) {
   # detalhe de decisoes de harmonizacao (D02, D03, D08, D11, D18, D19, D26,
   # D27) e dos metodos de IC migrou para a entrada da figura em
   # "Extended Figure Notes" (apendice), linkada via `apendice=` abaixo.
-  nota <- paste0(
-    "Each series is the share of 18--24-year-olds ever enrolled in ",
-    "tertiary education, by income decile. ", frase_geometria,
-    "95\\% CIs: Wilson/Kish for PNAD Anual, design-based for PNAD Cont\\'{\\i}nua. ",
-    "Diamonds: census validation points."
+  nota_en <- paste0(
+    "Each series is the share of 18--24-year-olds who have ever entered ",
+    "tertiary education, by decile of per-capita household income and for ",
+    "the population as a whole (green line). ", frase_geometria,
+    "Shaded bands: 95\\% CIs --- Wilson/Kish for PNAD Anual, design-based ",
+    "for PNAD Cont\\'{\\i}nua. Diamonds: census validation points."
   )
+  # Versao PT (2026-10-21, pedido do autor): explicita o que e o IC de
+  # Wilson/Kish, o que sao os losangos e por que ha vazios na serie. Os fatos
+  # conferem com a nota estendida do apendice (0601) e com o codigo acima.
+  nota_pt <- paste0(
+    "Cada série é a proporção de jovens de 18 a 24 anos que já ingressaram ",
+    "alguma vez na educação terciária, por decil de renda domiciliar per ",
+    "capita; a linha verde tracejada é a taxa de toda a faixa etária. ",
+    "Os trechos em branco são os anos sem PNAD na série: 1994 (a pesquisa não ",
+    "foi realizada), 2000 e 2010 (anos de Censo Demográfico, sem PNAD) e ",
+    "2020--2021 (PNAD Contínua do período da pandemia, excluída da série). ",
+    "Os losangos são as mesmas taxas calculadas com a amostra dos Censos ",
+    "Demográficos de 2000, 2010 e 2022, uma fonte independente da PNAD que ",
+    "cobre dois desses vazios e serve de validação da série; o losango maior ",
+    "é a taxa nacional. Faixas cinza: intervalos de confiança de 95\\%. ",
+    "Na PNAD Anual (1992--2015), o intervalo é o de escore de Wilson, que ",
+    "fica sempre entre 0 e 100\\% e não se anula quando a taxa é próxima de ",
+    "zero, como no D1 dos anos 1990; o tamanho de amostra usado no cálculo é ",
+    "o tamanho efetivo de Kish, $(\\sum w)^2/\\sum w^2$, que desconta a ",
+    "variação dos pesos amostrais, dividido por um efeito de desenho de 2,0 ",
+    "para levar em conta a amostragem por conglomerados. Na PNAD Contínua ",
+    "(2016--", max_ano, "), o intervalo vem do próprio desenho amostral ",
+    "(estratos e unidades primárias de amostragem)."
+  )
+  nota <- if (IDIOMA == "pt") nota_pt else nota_en
 
   finalizar_figura(
     plot = p_final,
     fig_label = FIG_LABEL,
-    fig_cap = paste0(
-      "Tertiary education access rate by income decile, Brazil 1992–",
-      max_ano, "."
-    ),
+    fig_cap = if (IDIOMA == "pt") {
+      paste0(
+        "Taxa de acesso à educação terciária por decil de renda, Brasil, 1992–",
+        max_ano, "."
+      )
+    } else {
+      paste0(
+        "Tertiary education access rate by income decile, Brazil, 1992–",
+        max_ano, "."
+      )
+    },
     nota = nota,
     apendice = "sec-fignote-decil-acesso-serie-historica",
-    fonte = paste0(
-      "IBGE — PNAD (1992–2015) and PNAD Contínua (2016–",
-      max_ano, "), harmonized series; Demographic Censuses 1991, 2000, ",
-      "2010, and 2022 (`censobr`; 2022 via `import_microdata22_controlado()`, ",
-      "dev branch)"
-    ),
+    # fignote e bloco {=latex}: crase nao vira \texttt, por isso o \\texttt explicito
+    fonte = if (IDIOMA == "pt") {
+      paste0(
+        "IBGE --- PNAD (1992--2015) e PNAD Contínua (2016--", max_ano,
+        "), série harmonizada; Censos Demográficos de 2000, 2010 e 2022 ",
+        "(via \\texttt{censobr})"
+      )
+    } else {
+      paste0(
+        "IBGE — PNAD (1992–2015) and PNAD Contínua (2016–",
+        max_ano, "), harmonized series; Demographic Censuses 2000, 2010 ",
+        "and 2022 (via \\texttt{censobr})"
+      )
+    },
     script_path = SCRIPT_PATH,
     largura = LARGURA_TEXTO,
     altura = ALTURA_FIG_2_1,

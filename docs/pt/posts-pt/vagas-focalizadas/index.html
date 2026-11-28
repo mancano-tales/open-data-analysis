@@ -135,7 +135,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </ul>
             <ul class="navbar-nav navbar-nav-scroll ms-auto">
   <li class="nav-item">
-    <a class="nav-link" href="../../index.html"> 
+    <a class="nav-link" href="https://mancano-tales.github.io/open-data-analysis/">
 <span class="menu-text">English</span></a>
   </li>  
 </ul>
@@ -190,7 +190,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </header>
 
 
-<p><img src="../../posts/vagas-focalizadas/thumbnail.png" class="img-fluid"></p>
+<p><img src="../../posts/vagas-focalizadas/fig-pt.png" class="img-fluid"></p>
 <section id="visão-geral" class="level2">
 <h2 class="anchored" data-anchor-id="visão-geral">Visão Geral</h2>
 <p>Esta figura pergunta quanto do ensino superior brasileiro é alocado por um critério de necessidade. Ela empilha os três instrumentos que atribuem uma vaga por origem em escola pública, renda familiar, raça ou deficiência — vagas reservadas (cotas) na rede pública, bolsas do ProUni e contratos do FIES na rede privada — como proporção da matrícula total (painel A) e em números absolutos (painel B), de 2009 a 2024. As vagas públicas de ampla concorrência, gratuitas mas não focalizadas, ficam de fora. Cotas e ProUni compartilham uma família de cor porque nenhum dos dois gera dívida; o FIES é um empréstimo e fica à parte. Os dados são os microdados públicos por curso do Censo da Educação Superior do INEP.</p>
@@ -238,7 +238,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <p>Rode estes scripts nesta ordem, a partir da raiz do projeto (cada um grava em <code>data-raw/</code>, de onde o seguinte lê):</p>
 <ol type="1">
 <li><a href="../../shared-pipeline/censup/001_Code_Download_Decompress_all_Public_CENSUP_data.R"><code>shared-pipeline/censup/001_Code_Download_Decompress_all_Public_CENSUP_data.R</code></a> — baixa e descompacta os microdados públicos do Censo da Educação Superior de 2009–2024 do INEP em <code>data-raw/INEP/CENSUP_Publico/&lt;ano&gt;/dados/</code></li>
-<li><a href="../../posts/vagas-focalizadas/plot.R"><code>plot.R</code></a> — agrega o arquivo <code>CADASTRO_CURSOS</code> de cada ano por setor (guardando o resultado em <code>data-raw/INEP/derived/censup_agg_vagas_focalizadas.rds</code>); grava a figura em <code>output/figures/vagas-focalizadas/</code> — compare com o <code>thumbnail.png</code> deste post</li>
+<li><a href="../../posts/vagas-focalizadas/plot.R"><code>plot.R</code></a> — agrega o arquivo <code>CADASTRO_CURSOS</code> de cada ano por setor (guardando o resultado em <code>data-raw/INEP/derived/censup_agg_vagas_focalizadas.rds</code>); grava a figura em <code>output/figures/vagas-focalizadas-pt/</code> com <code>FIG_IDIOMA=pt</code> (padrão, a versão da dissertação) e em <code>output/figures/vagas-focalizadas/</code> com <code>FIG_IDIOMA=en</code>. Compare com <code>fig-pt.png</code> e com <code>thumbnail.png</code>, a versão em inglês, deste post.</li>
 </ol>
 <p>A etapa upstream é Tier A e também é executada por <a href="../../shared-pipeline/build_public_data.R"><code>shared-pipeline/build_public_data.R</code></a>.</p>
 </section>

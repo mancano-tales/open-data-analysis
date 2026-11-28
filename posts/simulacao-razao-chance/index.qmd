@@ -1,0 +1,79 @@
+---
+title: "Simulation: Access Rates and New Places with a Constant Odds Ratio"
+date: 2026-11-28
+categories: [Simulação, Razão de Chance, Desigualdade]
+image: thumbnail.png
+description: "Didactic simulation: access rates and new places of two income deciles with a constant odds ratio."
+---
+
+![](fig-en.png)
+
+## Overview
+
+This figure is a didactic simulation, with no observed data.
+With a constant odds ratio between the richest and the poorest decile, both access rates grow from the start.
+Panel B shows accumulated new places.
+The richest decile gains more places while it is far from the ceiling, and the poorest starts to gain more near it.
+
+## Methodology
+
+The odds ratio between the 10th and the 1st decile is fixed at 8.
+The expansion shifts the log-odds of both groups by the same amount in each period, over 20 periods.
+As a result, the 10th decile goes from 20% to 80%, and the 1st from 3% to 33%.
+Panel A shows the access rates and, on the right axis, the odds ratio.
+Panel B shows the new places accumulated since the start, assuming groups of 100 young people each.
+The script checks that the odds ratio equals 8 in every period.
+
+## How to Cite
+
+If you use this figure or the pipeline behind it, please cite both the dissertation and this specific analysis. References follow APA 7th edition.
+
+**Dissertation (in preparation; the entry will be updated after the defense):**
+
+> Mançano, T. (2026). *Inequality in access to tertiary education in Brazil: Household incomes, reforming policies, and the politics of who gets in (1990s–2020s)* [Unpublished master's thesis]. University of São Paulo.
+
+**This figure and pipeline:**
+
+> Mançano, T. (2026, November 28). *Simulation: Access Rates and New Places with a Constant Odds Ratio* [Figure and reproducible pipeline]. Open Data Analysis. https://mancano-tales.github.io/open-data-analysis/posts/simulacao-razao-chance/
+
+**In text:** (Mançano, 2026) — when citing several analyses from this catalog in the same work, APA distinguishes them as 2026a, 2026b, … in the order they appear in the reference list.
+
+**BibTeX:**
+
+```bibtex
+@mastersthesis{Mancano2026Thesis,
+  author = {Man\c{c}ano, Tales},
+  title  = {Inequality in Access to Tertiary Education in Brazil: Household
+            Incomes, Reforming Policies, and the Politics of Who Gets In
+            (1990s--2020s)},
+  school = {University of S\~{a}o Paulo},
+  year   = {2026},
+  type   = {Master's thesis},
+  note   = {Unpublished; Graduate Program in Political Science}
+}
+
+@misc{Mancano2026_simulacao_razao_chance,
+  author       = {Man\c{c}ano, Tales},
+  title        = {Simulation: Access Rates and New Places with a Constant Odds Ratio},
+  year         = {2026},
+  month        = nov,
+  howpublished = {Open Data Analysis, \url{https://mancano-tales.github.io/open-data-analysis/posts/simulacao-razao-chance/}},
+  note         = {Figure and reproducible pipeline. Source code: \url{https://github.com/mancano-tales/open-data-analysis}, folder posts/simulacao-razao-chance/. Accessed YYYY-MM-DD}
+}
+```
+
+A permanent version (Git tag + Zenodo DOI) will be linked here once the dissertation is defended; until then, cite the page URL above and add the date you accessed it (source code: https://github.com/mancano-tales/open-data-analysis, folder `posts/simulacao-razao-chance/`).
+
+## Pipeline
+
+1. [`plot.R`](plot.R) simulates the values and draws the figure, with no input data.
+   With `FIG_IDIOMA=pt` (the default), it writes the Portuguese version, the one in the dissertation, to `output/figures/simulacao-razao-chance-pt/`.
+   With `FIG_IDIOMA=en`, it writes the English version to `output/figures/simulacao-razao-chance/`.
+   Compare them with this post's `fig-en.png` and `fig-pt.png`.
+
+## Reproducibility
+
+**Tier: A**
+
+The figure uses no data.
+All values are simulated by the script itself.

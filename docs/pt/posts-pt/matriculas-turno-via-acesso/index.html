@@ -135,7 +135,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </ul>
             <ul class="navbar-nav navbar-nav-scroll ms-auto">
   <li class="nav-item">
-    <a class="nav-link" href="../../index.html"> 
+    <a class="nav-link" href="https://mancano-tales.github.io/open-data-analysis/">
 <span class="menu-text">English</span></a>
   </li>  
 </ul>
@@ -189,7 +189,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </header>
 
 
-<p><img src="../../posts/matriculas-turno-via-acesso/thumbnail.png" class="img-fluid"></p>
+<p><img src="../../posts/matriculas-turno-via-acesso/fig-pt.png" class="img-fluid"></p>
 <section id="visão-geral" class="level2">
 <h2 class="anchored" data-anchor-id="visão-geral">Visão Geral</h2>
 <p>Esta figura decompõe as matrículas do ensino superior brasileiro por setor (público vs.&nbsp;privado), via de acesso (como o estudante conseguiu a vaga — bolsa, financiamento, cota reservada ou ampla concorrência) e turno (matutino/noturno presencial, ou EaD). Ela oferece um mapa detalhado das diferentes portas pelas quais os estudantes entram no sistema, e de como o tamanho de cada porta mudou.</p>
@@ -238,7 +238,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <ol type="1">
 <li><a href="../../shared-pipeline/sedap/010_SEDAP_Cliente.R"><code>shared-pipeline/sedap/010_SEDAP_Cliente.R</code></a> — cliente da API SEDAP+, carregado pelo script abaixo — exige a variável de ambiente <code>SEDAP_TOKEN</code></li>
 <li><a href="../../shared-pipeline/sedap/020_Extrair_Nicho_2020_2024.R"><code>shared-pipeline/sedap/020_Extrair_Nicho_2020_2024.R</code></a> — extrai matrículas por setor × via de acesso × turno/modalidade das tabelas SUP_ALUNO 2010–2024 via SEDAP+ e grava <code>data-raw/INEP/derived/nicho_agregado_sedap_2010_2024.csv</code></li>
-<li><a href="../../posts/matriculas-turno-via-acesso/plot.R"><code>plot.R</code></a> — lê <code>data-raw/INEP/derived/nicho_agregado_sedap_2010_2024.csv</code>; grava a figura em <code>output/figures/matriculas-turno-via-acesso/</code> — compare com o <code>thumbnail.png</code> deste post</li>
+<li><a href="../../posts/matriculas-turno-via-acesso/plot.R"><code>plot.R</code></a> — lê <code>data-raw/INEP/derived/nicho_agregado_sedap_2010_2024.csv</code>; grava a figura em <code>output/figures/matriculas-turno-via-acesso-pt/</code> com <code>FIG_IDIOMA=pt</code> (padrão, a versão da dissertação) e em <code>output/figures/matriculas-turno-via-acesso/</code> com <code>FIG_IDIOMA=en</code>. Compare com <code>fig-pt.png</code> e com <code>thumbnail.png</code>, a versão em inglês, deste post.</li>
 </ol>
 <p>As etapas via SEDAP+ só rodam com uma credencial aprovada pelo INEP exportada como <code>SEDAP_TOKEN</code> (ver Reprodutibilidade abaixo); o CSV extraído não é redistribuído aqui.</p>
 </section>

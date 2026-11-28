@@ -2,11 +2,11 @@
 title: "Taxa de Conclusão do Ensino Médio por Decil de Renda"
 date: 2026-08-09
 categories: [PNAD/PNADC, Ensino Médio, Conclusão]
-image: ../../posts/em-conclusao-decil/thumbnail.png
+image: ../../posts/em-conclusao-decil/fig-pt.png
 description: "Série de linhas da taxa de conclusão do ensino médio por decil de renda."
 ---
 
-![](../../posts/em-conclusao-decil/thumbnail.png)
+![](../../posts/em-conclusao-decil/fig-pt.png)
 
 ## Visão Geral
 
@@ -66,7 +66,8 @@ Rode estes scripts nesta ordem, a partir da raiz do projeto (cada um grava em `d
 2. [`shared-pipeline/pnadc/020_PNAD_Anual_Manual_Import_2001_2015.R`](../../shared-pipeline/pnadc/020_PNAD_Anual_Manual_Import_2001_2015.R) — baixa os microdados da PNAD Anual 2001–2015 do FTP do IBGE para `data-raw/pnad_anual_raw/` e os importa em `data-raw/harmonizing-br-data/output/PNAD_Anual_2001_2015.parquet`
 3. [`shared-pipeline/pnadc/050_PNAD_Historica_Manual_Import_1992_1999.R`](../../shared-pipeline/pnadc/050_PNAD_Historica_Manual_Import_1992_1999.R) — o mesmo para a PNAD Anual 1992–1999 (`PNAD_Anual_1992_1999.parquet`)
 4. [`shared-pipeline/pnadc/035_Splice_Microdados.R`](../../shared-pipeline/pnadc/035_Splice_Microdados.R) — emenda PNAD Anual e PNAD Contínua no painel harmonizado — `Microdados_Todas_Idades_1992_2025.parquet` e `Microdados_Jovens_18_24_1992_2025.parquet` em `data-raw/harmonizing-br-data/output/` (carrega `shared-pipeline/utils/codigos_curso_pnad.R`)
-5. [`plot.R`](../../posts/em-conclusao-decil/plot.R) — lê `Microdados_Jovens_18_24_1992_2025.parquet` mais `data-raw/pnadc_consolidado_2012_2025_interview1.rds` (variáveis de desenho amostral para os anos da PNAD Contínua); grava a figura em `output/figures/em-conclusao-decil/` — compare com o `thumbnail.png` deste post
+5. [`plot.R`](../../posts/em-conclusao-decil/plot.R) — lê `Microdados_Jovens_18_24_1992_2025.parquet` mais `data-raw/pnadc_consolidado_2012_2025_interview1.rds` (variáveis de desenho amostral para os anos da PNAD Contínua); grava a figura em `output/figures/em-conclusao-decil-pt/` com `FIG_IDIOMA=pt` (padrão, a versão da dissertação) e em `output/figures/em-conclusao-decil/` com `FIG_IDIOMA=en`.
+   Compare com `fig-pt.png` e com `thumbnail.png`, a versão em inglês, deste post.
 
 Todas as etapas upstream acima são Tier A e também são executadas, nesta mesma ordem, por [`shared-pipeline/build_public_data.R`](../../shared-pipeline/build_public_data.R).
 

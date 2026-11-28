@@ -108,6 +108,35 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   }
 }</script>
 
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
 
 <link rel="stylesheet" href="../../styles.css">
 </head>
@@ -136,7 +165,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </ul>
             <ul class="navbar-nav navbar-nav-scroll ms-auto">
   <li class="nav-item">
-    <a class="nav-link" href="../../pt/index.html"> 
+    <a class="nav-link" href="https://mancano-tales.github.io/open-data-analysis/pt/index-pt.html">
 <span class="menu-text">Português</span></a>
   </li>  
 </ul>
@@ -197,7 +226,11 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </section>
 <section id="methodology" class="level2">
 <h2 class="anchored" data-anchor-id="methodology">Methodology</h2>
-<p>Panel A. The Wagstaff concentration index (W) is a Gini-like scalar bounded for binary outcomes: W approaching zero indicates access has become de-commodified — independent of household income — while a high, positive W indicates access remains a commodity, allocated chiefly by ability to pay. W is computed via weighted survey GLM regression under a uniform Kish design-effect approximation (DEFF = 2.0) across both PNAD Anual and PNAD Contínua to preserve longitudinal comparability across the instrument transition. Grey bands are 95% confidence intervals. Solid lines/circles denote ever accessed tertiary education (<code>ens_sup</code>); dashed lines/triangles denote currently enrolled (<code>ens_sup_a</code>). Labels along the top mark each presidential administration’s term. Panel B. The Gini index of household per-capita income, from the same official IBGE series used throughout, validated against IBGE’s own published figures (mean deviation −0.0001). The vertical line marks the 2015/2016 PNAD Anual/PNAD Contínua splice; open circles mark the retroweighted, telephone-collected 2020–2021 PNAD Contínua, plotted but not asserted comparable to the rest of the series.</p>
+<p><strong>The index.</strong> The concentration index is computed directly, without regression, as <span class="math inline">\(C = 2\,\mathrm{cov}_w(y, r)/\mu\)</span>. In this formula, <span class="math inline">\(y\)</span> is the binary outcome, <span class="math inline">\(r\)</span> is the weighted fractional rank of per capita household income and <span class="math inline">\(\mu\)</span> is the weighted mean of <span class="math inline">\(y\)</span>. The Wagstaff index divides <span class="math inline">\(C\)</span> by its ceiling for binary outcomes: <span class="math inline">\(W = C/(1-\mu)\)</span>. A <span class="math inline">\(W\)</span> close to zero means little concentration of the outcome by income, and a high positive <span class="math inline">\(W\)</span> means concentration in the richest households. The figure shows only each year’s value, without confidence intervals.</p>
+<p><strong>Sample.</strong> Each year comes from a single survey, PNAD Anual through 2015 and PNAD Contínua from 2016. The sample covers people in households with positive per capita income. The years 2020 and 2021 are not shown.</p>
+<p><strong>Panel A.</strong> Solid lines with circles show ever having entered tertiary education (<code>ens_sup</code>). Dashed lines with triangles show being enrolled at the time of the survey (<code>ens_sup_a</code>). Colour shows the age group, 18 to 24 or 18 to 64. Labels along the top mark presidential terms.</p>
+<p><strong>Panel B.</strong> The Gini index of per capita household income comes from the official IBGE series (left axis), validated against IBGE’s own published figures, with a mean deviation of −0.0001. Median per capita household income is in reais of January 2024 (right axis). The vertical line marks the switch from PNAD Anual to PNAD Contínua, between 2015 and 2016. Hollow markers show the 2020 and 2021 PNAD Contínua, collected by telephone and reweighted, plotted without assuming comparability with the rest of the series.</p>
+<p><strong>Change of version (November 2026).</strong> The previous version of this post estimated <span class="math inline">\(W\)</span> by weighted regression, with a fixed design effect of 2.0, and drew 95% confidence bands. The dissertation now uses the direct computation, without bands. The script compares the new values with those of the previous version, and the largest absolute difference in <span class="math inline">\(W\)</span> is below <span class="math inline">\(10^{-12}\)</span>.</p>
 </section>
 <section id="how-to-cite" class="level2">
 <h2 class="anchored" data-anchor-id="how-to-cite">How to Cite</h2>
@@ -236,22 +269,23 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <section id="pipeline" class="level2">
 <h2 class="anchored" data-anchor-id="pipeline">Pipeline</h2>
 <p>This figure draws on the <a href="../harmonizacao-pnad-pnadc/">PNAD / PNAD Contínua Harmonization, 1992–2025</a> panel.</p>
-<p>Run these scripts in this order, from the project root (each one writes to <code>data-raw/</code>, which the next one reads):</p>
+<p>Run these scripts in this order, from the project root.</p>
 <ol type="1">
-<li><a href="../../shared-pipeline/pnadc/000_PNADC_Download_Consolidate.R"><code>shared-pipeline/pnadc/000_PNADC_Download_Consolidate.R</code></a> — downloads PNAD Contínua 2012–2025 (1st interview) with <code>PNADcIBGE::get_pnadc()</code> into <code>data-raw/pnadc_raw/</code> and consolidates it into <code>data-raw/pnadc_consolidado_2012_2025_interview1.rds</code></li>
-<li><a href="../../shared-pipeline/pnadc/020_PNAD_Anual_Manual_Import_2001_2015.R"><code>shared-pipeline/pnadc/020_PNAD_Anual_Manual_Import_2001_2015.R</code></a> — downloads the PNAD Anual 2001–2015 microdata from the IBGE FTP into <code>data-raw/pnad_anual_raw/</code> and imports them into <code>data-raw/harmonizing-br-data/output/PNAD_Anual_2001_2015.parquet</code></li>
-<li><a href="../../shared-pipeline/pnadc/050_PNAD_Historica_Manual_Import_1992_1999.R"><code>shared-pipeline/pnadc/050_PNAD_Historica_Manual_Import_1992_1999.R</code></a> — same for PNAD Anual 1992–1999 (<code>PNAD_Anual_1992_1999.parquet</code>)</li>
-<li><a href="../../shared-pipeline/pnadc/021_PNAD_Anual_Import_Com_Renda_Zero.R"><code>shared-pipeline/pnadc/021_PNAD_Anual_Import_Com_Renda_Zero.R</code></a> — re-imports PNAD Anual 2001–2015 keeping zero-income households (<code>PNAD_Anual_2001_2015_com_zero.parquet</code>), which script 238 needs</li>
-<li><a href="../../shared-pipeline/pnadc/035_Splice_Microdados.R"><code>shared-pipeline/pnadc/035_Splice_Microdados.R</code></a> — splices PNAD Anual and PNAD Contínua into the harmonized panel — <code>Microdados_Todas_Idades_1992_2025.parquet</code> and <code>Microdados_Jovens_18_24_1992_2025.parquet</code> in <code>data-raw/harmonizing-br-data/output/</code> (sources <code>shared-pipeline/utils/codigos_curso_pnad.R</code>)</li>
-<li><a href="../../shared-pipeline/pnadc/238_Serie_Desigualdade_Oficial.R"><code>shared-pipeline/pnadc/238_Serie_Desigualdade_Oficial.R</code></a> — derives the official income-inequality series (<code>238_serie_desigualdade_oficial.rds</code>). Optional input: <code>PNADC_Visita5_2019_2022.parquet</code> (PNAD Contínua 5th-interview microdata, not built by any script in this repository) grafts the 2020–2021 points; without it those two years are simply absent</li>
-<li><a href="plot.R"><code>plot.R</code></a> — reads <code>Microdados_Todas_Idades_1992_2025.parquet</code> and <code>238_serie_desigualdade_oficial.rds</code>; writes the figure to <code>output/figures/wagstaff-acesso-matricula/</code> — compare it with this post’s <code>thumbnail.png</code></li>
+<li><a href="../../shared-pipeline/pnadc/000_PNADC_Download_Consolidate.R"><code>shared-pipeline/pnadc/000_PNADC_Download_Consolidate.R</code></a> downloads PNAD Contínua 2012 to 2025 (1st interview) and consolidates it into <code>data-raw/pnadc_consolidado_2012_2025_interview1.rds</code>.</li>
+<li><a href="../../shared-pipeline/pnadc/020_PNAD_Anual_Manual_Import_2001_2015.R"><code>shared-pipeline/pnadc/020_PNAD_Anual_Manual_Import_2001_2015.R</code></a> downloads the PNAD Anual 2001 to 2015 microdata from the IBGE FTP into <code>data-raw/pnad_anual_raw/</code> and imports them.</li>
+<li><a href="../../shared-pipeline/pnadc/050_PNAD_Historica_Manual_Import_1992_1999.R"><code>shared-pipeline/pnadc/050_PNAD_Historica_Manual_Import_1992_1999.R</code></a> does the same for PNAD Anual 1992 to 1999.</li>
+<li><a href="../../shared-pipeline/pnadc/021_PNAD_Anual_Import_Com_Renda_Zero.R"><code>shared-pipeline/pnadc/021_PNAD_Anual_Import_Com_Renda_Zero.R</code></a> re-imports PNAD Anual 2001 to 2015 keeping zero-income households, which script 238 uses.</li>
+<li><a href="../../shared-pipeline/pnadc/035_Splice_Microdados.R"><code>shared-pipeline/pnadc/035_Splice_Microdados.R</code></a> splices the two surveys into the harmonized panel <code>Microdados_Todas_Idades_1992_2025.parquet</code>, in <code>data-raw/harmonizing-br-data/output/</code>.</li>
+<li><a href="../../shared-pipeline/pnadc/238_Serie_Desigualdade_Oficial.R"><code>shared-pipeline/pnadc/238_Serie_Desigualdade_Oficial.R</code></a> writes the official Gini index series (<code>238_serie_desigualdade_oficial.rds</code>).</li>
+<li><a href="../../posts/renda-mediana-domiciliar-pc/plot.R"><code>posts/renda-mediana-domiciliar-pc/plot.R</code></a> writes the median income series (<code>242_serie_renda_domiciliar.rds</code>), used in panel B of the access and enrollment figure.</li>
+<li><a href="../../shared-pipeline/pnadc/043_Extrair_Rede_Publica_Privada.R"><code>shared-pipeline/pnadc/043_Extrair_Rede_Publica_Privada.R</code></a> extracts enrollment by network for 2001 to 2025 and writes it to <code>data-raw/rede-publica-privada/</code>.</li>
+<li><a href="plot.R"><code>plot.R</code></a> computes the indices and writes the four Wagstaff figures to <code>output/figures/</code>. With <code>FIG_IDIOMA=pt</code> (the default), the figures come out in Portuguese, identical to those in the dissertation, in folders with the <code>-pt</code> suffix. With <code>FIG_IDIOMA=en</code>, they come out in English. Compare them with this post’s <code>fig-en.png</code> and <code>fig-pt.png</code>. The same script is in all four posts of the Wagstaff figures.</li>
 </ol>
-<p>All of the upstream steps above are Tier A and are also run, in this same order, by <a href="../../shared-pipeline/build_public_data.R"><code>shared-pipeline/build_public_data.R</code></a>.</p>
 </section>
 <section id="reproducibility" class="level2">
 <h2 class="anchored" data-anchor-id="reproducibility">Reproducibility</h2>
 <p><strong>Tier: A</strong></p>
-<p>This pipeline uses only public data, accessible via package/API without any credential (PNADcIBGE, censobr, sidrar, ipeadatar). Run the scripts in <code>shared-pipeline/</code> in numeric order to reconstruct the intermediate data.</p>
+<p>This figure uses only public IBGE data, downloaded by the scripts without any credential. The PNAD chain downloads several GB of microdata and takes hours on its first run, and the caches in <code>data-raw/</code> avoid repeating the downloads.</p>
 
 
 </section>

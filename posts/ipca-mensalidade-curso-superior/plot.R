@@ -61,8 +61,9 @@ MES_BASE <- as.Date("1999-08-01")
 # mensalidade do ensino superior comeca em ago/1999 (tabela 655).
 # Nomenclatura por vintage (mesmo conceito, nomes diferentes):
 #   655 = "Curso terceiro grau" (8101005, pre-LDB); 1419/2938 = "Ensino
-#   superior" (8101005); 7060 = "Curso superior" (1211102). O padrao regex
-#   cobre as tres; o console imprime qual casou em cada tabela.
+#   superior" (8101005); 7060 = "Ensino superior" (8101005). Conferido em
+#   2026-11-06 nos caches e nos metadados do SIDRA. O padrao regex cobre os
+#   nomes; o console imprime qual casou em cada tabela.
 VINTAGES <- tibble::tribble(
   ~tabela, ~ini,        ~fim,                          ~padrao,          ~papel,
   58L,     "199101",    "199907",                      "cursos formais", "sensibilidade",
@@ -119,7 +120,14 @@ fetch_sidra_cached <- function(tabela, ini, fim, classific = NULL, cod = NULL) {
     args$classific <- classific
     args$category  <- list(cod)
   }
-  dados <- do.call(sidrar::get_sidra, args)
+  dados <- try(do.call(sidrar::get_sidra, args), silent = TRUE)
+  if (inherits(dados, "try-error")) {
+    # Sem SIDRA (403 em 2026-10-21): cache mais curto, com aviso, em vez de abortar.
+    if (!file.exists(cache_file)) stop("SIDRA inacessivel e sem cache: tabela ", tabela)
+    warning(sprintf("SIDRA inacessivel: tabela %d usa o cache de %s.",
+                    tabela, readRDS(cache_file)$periodo))
+    return(readRDS(cache_file)$dados)
+  }
   saveRDS(list(periodo = periodo, dados = dados), cache_file)
   dados
 }
@@ -142,6 +150,34 @@ cat("1. Descobrindo e buscando o subitem 'curso superior' por vintage...\n")
 
 series_vintages <- lapply(seq_len(nrow(VINTAGES)), function(i) {
   tab <- VINTAGES$tabela[i]
+  # Cache valido dispensa a descoberta online (2026-10-21): antes o
+  # info_sidra() rodava sempre, e o script quebrava sem acesso ao SIDRA mesmo
+  # com todos os dados em cache. A descricao do subitem sai do proprio cache.
+  cache_file <- file.path(CACHE_DIR, sprintf("cache_sidra_%d.rds", tab))
+  periodo    <- paste0(VINTAGES$ini[i], "-", VINTAGES$fim[i])
+  cache_ok <- file.exists(cache_file) && identical(readRDS(cache_file)$periodo, periodo)
+  # Vintage aberta (fim = mes corrente): o periodo pedido muda todo mes. Se o
+  # SIDRA nao responder (403 em 2026-10-21), usa o cache mais curto com aviso.
+  if (!cache_ok && file.exists(cache_file) &&
+      VINTAGES$fim[i] == format(Sys.Date(), "%Y%m") &&
+      inherits(try(sidrar::info_sidra(tab), silent = TRUE), "try-error")) {
+    warning(sprintf("SIDRA inacessivel: tabela %d usa o cache de %s.",
+                    tab, readRDS(cache_file)$periodo))
+    cache_ok <- TRUE
+  }
+  if (cache_ok) {
+    bruto <- readRDS(cache_file)$dados
+    col_txt <- names(bruto)[vapply(bruto, function(x)
+      is.character(x) && any(grepl(VINTAGES$padrao[i], x, ignore.case = TRUE)), logical(1))]
+    if (length(col_txt) == 0)
+      stop(sprintf("Cache da tabela %d nao contem '%s'.", tab, VINTAGES$padrao[i]))
+    desc <- unique(grep(VINTAGES$padrao[i], bruto[[col_txt[1]]],
+                        ignore.case = TRUE, value = TRUE))[1]
+    cat(sprintf("  [%d] cache ok (%s) -- subitem: '%s'\n", tab,
+                readRDS(cache_file)$periodo, desc))
+    return(normalizar(bruto) |>
+      mutate(tabela = tab, subitem_desc = desc, papel = VINTAGES$papel[i]))
+  }
   cat_info <- descobrir_categoria(tab, padrao = VINTAGES$padrao[i])
   if (is.null(cat_info))
     stop(sprintf("Tabela %d: nenhuma categoria casa com '%s'. ",
@@ -288,41 +324,53 @@ cat("  Serie mensal exportada para output/serie_mensalidade_mensal.rds\n")
 cat("\n4. Gerando rascunhos...\n")
 
 # ── FIG 1 (principal): indice real + razao vs SM, ago/1999-presente ──────────
+# IDIOMA (2026-10-21, mesmo esquema do 097D): FIG_IDIOMA=pt (padrao) ou en.
+IDIOMA <- Sys.getenv("FIG_IDIOMA", "pt")
+stopifnot(IDIOMA %in% c("pt", "en"))
+TXT <- list(
+  pt = list(real = "Mensalidade em relação ao IPCA geral",
+            sm   = "Mensalidade em relação ao salário mínimo",
+            y    = "Índice (ago. 1999 = 100)"),
+  en = list(real = "Real tuition index (deflated by headline IPCA)",
+            sm   = "Tuition relative to the minimum wage",
+            y    = "Index (Aug 1999 = 100)")
+)[[IDIOMA]]
+
 df_fig1 <- serie |>
-  select(data, `Real tuition index (deflated by headline IPCA)` = idx_real,
-         `Tuition relative to the minimum wage` = idx_vs_sm) |>
-  pivot_longer(-data, names_to = "serie_lbl", values_to = "valor")
+  select(data, real = idx_real, sm = idx_vs_sm) |>
+  pivot_longer(-data, names_to = "serie_lbl", values_to = "valor") |>
+  mutate(serie_lbl = factor(serie_lbl, levels = c("real", "sm")))
 
-cores_fig1 <- c(
-  "Real tuition index (deflated by headline IPCA)" = "#0072B2",
-  "Tuition relative to the minimum wage"           = "#D55E00"
-)
-
-lbl_fim <- df_fig1 |> group_by(serie_lbl) |> filter(data == max(data)) |> ungroup()
+cores_fig1 <- c(real = "#0072B2", sm = "#D55E00")
 
 p1 <- ggplot(df_fig1, aes(x = data, y = valor, colour = serie_lbl)) +
   geom_hline(yintercept = 100, colour = "grey60", linewidth = 0.35,
              linetype = "dashed") +
   geom_line(linewidth = 0.8) +
-  scale_colour_manual(values = cores_fig1, name = NULL) +
+  scale_colour_manual(values = cores_fig1, name = NULL,
+                      labels = c(real = TXT$real, sm = TXT$sm)) +
   # Grade de anos padronizada (WRITING-STYLE.md Sec 13.8) em vez da grade
   # manual de 5 em 5 anos usada ate 2026-07-06
   scale_x_anos_tese_date(datas = df_fig1$data,
                          expand = expansion(mult = c(0.01, 0.02))) +
   scale_y_continuous(breaks = seq(0, 140, 20)) +
-  labs(x = NULL, y = "Index (Aug 1999 = 100)") +
+  labs(x = NULL, y = TXT$y) +
+  # LEGENDA (2026-10-21, pedido do autor): a caixa branca com borda dentro do
+  # painel, no canto inferior esquerdo, saiu. Agora a legenda fica embaixo do
+  # painel, sem moldura, em uma linha -- convencao das series da tese.
+  guides(colour = guide_legend(override.aes = list(linewidth = 1.1))) +
   theme(
-    legend.position        = "inside",
-    legend.position.inside = c(0.02, 0.05),
-    legend.justification   = c(0, 0),
-    legend.background      = element_rect(fill = "white", colour = "grey85",
-                                          linewidth = 0.3),
-    legend.margin          = margin(2, 6, 3, 4),
-    legend.text            = element_text(size = 7.5, family = THESIS_FONT),
+    legend.position        = "bottom",
+    legend.justification   = "center",
+    legend.background      = element_blank(),
+    legend.key             = element_blank(),
+    legend.margin          = margin(0, 0, 0, 0),
+    legend.key.width       = unit(0.8, "cm"),
+    legend.text            = element_text(size = 8, family = THESIS_FONT),
     panel.grid.major.x     = element_blank()
   )
 
-salvar_grafico(p1, prefixo = "010_IPCA_Mensalidade_Fig1_real_e_vs_SM",
+salvar_grafico(p1, prefixo = paste0("010_IPCA_Mensalidade_Fig1_real_e_vs_SM_", IDIOMA),
                largura = LARGURA_TEXTO, altura = ALTURA_PADRAO, formato = "pdf")
 
 # ── FIG 2 (sensibilidade): 1991-1999 via "Cursos formais" + serie-mestre ─────
@@ -400,23 +448,45 @@ if (nrow(sub_peso) > 0) {
 # no apendice para o detalhe metodologico completo removido daqui)
 PROMOVER <- TRUE
 if (PROMOVER) {
-  nota_fig1 <- paste0(
+  nota_fig1 <- if (IDIOMA == "pt") paste0(
+    "Azul: reajuste das mensalidades em relação ao índice geral de preços ao ",
+    "consumidor (IPCA, ago. 1999 = 100). Laranja: o mesmo índice de ",
+    "mensalidades em relação ao salário mínimo. O índice de mensalidades é o ",
+    "subitem 8101005 (Ensino superior) do IPCA, encadeado a partir de quatro ",
+    "tabelas do SIDRA. Por comparar os mesmos produtos ao longo do tempo, ele ",
+    "não mede o barateamento por mudança na composição da oferta."
+  ) else paste0(
     "Blue: tuition readjustment relative to headline consumer prices ",
     "(IPCA, Aug. 1999 = 100). Orange: the same tuition index relative to ",
-    "the minimum wage. Spliced from four SIDRA subitem vintages; does not ",
-    "capture compositional cheapening via distance learning."
+    "the minimum wage. The tuition index is IPCA subitem 8101005 (Ensino ",
+    "superior), spliced from four SIDRA tables. Because it compares the same ",
+    "products over time, it does not measure cheapening through changes in ",
+    "the composition of supply."
   )
 
+  # Ano final da legenda lido dos dados (2026-10-21, revisao do Codex): com o
+  # fallback de cache do SIDRA, o "2026" fixo poderia afirmar uma cobertura
+  # que a serie nao tem.
+  ANO_FIM <- format(max(serie$data), "%Y")
+  cat(sprintf("  Serie promovida termina em %s\n", format(max(serie$data), "%Y-%m")))
   finalizar_figura(
+    idioma = IDIOMA,
     plot        = p1,
-    fig_label   = "ipca-mensalidade-curso-superior",
-    fig_cap     = paste0(
+    fig_label   = paste0("ipca-mensalidade-curso-superior", if (IDIOMA == "pt") "-pt" else ""),
+    fig_cap     = if (IDIOMA == "pt") paste0(
+      "Mensalidades da educação terciária em relação aos preços ao ",
+      "consumidor e ao salário mínimo, Brasil, 1999–", ANO_FIM, "."
+    ) else paste0(
       "Higher-education tuition relative to overall consumer prices and to ",
-      "the minimum wage, Brazil, 1999–2026."
+      "the minimum wage, Brazil, 1999–", ANO_FIM, "."
     ),
     nota        = nota_fig1,
     apendice    = "sec-fignote-ipca-mensalidade-curso-superior",
-    fonte       = paste0(
+    fonte       = if (IDIOMA == "pt") paste0(
+      "IBGE --- séries do IPCA por subitem via SIDRA (tabelas 655, 2938, 1419 ",
+      "e 7060) e IPCA geral (tabela 1737); IPEADATA (série de salário mínimo ",
+      "\\texttt{MTE12\\_SALMIN12})"
+    ) else paste0(
       "IBGE --- IPCA subitem-level series via SIDRA (tables 655, 2938, ",
       "1419, 7060) and headline IPCA (table 1737); IPEADATA (minimum wage ",
       "series \\texttt{MTE12\\_SALMIN12})"

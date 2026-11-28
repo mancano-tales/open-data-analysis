@@ -107,6 +107,35 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   }
 }</script>
 
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
 
 <link rel="stylesheet" href="../../styles.css">
 </head>
@@ -135,7 +164,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </ul>
             <ul class="navbar-nav navbar-nav-scroll ms-auto">
   <li class="nav-item">
-    <a class="nav-link" href="../../index.html"> 
+    <a class="nav-link" href="https://mancano-tales.github.io/open-data-analysis/">
 <span class="menu-text">English</span></a>
   </li>  
 </ul>
@@ -188,14 +217,19 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </header>
 
 
-<p><img src="../../posts/wagstaff-rede-publica-privada-timeseries/thumbnail.png" class="img-fluid"></p>
+<p><img src="../../posts/wagstaff-rede-publica-privada-timeseries/fig-pt.png" class="img-fluid"></p>
 <section id="visão-geral" class="level2">
 <h2 class="anchored" data-anchor-id="visão-geral">Visão Geral</h2>
-<p>Esta figura acompanha, ao longo do tempo, o quão concentrada em domicílios de renda mais alta está a matrícula em cada tipo de rede — ensino superior público vs.&nbsp;privado. Em vez de olhar para o acesso geral, ela aplica o índice de concentração de Wagstaff separadamente à matrícula em cada rede, permitindo comparar diretamente o perfil de renda dos dois setores e acompanhar como ele evolui.</p>
+<p>Esta figura acompanha, de 2001 a 2025, quanto a matrícula na educação terciária de cada rede, pública e privada, se concentra nos domicílios de renda mais alta. Ela aplica o índice de concentração de Wagstaff à matrícula de cada rede separadamente e ao sistema como um todo. Assim, o perfil de renda dos dois setores pode ser comparado diretamente ao longo do tempo.</p>
 </section>
 <section id="metodologia" class="level2">
 <h2 class="anchored" data-anchor-id="metodologia">Metodologia</h2>
-<p>Série temporal do índice de concentração de Wagstaff aplicado à matrícula por tipo de rede (pública vs.&nbsp;privada), em vez de ao acesso geral — medindo se a matrícula em cada rede está concentrada em domicílios de renda mais alta, e como essa concentração se moveu ao longo do tempo. Calculado diretamente a partir dos microdados da PNAD Anual e da PNAD Contínua, extraídos de forma autônoma neste script, em vez de vir do painel harmonizado compartilhado.</p>
+<p><strong>O índice.</strong> O índice de concentração é calculado diretamente, sem regressão, como <span class="math inline">\(C = 2\,\mathrm{cov}_w(y, r)/\mu\)</span>. Nessa fórmula, <span class="math inline">\(y\)</span> é o resultado binário, <span class="math inline">\(r\)</span> é o posto fracionário ponderado da renda domiciliar per capita e <span class="math inline">\(\mu\)</span> é a média ponderada de <span class="math inline">\(y\)</span>. O índice de Wagstaff divide <span class="math inline">\(C\)</span> pelo seu teto para resultados binários: <span class="math inline">\(W = C/(1-\mu)\)</span>. Um <span class="math inline">\(W\)</span> próximo de zero indica pouca concentração do resultado segundo a renda, e um <span class="math inline">\(W\)</span> alto e positivo indica concentração nos domicílios mais ricos. A figura mostra só o valor de cada ano, sem intervalos de confiança.</p>
+<p><strong>Amostra.</strong> Cada ano vem de uma única pesquisa, a PNAD Anual até 2015 e a PNAD Contínua a partir de 2016. A população de referência, para os postos e para <span class="math inline">\(\mu\)</span>, reúne todas as pessoas de 18 a 24 anos.</p>
+<p><strong>As séries.</strong> Cada linha é o <span class="math inline">\(W\)</span> dos estudantes de 18 a 24 anos matriculados na educação terciária, por rede e para o sistema como um todo. A rede pública tem prevalência bem menor que a privada nessa faixa etária, e a sua <span class="math inline">\(\mu\)</span> sobe de 2,7% para 7,1% da população entre 2001 e 2025. A variável de rede é <code>V6002</code> na PNAD Anual (2 para pública e 4 para privada) e <code>V3002A</code> na PNAD Contínua (1 para privada e 2 para pública).</p>
+<p><strong>Anos ausentes.</strong> As linhas são interrompidas em 2010, ano de Censo Demográfico sem PNAD. Também são interrompidas em 2020 e 2021, porque o arquivo anual padrão de primeiras entrevistas com renda domiciliar per capita não está disponível para esses anos.</p>
+<p><strong>Relação com a figura de acesso e matrícula.</strong> A série do sistema como um todo estima a mesma quantidade que a série de matrícula de 18 a 24 anos do post <a href="../wagstaff-acesso-matricula/">Acesso e matrícula</a>. As duas coincidem em 2001 a 2003 e em 2016 a 2025. De 2004 a 2015, diferem entre 0,003 e 0,006, porque esta figura mantém a área rural da região Norte na PNAD Anual.</p>
+<p><strong>Mudança de versão (novembro de 2026).</strong> A versão anterior deste post estimava <span class="math inline">\(W\)</span> por regressão ponderada, com um efeito de desenho fixo de 2,0, e desenhava faixas de confiança de 95%. A dissertação passou a usar o cálculo direto, sem faixas. O script compara os valores novos com a tabela da versão anterior, gravada com seis casas decimais, e a maior diferença absoluta em <span class="math inline">\(W\)</span> é menor que <span class="math inline">\(10^{-6}\)</span>.</p>
 </section>
 <section id="como-citar" class="level2">
 <h2 class="anchored" data-anchor-id="como-citar">Como Citar</h2>
@@ -233,17 +267,24 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </section>
 <section id="pipeline" class="level2">
 <h2 class="anchored" data-anchor-id="pipeline">Pipeline</h2>
-<p>Rode estes scripts nesta ordem, a partir da raiz do projeto (cada um grava em <code>data-raw/</code>, de onde o seguinte lê):</p>
+<p>Esta figura usa o painel da <a href="../harmonizacao-pnad-pnadc/">Harmonização PNAD / PNAD Contínua, 1992–2025</a>.</p>
+<p>Rode estes scripts nesta ordem, a partir da raiz do projeto.</p>
 <ol type="1">
-<li><a href="../../shared-pipeline/pnadc/020_PNAD_Anual_Manual_Import_2001_2015.R"><code>shared-pipeline/pnadc/020_PNAD_Anual_Manual_Import_2001_2015.R</code></a> — baixa os microdados brutos da PNAD Anual 2001–2015 (<code>.txt</code> de largura fixa + layouts SAS) do FTP do IBGE para <code>data-raw/pnad_anual_raw/&lt;ano&gt;/</code> — o <code>plot.R</code> lê esses arquivos brutos diretamente</li>
-<li><a href="../../shared-pipeline/pnadc/000_PNADC_Download_Consolidate.R"><code>shared-pipeline/pnadc/000_PNADC_Download_Consolidate.R</code></a> — <em>(opcional)</em> pré-popula o cache da PNAD Contínua em <code>data-raw/pnadc_raw/</code>; se pulado, o <code>plot.R</code> baixa os anos necessários com <code>PNADcIBGE::get_pnadc()</code> para a mesma pasta</li>
-<li><a href="../../posts/wagstaff-rede-publica-privada-timeseries/plot.R"><code>plot.R</code></a> — lê os arquivos brutos da PNAD Anual em <code>data-raw/pnad_anual_raw/</code> e os anos da PNAD Contínua em <code>data-raw/pnadc_raw/</code>; guarda a extração e o bootstrap em <code>data-raw/rede-publica-privada/</code> (carrega <code>shared-pipeline/utils/codigos_curso_pnad.R</code>); grava a figura em <code>output/figures/wagstaff-rede-publica-privada-timeseries/</code> — compare com o <code>thumbnail.png</code> deste post</li>
+<li><a href="../../shared-pipeline/pnadc/000_PNADC_Download_Consolidate.R"><code>shared-pipeline/pnadc/000_PNADC_Download_Consolidate.R</code></a> baixa a PNAD Contínua de 2012 a 2025 (1ª entrevista) e a consolida em <code>data-raw/pnadc_consolidado_2012_2025_interview1.rds</code>.</li>
+<li><a href="../../shared-pipeline/pnadc/020_PNAD_Anual_Manual_Import_2001_2015.R"><code>shared-pipeline/pnadc/020_PNAD_Anual_Manual_Import_2001_2015.R</code></a> baixa os microdados da PNAD Anual de 2001 a 2015 do FTP do IBGE para <code>data-raw/pnad_anual_raw/</code> e os importa.</li>
+<li><a href="../../shared-pipeline/pnadc/050_PNAD_Historica_Manual_Import_1992_1999.R"><code>shared-pipeline/pnadc/050_PNAD_Historica_Manual_Import_1992_1999.R</code></a> faz o mesmo para a PNAD Anual de 1992 a 1999.</li>
+<li><a href="../../shared-pipeline/pnadc/021_PNAD_Anual_Import_Com_Renda_Zero.R"><code>shared-pipeline/pnadc/021_PNAD_Anual_Import_Com_Renda_Zero.R</code></a> reimporta a PNAD Anual de 2001 a 2015 com os domicílios de renda zero, que o script 238 usa.</li>
+<li><a href="../../shared-pipeline/pnadc/035_Splice_Microdados.R"><code>shared-pipeline/pnadc/035_Splice_Microdados.R</code></a> junta as duas pesquisas no painel harmonizado <code>Microdados_Todas_Idades_1992_2025.parquet</code>, em <code>data-raw/harmonizing-br-data/output/</code>.</li>
+<li><a href="../../shared-pipeline/pnadc/238_Serie_Desigualdade_Oficial.R"><code>shared-pipeline/pnadc/238_Serie_Desigualdade_Oficial.R</code></a> grava a série oficial do índice de Gini (<code>238_serie_desigualdade_oficial.rds</code>).</li>
+<li><a href="../../posts/renda-mediana-domiciliar-pc/plot.R"><code>posts/renda-mediana-domiciliar-pc/plot.R</code></a> grava a série da renda mediana (<code>242_serie_renda_domiciliar.rds</code>), usada no painel B da figura de acesso e matrícula.</li>
+<li><a href="../../shared-pipeline/pnadc/043_Extrair_Rede_Publica_Privada.R"><code>shared-pipeline/pnadc/043_Extrair_Rede_Publica_Privada.R</code></a> extrai a matrícula por rede de 2001 a 2025 e a grava em <code>data-raw/rede-publica-privada/</code>.</li>
+<li><a href="../../posts/wagstaff-rede-publica-privada-timeseries/plot.R"><code>plot.R</code></a> calcula os índices e grava as quatro figuras de Wagstaff em <code>output/figures/</code>. Com <code>FIG_IDIOMA=pt</code> (padrão), as figuras saem em português, idênticas às da dissertação, em pastas com o sufixo <code>-pt</code>. Com <code>FIG_IDIOMA=en</code>, saem em inglês. Compare com <code>fig-pt.png</code> e <code>fig-en.png</code> deste post. O mesmo script está nos quatro posts das figuras de Wagstaff.</li>
 </ol>
 </section>
 <section id="reprodutibilidade" class="level2">
 <h2 class="anchored" data-anchor-id="reprodutibilidade">Reprodutibilidade</h2>
 <p><strong>Tier: A</strong></p>
-<p>Este pipeline usa apenas dados públicos, acessíveis via pacote/API sem necessidade de credencial (PNADcIBGE, censobr, sidrar, ipeadatar). Rode os scripts em <code>shared-pipeline/</code> na ordem numérica para reconstruir os dados intermediários.</p>
+<p>Esta figura usa apenas dados públicos do IBGE, baixados pelos scripts sem credencial. A cadeia da PNAD baixa vários GB de microdados e leva horas na primeira execução, e os caches em <code>data-raw/</code> evitam repetir os downloads.</p>
 
 
 </section>

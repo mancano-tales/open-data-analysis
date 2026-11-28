@@ -67,7 +67,32 @@ cfg <- switch(MODO,
   stop("MODO desconhecido: ", MODO)
 )
 
-FIG_LABEL   <- paste0("composicao-decil-", gsub("_", "-", MODO))
+# IDIOMA (2026-10-21, mesmo esquema do 097D): FIG_IDIOMA=pt (padrao) ou en.
+IDIOMA <- Sys.getenv("FIG_IDIOMA", "pt")
+stopifnot(IDIOMA %in% c("pt", "en"))
+TXT <- list(
+  pt = list(
+    leg = "Decil\nde renda",
+    decis = c(
+      "D10: 10% mais ricos", "D9: 80–90%", "D8: 70–80%", "D7: 60–70%",
+      "D6: 50–60%", "D5: 40–50%", "D4: 30–40%", "D3: 20–30%",
+      "D2: 10–20%", "D1: 10% mais pobres"
+    ),
+    y = "Participação nos estudantes (%)"
+  ),
+  en = list(
+    leg = "Income\ndecile",
+    decis = c(
+      "D10: top 10%", "D9: 80–90%", "D8: 70–80%", "D7: 60–70%",
+      "D6: 50–60%", "D5: 40–50%", "D4: 30–40%", "D3: 20–30%",
+      "D2: 10–20%", "D1: bottom 10%"
+    ),
+    y = "Share of students (%)"
+  )
+)[[IDIOMA]]
+
+FIG_LABEL   <- paste0("composicao-decil-", gsub("_", "-", MODO),
+                      if (IDIOMA == "pt") "-pt" else "")
 PREFIXO_DEV <- paste0("245D_Composicao_Decis_", MODO)
 idade_label <- if (cfg$idade_max == 24L) "ages 18–24" else "ages 18–64"
 
@@ -204,14 +229,10 @@ p <- ggplot(comp, aes(x = ano, y = share_mat, fill = decil_f)) +
 
   # Escalas
   scale_fill_manual(
-    name   = "Income\ndecile",
+    name   = TXT$leg,
     values = CORES_DECIL,
     breaks = paste0("D", 10:1),
-    labels = c(
-      "D10: top 10%", "D9: 80–90%", "D8: 70–80%", "D7: 60–70%",
-      "D6: 50–60%", "D5: 40–50%", "D4: 30–40%", "D3: 20–30%",
-      "D2: 10–20%", "D1: bottom 10%"
-    ),
+    labels = TXT$decis,
     guide = guide_legend(ncol = 1, keywidth = unit(0.5, "cm"), keyheight = unit(0.5, "cm"))
   ) +
   scale_colour_manual(values = COR_TEXTO, guide = "none") +
@@ -234,7 +255,7 @@ p <- ggplot(comp, aes(x = ano, y = share_mat, fill = decil_f)) +
   # figura com titulo/"Source:" embutidos na propria imagem.
   labs(
     x       = NULL,
-    y       = "Share of students (%)"
+    y       = TXT$y
   ) +
 
   theme(
@@ -282,30 +303,49 @@ salvar_grafico(p,
 # Fignote enxuta (WRITING-STYLE.md Sec 13.7): detalhe de decisoes de
 # harmonizacao migrou para a entrada da figura em "Extended Figure Notes".
 var_lbl_curto <- if (cfg$var == "ens_sup") "ever enrolled" else "currently enrolled"
-nota <- paste0(
+nota <- if (IDIOMA == "pt") paste0(
+  "Cada barra é a participação, entre os estudantes de 18 a ", cfg$idade_max,
+  " anos que ingressaram alguma vez na educação terciária, de cada decil nacional ",
+  "de renda --- os mesmos decis da série de taxas de acesso, calculados sobre a ",
+  "população total de cada ano da pesquisa. Rótulos de governo abreviados nos ",
+  "períodos curtos (D.~= Dilma II; L.~= Lula III)."
+) else paste0(
   "Each bar is the share of students aged 18--", cfg$idade_max,
   " (", var_lbl_curto, ") from each national income decile --- the same deciles as the ",
   "access-rate series, computed over the full population of each survey year. ",
   "Government labels abbreviated for short periods (D.~= Dilma II; L.~= Lula III)."
 )
 
-finalizar_figura(
-  plot        = p,
-  fig_label   = FIG_LABEL,
-  fig_cap     = paste0(
-    "Income composition of tertiary education students, Brazil ",
-    min(anos_disp), "--", max_ano, "."
-  ),
-  nota        = nota,
-  apendice    = paste0("sec-fignote-", FIG_LABEL),
-  fonte       = paste0(
-    "IBGE --- PNAD (1992--2015) and PNAD Cont\\'{\\i}nua (2016--", max_ano, "), ",
-    "harmonized series"
-  ),
-  script_path = SCRIPT_PATH,
-  largura     = LARGURA_PAISAGEM,
-  altura      = ALTURA_PAISAGEM_FIG,
-  unidades    = "cm"
-)
+# Despromovida em 2026-09-19 (o 0202 em ingles foi arquivado) e repromovida em
+# 2026-10-21: a figura voltou a ser citada no 0202 em portugues (Figura 3.1),
+# que ainda apontava para a pasta promovida antiga.
+PROMOVER <- TRUE
+if (PROMOVER) {
+  finalizar_figura(
+    plot        = p,
+    fig_label   = FIG_LABEL,
+    fig_cap     = if (IDIOMA == "pt") paste0(
+      "Composição de renda dos estudantes da educação terciária, Brasil, ",
+      min(anos_disp), "--", max_ano, "."
+    ) else paste0(
+      "Income composition of tertiary education students, Brazil ",
+      min(anos_disp), "--", max_ano, "."
+    ),
+    nota        = nota,
+    # O apendice usa o rotulo sem o sufixo -pt
+    apendice    = paste0("sec-fignote-composicao-decil-", gsub("_", "-", MODO)),
+    fonte       = paste0(
+      "IBGE --- PNAD (1992--2015) ", if (IDIOMA == "pt") "e" else "and",
+      " PNAD Cont\\'{\\i}nua (2016--", max_ano, "), ",
+      if (IDIOMA == "pt") "série harmonizada" else "harmonized series"
+    ),
+    script_path = SCRIPT_PATH,
+    largura     = LARGURA_PAISAGEM,
+    altura      = ALTURA_PAISAGEM_FIG,
+    unidades    = "cm"
+  )
+} else {
+  cat("\nPROMOVER = FALSE: figura despromovida em 2026-09-19; rascunho em graphs/, nada em final/.\n")
+}
 
 cat(sprintf("\n═════ Script 245D concluído | MODO: %s ═════\n", MODO))

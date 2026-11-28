@@ -1,6 +1,4 @@
 # 047_Tese_Vagas_Focalizadas
-# ODA: portado de 6-images-tables/final/vagas-focalizadas/2026-09-19_0903_047_Tese_Vagas_Focalizadas.R
-#      em 2026-09-20; caminhos relativos a data-raw/; agregacao 2009-2024 sem cache externo.
 # ==============================================================================
 # FIGURA DEFINITIVA — vagas alocadas por politica FOCALIZADA no ensino
 # superior brasileiro, 2009-2024 (Capitulo 2 / Parte II, versao PT).
@@ -43,12 +41,13 @@
 #   • "Vagas" aqui sao MATRICULAS (estoque), nao vagas ofertadas — o mesmo
 #     conceito das tres series.
 #
-# FONTE: microdados publicos do Censo da Educacao Superior (INEP), baixados
-#   por shared-pipeline/censup/001 em data-raw/INEP/CENSUP_Publico/<ano>/dados/.
-#   Cada ano 2009-2024 e' agregado aqui do CADASTRO_CURSOS (setor por
+# FONTE: microdados do Censo da Educacao Superior (INEP). 2009-2023 vem do
+#   cache output/censup_agg_044.rds (o mesmo da 046 e do capitulo, intocado);
+#   2024 e' agregado aqui com a MESMA receita (CADASTRO_CURSOS, setor por
 #   TP_CATEGORIA_ADMINISTRATIVA 1-3 = publico, ProUni = integral + parcial) e
-#   o conjunto e' guardado em data-raw/INEP/derived/censup_agg_vagas_focalizadas.rds.
-# Saida: output/graphs/ (rascunho) e finalizar_figura() -> output/figures/vagas-focalizadas/.
+#   o conjunto e' gravado em output/censup_agg_047.rds.
+# Fase 1 (desenvolvimento): salva em output/graphs/ (gitignored).
+# Fase 2 (promocao): finalizar_figura() -> 6-images-tables/final/vagas-focalizadas/.
 # ==============================================================================
 
 library(dplyr)
@@ -60,7 +59,7 @@ source(here::here("shared-pipeline", "utils", "plot_theme.R"))
 theme_set(thesis_theme())
 
 # ------------------------------------------------------------------------------
-# 1. DADOS — agregacao 2009-2024 direto do microdado publico do CENSUP
+# 1. DADOS — cache 044 (2009-2023) + 2024 agregado do microdado
 # ------------------------------------------------------------------------------
 # ODA: a versao da tese lia 2009-2023 de um cache (censup_agg_044.rds) e so
 # agregava 2024 do CSV. Aqui a serie inteira e agregada do CADASTRO_CURSOS com
@@ -99,7 +98,9 @@ agregar_ano_censup <- function(ano) {
     summarise(
       Matriculas_Total = sum(QT_MAT, na.rm = TRUE),
       Matriculas_Cotas = sum(QT_MAT_RESERVA_VAGA, na.rm = TRUE),
-      Matriculas_ProUni = sum(QT_MAT_PROUNII + QT_MAT_PROUNIP, na.rm = TRUE),
+      # Somas separadas: sum(A + B, na.rm = TRUE) descartaria a parcela nao-NA
+      # de um curso em que so' uma das duas colunas e' NA (revisao 2026-09-19).
+      Matriculas_ProUni = sum(QT_MAT_PROUNII, na.rm = TRUE) + sum(QT_MAT_PROUNIP, na.rm = TRUE),
       Matriculas_FIES = sum(QT_MAT_FIES, na.rm = TRUE),
       .groups = "drop"
     ) |>
@@ -160,6 +161,31 @@ EXPAND_X <- expansion(mult = c(0.01, 0.01)) # IDENTICO nos dois paineis
 # 3. PAINEL A — proporcao da matricula total, empilhada na ordem do gradiente
 #    (primeiro nivel do fator = topo da pilha)
 # ------------------------------------------------------------------------------
+# IDIOMA (2026-10-21, mesmo esquema do 097D): FIG_IDIOMA=pt (padrao) ou en.
+IDIOMA <- Sys.getenv("FIG_IDIOMA", "pt")
+stopifnot(IDIOMA %in% c("pt", "en"))
+TXT <- list(
+  pt = list(
+    rot = c(Cotas = "Vagas reservadas (rede pública)", ProUni = "Bolsas do ProUni",
+            FIES = "Financiamento do FIES"),
+    pico_fmt = "%s%% (%d)", fim_fmt = "%d: %s%% com FIES\n%s%% sem dívida",
+    mil_fmt = "%s mil (%d)",
+    sub_a = "A. Vagas alocadas por política focalizada, em proporção da matrícula total (%)",
+    sub_b = "B. Matrículas em cada política (milhares de estudantes)",
+    big = ".", dec = ","
+  ),
+  en = list(
+    rot = c(Cotas = "Public-sector quota seats", ProUni = "ProUni scholarship",
+            FIES = "FIES student loan"),
+    pico_fmt = "%s%% (%d)", fim_fmt = "%d: %s%% with FIES\n%s%% without debt",
+    mil_fmt = "%s thousand (%d)",
+    sub_a = "A. Seats allocated by targeted policy, as a share of all enrolment (%)",
+    sub_b = "B. Enrolment under each policy (thousands of students)",
+    big = ",", dec = "."
+  )
+)[[IDIOMA]]
+fmt1 <- function(x) formatC(x, format = "f", digits = 1, decimal.mark = TXT$dec)
+
 NIVEIS_A <- c("FIES", "ProUni", "Cotas")
 
 dados_a <- serie |>
@@ -182,9 +208,9 @@ Y_MAX_A <- 32
 #   • FIES: espesso entre 2013 e 2018; rotulo em 2015, no meio da faixa.
 rotulos_a <- tibble::tribble(
   ~x, ~y, ~label, ~cor,
-  2020.0, 3.3, "Public-sector quota seats", "white",
-  2011.0, 4.7, "ProUni scholarship", "#0B3A57",
-  2015.4, 19.0, "FIES student loan", "#5A3D00"
+  2020.0, 3.3, TXT$rot[["Cotas"]], "white",
+  2011.0, 4.7, TXT$rot[["ProUni"]], "#0B3A57",
+  2015.4, 19.0, TXT$rot[["FIES"]], "#5A3D00"
 )
 
 p_a <- ggplot(dados_a, aes(Ano, share, fill = degrau)) +
@@ -196,7 +222,7 @@ p_a <- ggplot(dados_a, aes(Ano, share, fill = degrau)) +
   # Pico do total focalizado (com FIES).
   annotate("text",
     x = ano_pico_total, y = pico_total$pct_focalizado + 1.0, hjust = 0.5, vjust = 0,
-    label = sprintf("%.1f%% (%d)", pico_total$pct_focalizado, ano_pico_total),
+    label = sprintf(TXT$pico_fmt, fmt1(pico_total$pct_focalizado), ano_pico_total),
     size = 2.6, fontface = "bold", colour = "#3A3A3A"
   ) +
   # Ultimo ano: as duas quantidades, juntas, no vazio acima da pilha. "Without
@@ -206,8 +232,8 @@ p_a <- ggplot(dados_a, aes(Ano, share, fill = degrau)) +
   annotate("text",
     x = fim$Ano - 0.1, y = 29.5, hjust = 1, vjust = 1,
     label = sprintf(
-      "%d: %.1f%% with FIES\n%.1f%% without debt",
-      fim$Ano, fim$pct_focalizado, fim$pct_sem_divida
+      TXT$fim_fmt,
+      fim$Ano, fmt1(fim$pct_focalizado), fmt1(fim$pct_sem_divida)
     ),
     size = 2.6, lineheight = 0.95, fontface = "bold", colour = "#3A3A3A"
   ) +
@@ -223,7 +249,7 @@ p_a <- ggplot(dados_a, aes(Ano, share, fill = degrau)) +
   ) +
   coord_cartesian(xlim = range(serie$Ano), clip = "off") +
   labs(
-    subtitle = "A. Seats allocated by targeted policy, as a share of all enrolment (%)",
+    subtitle = TXT$sub_a,
     x = NULL, y = NULL
   ) +
   theme(
@@ -247,11 +273,7 @@ dados_b <- serie |>
 fim_b <- dados_b |>
   filter(Ano == max(Ano)) |>
   mutate(
-    label = c(
-      Cotas = "Public-sector quota seats",
-      ProUni = "ProUni scholarship",
-      FIES = "FIES student loan"
-    )[as.character(politica)],
+    label = TXT$rot[as.character(politica)],
     # Cotas (603 mil) acima da propria linha; ProUni (401 mil) e FIES (177 mil)
     # ABAIXO das suas — a linha do ProUni desce de 567 para 404 entre 2019 e
     # 2023 e um rotulo por cima, correndo para a esquerda, cairia sobre ela.
@@ -271,7 +293,7 @@ p_b <- ggplot(dados_b, aes(Ano, n_mil, colour = politica)) +
   ) +
   annotate("text",
     x = pico_fies$Ano, y = pico_fies$n_mil + 60, hjust = 0.5, vjust = 0,
-    label = sprintf("%s thousand (%d)", format(round(pico_fies$n_mil), big.mark = ","), pico_fies$Ano),
+    label = sprintf(TXT$mil_fmt, format(round(pico_fies$n_mil), big.mark = TXT$big), pico_fies$Ano),
     size = 2.6, fontface = "bold", colour = "#5A3D00"
   ) +
   scale_colour_manual(values = c(
@@ -280,12 +302,12 @@ p_b <- ggplot(dados_b, aes(Ano, n_mil, colour = politica)) +
   scale_x_anos_tese(serie$Ano, expand = EXPAND_X) +
   scale_y_continuous(
     limits = c(0, 1500), breaks = seq(0, 1500, 500),
-    labels = function(x) format(x, big.mark = ","),
+    labels = function(x) format(x, big.mark = TXT$big),
     expand = expansion(mult = c(0, 0.02))
   ) +
   coord_cartesian(xlim = range(serie$Ano), clip = "off") +
   labs(
-    subtitle = "B. Enrolment under each policy (thousands of students)",
+    subtitle = TXT$sub_b,
     x = NULL, y = NULL
   ) +
   theme(
@@ -304,7 +326,7 @@ ALTURA_FIG <- 5.5
 
 salvar_grafico(
   p_final,
-  prefixo = "047-vagas-focalizadas",
+  prefixo = paste0("047-vagas-focalizadas_", IDIOMA),
   largura = LARGURA_TEXTO,
   altura  = ALTURA_FIG
 )
@@ -314,12 +336,26 @@ salvar_grafico(
 # ------------------------------------------------------------------------------
 finalizar_figura(
   plot = p_final,
-  fig_label = "vagas-focalizadas",
-  fig_cap = paste(
+  fig_label = paste0("vagas-focalizadas", if (IDIOMA == "pt") "-pt" else ""),
+  fig_cap = if (IDIOMA == "pt") paste(
+    "Vagas alocadas por políticas de acesso focalizadas na educação terciária",
+    "brasileira, 2009–2024."
+  ) else paste(
     "Seats allocated by targeted access policy in Brazilian higher education,",
     "2009–2024."
   ),
-  nota = paste(
+  nota = if (IDIOMA == "pt") paste(
+    "O painel A empilha, como proporção da matrícula total, os três instrumentos",
+    "que alocam a vaga por critério de necessidade: as vagas reservadas (cotas) na",
+    "rede pública, as bolsas do ProUni e os financiamentos do FIES. As vagas",
+    "públicas de ampla concorrência e a matrícula privada financiada integralmente pelas famílias não",
+    "aparecem. Cotas e ProUni compartilham a mesma família de cores porque nenhum",
+    "dos dois gera dívida; o FIES é um empréstimo e fica separado. O painel B traz",
+    "as mesmas três séries em números absolutos. ProUni e FIES são contados apenas",
+    "na rede privada e as cotas apenas na rede pública; as cotas abrangem todos os",
+    "tipos de reserva que o Censo registra (escola pública, renda, raça, deficiência",
+    "e programas próprios das instituições), antes e depois da Lei de Cotas de 2012."
+  ) else paste(
     "Panel A stacks the three instruments that allocate a seat by a need-based",
     "criterion, as a share of all enrolment: reserved (quota) seats in the",
     "public network, ProUni scholarships and FIES loans. Open-competition public",
@@ -331,9 +367,11 @@ finalizar_figura(
     "records (public school, income, race, disability and institutional",
     "programmes), before and after the 2012 Quota Law."
   ),
-  fonte = paste(
+  fonte = if (IDIOMA == "pt") {
+    "INEP --- Censo da Educação Superior, microdados (2009--2024)"
+  } else {
     "INEP --- Censo da Educação Superior, microdata (2009--2024)"
-  ),
+  },
   apendice = "sec-fignote-vagas-focalizadas",
   script_path = here::here("posts", "vagas-focalizadas", "plot.R"),
   largura = LARGURA_TEXTO,

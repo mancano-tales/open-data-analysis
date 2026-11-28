@@ -1,0 +1,97 @@
+---
+title: "Taxas de Matrícula nos Três Níveis de Ensino, Brasil, Regiões do Mundo e Países, 1950–2010"
+date: 2026-11-28
+categories: [Lee-Lee, Matrículas, Comparação Internacional]
+image: ../../posts/leelee-tres-niveis-regioes/fig-pt.png
+description: "Taxas de matrícula primária, secundária e na educação terciária, Brasil, regiões do mundo e países individuais, 1950–2010."
+---
+
+![](../../posts/leelee-tres-niveis-regioes/fig-pt.png)
+
+## Visão Geral
+
+Esta figura mostra as taxas de matrícula no primário, no secundário e na educação terciária do Brasil e das médias das regiões do mundo, de 1950 a 2010.
+Ao fundo, em cinza, estão os outros 110 países da base de Lee e Lee (2016).
+
+## Metodologia
+
+As linhas coloridas são o Brasil e as médias regionais ponderadas pela população, como no post [Secundário e terciário](../leelee-secundario-terciario/).
+As linhas cinzas são cada um dos outros 110 países da base.
+
+**Dados.** As séries vêm da base de longo prazo de Lee e Lee (2016), que cobre 111 países em intervalos de cinco anos.
+A figura usa o período de 1950 a 2010 e os dois sexos somados.
+Para esse período, os autores tomam os dados de matrícula de Barro e Lee (2013).
+As taxas do primário e do secundário são taxas brutas de matrícula ajustadas para descontar a repetência.
+A taxa do terciário é a taxa bruta sem ajuste, porque não há dados de repetência para esse nível.
+
+**Regiões e ponderação.** As regiões são as da própria base, na variável `region_code`.
+O Brasil fica fora da média da América Latina.
+Cada média regional pondera os países pela população de 15 a 64 anos da mesma base.
+O painel é balanceado, e a composição de cada média não muda ao longo do tempo.
+
+**Uma provável quebra na série brasileira do secundário.** A taxa secundária do Brasil sobe de 16% em 1990 para 85% em 2000, muito mais rápido que qualquer média regional.
+Os números brasileiros dos anos 1980 estão perto da taxa líquida de matrícula só no ensino médio relatada por Kang (2023, p. 6), de 13,7% em 1983.
+Isso sugere que a série brasileira contava só o antigo 2º grau como secundário até os anos 1990.
+Se for o caso, a comparação exagera a distância do Brasil nos anos 1980, e o trecho de 1990 a 2000 mistura expansão com reclassificação.
+
+**Versão em português.** O script da figura desenha em inglês.
+A versão em português, a da dissertação, sai do `plot-pt.R`, que troca só o texto e confere que o resto da figura fica idêntico.
+A legenda e a nota da versão em português são as do capítulo da dissertação.
+
+## Como Citar
+
+Se você usar esta figura ou o pipeline que a gera, cite tanto a dissertação quanto esta análise específica. As referências seguem a 7ª edição da APA.
+
+**Dissertação (em elaboração; a entrada será atualizada após a defesa):**
+
+> Mançano, T. (2026). *Inequality in access to tertiary education in Brazil: Household incomes, reforming policies, and the politics of who gets in (1990s–2020s)* [Dissertação de mestrado não publicada]. Universidade de São Paulo.
+
+**Esta figura e o pipeline:**
+
+> Mançano, T. (2026, 28 de novembro). *Taxas de Matrícula nos Três Níveis de Ensino, Brasil, Regiões do Mundo e Países, 1950–2010* [Figura e pipeline reprodutível]. Open Data Analysis. https://mancano-tales.github.io/open-data-analysis/pt/posts-pt/leelee-tres-niveis-regioes/
+
+**No texto:** (Mançano, 2026) — ao citar várias análises deste catálogo no mesmo trabalho, a APA as distingue como 2026a, 2026b, … na ordem em que aparecem na lista de referências.
+
+**BibTeX:**
+
+```bibtex
+@mastersthesis{Mancano2026Thesis,
+  author = {Man\c{c}ano, Tales},
+  title  = {Inequality in Access to Tertiary Education in Brazil: Household
+            Incomes, Reforming Policies, and the Politics of Who Gets In
+            (1990s--2020s)},
+  school = {University of S\~{a}o Paulo},
+  year   = {2026},
+  type   = {Master's thesis},
+  note   = {Unpublished; Graduate Program in Political Science}
+}
+
+@misc{Mancano2026_leelee_tres_niveis_regioes_pt,
+  author       = {Man\c{c}ano, Tales},
+  title        = {Taxas de Matrícula nos Três Níveis de Ensino, Brasil, Regiões do Mundo e Países, 1950–2010},
+  year         = {2026},
+  month        = nov,
+  howpublished = {Open Data Analysis, \url{https://mancano-tales.github.io/open-data-analysis/pt/posts-pt/leelee-tres-niveis-regioes/}},
+  note         = {Figura e pipeline reprodutível. Código-fonte: \url{https://github.com/mancano-tales/open-data-analysis}, pasta posts/leelee-tres-niveis-regioes/. Acesso em AAAA-MM-DD}
+}
+```
+
+Uma versão permanente (tag do Git + DOI no Zenodo) será linkada aqui assim que a dissertação for defendida; até lá, cite a URL da página acima e acrescente a data de acesso (código-fonte: https://github.com/mancano-tales/open-data-analysis, pasta `posts/leelee-tres-niveis-regioes/`).
+
+## Pipeline
+
+Rode, a partir da raiz do projeto:
+
+1. Salve a base LeeLee_v1 de Lee e Lee (2016), distribuída pelos autores, em CSV com separador ponto e vírgula, como `data-raw/lee-lee/LeeLee.csv`.
+2. [`plot.R`](../../posts/leelee-tres-niveis-regioes/plot.R) desenha, em inglês, esta figura e a do post [Secundário e terciário](../leelee-secundario-terciario/).
+   Grava as duas em `output/figures/` e a lista de países por região em `output/310_LeeLee_regioes.csv`.
+3. [`plot-pt.R`](../../posts/leelee-tres-niveis-regioes/plot-pt.R) roda o `plot.R` em inglês e traduz só o texto da figura, com [`shared-pipeline/utils/traduzir_figura_pt.R`](../../shared-pipeline/utils/traduzir_figura_pt.R).
+   O script confere que a parte não textual da figura não muda.
+   Grava a versão em português, a da dissertação, em `output/figures/leelee-tres-niveis-regioes-pt/`.
+   Compare com `fig-pt.png` deste post.
+
+## Reprodutibilidade
+
+**Tier: A, com download manual**
+
+A base de Lee e Lee (2016) é pública, mas não é redistribuída aqui, e o script não a baixa.

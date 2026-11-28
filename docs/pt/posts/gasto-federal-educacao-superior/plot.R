@@ -69,10 +69,10 @@ TXT <- list(
             b = "B. Subsidies to private-sector students",
             y = "R$ billion (2024 prices)"),
   pt = list(siop = "Orçamento federal (SIOP), mesmo conceito",
-            carvalho = "Carvalho (2011), convertido para preços de 2024",
+            carvalho = "Carvalho (2011), em preços de 2024",
             fies = "Desembolsos do FIES", prouni = "Renúncia fiscal do ProUni",
-            a = "A. Universidades federais, sem aposentadorias e pensões",
-            b = "B. Subsídios aos estudantes do setor privado",
+            a = "A. Universidades federais, sem inativos e pensões",
+            b = "B. Subsídios a estudantes do setor privado",
             y = "R$ bilhões (preços de 2024)")
 )
 

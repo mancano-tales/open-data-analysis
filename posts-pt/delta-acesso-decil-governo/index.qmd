@@ -2,11 +2,11 @@
 title: "Variação da Taxa de Acesso ao Ensino Superior por Decil de Renda e Mandato Presidencial"
 date: 2026-08-07
 categories: [PNAD/PNADC, Acesso, Governo]
-image: ../../posts/delta-acesso-decil-governo/thumbnail.png
+image: ../../posts/delta-acesso-decil-governo/fig-pt.png
 description: "Dotplot da variação total da taxa de acesso ao ensino superior (já ingressou alguma vez) por decil de renda, decomposta por mandato presidencial."
 ---
 
-![](../../posts/delta-acesso-decil-governo/thumbnail.png)
+![](../../posts/delta-acesso-decil-governo/fig-pt.png)
 
 ## Visão Geral
 
@@ -66,7 +66,11 @@ Rode estes scripts nesta ordem, a partir da raiz do projeto (cada um grava em `d
 2. [`shared-pipeline/pnadc/020_PNAD_Anual_Manual_Import_2001_2015.R`](../../shared-pipeline/pnadc/020_PNAD_Anual_Manual_Import_2001_2015.R) — baixa os microdados da PNAD Anual 2001–2015 do FTP do IBGE para `data-raw/pnad_anual_raw/` e os importa em `data-raw/harmonizing-br-data/output/PNAD_Anual_2001_2015.parquet`
 3. [`shared-pipeline/pnadc/050_PNAD_Historica_Manual_Import_1992_1999.R`](../../shared-pipeline/pnadc/050_PNAD_Historica_Manual_Import_1992_1999.R) — o mesmo para a PNAD Anual 1992–1999 (`PNAD_Anual_1992_1999.parquet`)
 4. [`shared-pipeline/pnadc/035_Splice_Microdados.R`](../../shared-pipeline/pnadc/035_Splice_Microdados.R) — emenda PNAD Anual e PNAD Contínua no painel harmonizado — `Microdados_Todas_Idades_1992_2025.parquet` e `Microdados_Jovens_18_24_1992_2025.parquet` em `data-raw/harmonizing-br-data/output/` (carrega `shared-pipeline/utils/codigos_curso_pnad.R`)
-5. [`plot.R`](../../posts/delta-acesso-decil-governo/plot.R) — lê `Microdados_Jovens_18_24_1992_2025.parquet` mais `data-raw/pnadc_consolidado_2012_2025_interview1.rds` (variáveis de desenho amostral para os anos da PNAD Contínua); grava a figura em `output/figures/delta-acesso-decil-governo/` — compare com o `thumbnail.png` deste post
+5. [`plot.R`](../../posts/delta-acesso-decil-governo/plot.R) — lê `Microdados_Jovens_18_24_1992_2025.parquet` mais `data-raw/pnadc_consolidado_2012_2025_interview1.rds` (variáveis de desenho amostral para os anos da PNAD Contínua); grava a figura em inglês em `output/figures/delta-acesso-decil-governo/`.
+   Compare com o `thumbnail.png` deste post.
+6. [`plot-pt.R`](../../posts/delta-acesso-decil-governo/plot-pt.R) roda o `plot.R` em inglês e traduz só o texto da figura, com [`shared-pipeline/utils/traduzir_figura_pt.R`](../../shared-pipeline/utils/traduzir_figura_pt.R).
+   O script confere que a parte não textual da figura não muda e grava a versão da dissertação em `output/figures/delta-acesso-decil-governo-pt/`.
+   Compare com `fig-pt.png` deste post.
 
 Todas as etapas upstream acima são Tier A e também são executadas, nesta mesma ordem, por [`shared-pipeline/build_public_data.R`](../../shared-pipeline/build_public_data.R).
 

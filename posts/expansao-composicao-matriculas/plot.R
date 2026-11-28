@@ -49,7 +49,7 @@
 #     organização, não é a subcategoria. NÃO usar aqueles anos aqui.
 #
 # FONTE: data_tertiary_v6_clean.xlsx (educabr2).
-# Fase 1 (desenvolvimento): salva em 6-images-tables/graphs/ (gitignored).
+# Fase 1 (desenvolvimento): salva em output/graphs/ (gitignored).
 # ==============================================================================
 
 library(readxl)
@@ -61,6 +61,31 @@ library(patchwork)
 
 source(here::here("shared-pipeline", "utils", "plot_theme.R"))
 theme_set(thesis_theme())
+
+# IDIOMA (2026-10-17, mesmo esquema do 097D): FIG_IDIOMA=pt (padrao) ou en.
+# Traduz rotulos internos, legenda e nota; promove em pastas separadas.
+IDIOMA <- Sys.getenv("FIG_IDIOMA", "pt")
+stopifnot(IDIOMA %in% c("pt", "en"))
+TXT <- list(
+  pt = list(
+    serie = c(Total = "Total", Private = "Privada", Public = "Pública"),
+    rot_priv = "Privada — %s mi (%.0f%%, %d)", rot_pub = "Pública — %s mi (%.0f%%, %d)",
+    sub_a = "A. Matrículas na educação terciária (graduação), por setor (milhões)",
+    sub_b = "B. Crescimento das matrículas, indexado (1980 = 100)",
+    x = "Ano", dec = ","
+  ),
+  en = list(
+    serie = c(Total = "Total", Private = "Private", Public = "Public"),
+    rot_priv = "Private — %sm (%.0f%%, %d)", rot_pub = "Public — %sm (%.0f%%, %d)",
+    sub_a = "A. Undergraduate enrolment, by sector (millions)",
+    sub_b = "B. Enrolment growth, indexed (1980 = 100)",
+    x = "Year", dec = "."
+  )
+)[[IDIOMA]]
+num1 <- function(x) formatC(x, format = "f", digits = 1, decimal.mark = TXT$dec)
+
+# ALTURA (2026-10-17, pedido do autor: menos branco na pagina): 5.4 -> 6.6in.
+ALTURA_FIG <- 6.6
 
 # Planilha-fonte versionada no repositorio publico do pacote educabr2
 # (data-raw/sources/tertiary_multisource/). Baixada uma vez para data-raw/.
@@ -171,7 +196,7 @@ p_niveis <- ggplot(dados_area, aes(year_key, milhoes, fill = setor)) +
   annotate("text",
     x = 2023, y = 4.5,
     label = sprintf(
-      "Private — %.1fm (%.0f%%, %d)", rotulo_final$Private / 1e6,
+      TXT$rot_priv, num1(rotulo_final$Private / 1e6),
       100 * rotulo_final$Private / rotulo_final$Total, rotulo_final$year_key
     ),
     hjust = 1, size = 2.7, colour = "white", fontface = "bold"
@@ -183,14 +208,14 @@ p_niveis <- ggplot(dados_area, aes(year_key, milhoes, fill = setor)) +
   annotate("text",
     x = 2023, y = 0.9,
     label = sprintf(
-      "Public — %.1fm (%.0f%%, %d)", rotulo_final$Public / 1e6,
+      TXT$rot_pub, num1(rotulo_final$Public / 1e6),
       100 * rotulo_final$Public / rotulo_final$Total, rotulo_final$year_key
     ),
     hjust = 1, size = 2.7, colour = "white", fontface = "bold"
   ) +
   coord_cartesian(clip = "off") +
   labs(
-    subtitle = "A. Undergraduate enrolment, by sector (millions)",
+    subtitle = TXT$sub_a,
     x = NULL, y = NULL
   ) +
   theme(
@@ -252,8 +277,8 @@ p_indexado <- ggplot(dados_indexado, aes(year_key, indice, colour = serie, linet
     aes(x = year_key, y = y_rotulo, label = rotulo),
     hjust = 0.5, size = 3.0, fontface = "bold", show.legend = FALSE
   ) +
-  scale_colour_manual(name = NULL, values = CORES_INDEXADO) +
-  scale_linetype_manual(name = NULL, values = TIPOS_INDEXADO) +
+  scale_colour_manual(name = NULL, values = CORES_INDEXADO, labels = TXT$serie) +
+  scale_linetype_manual(name = NULL, values = TIPOS_INDEXADO, labels = TXT$serie) +
   ESCALA_X_COMPARTILHADA +
   scale_y_continuous(
     breaks = seq(0, 900, 100),
@@ -263,8 +288,8 @@ p_indexado <- ggplot(dados_indexado, aes(year_key, indice, colour = serie, linet
   coord_cartesian(clip = "off") +
   guides(colour = guide_legend(nrow = 1), linetype = guide_legend(nrow = 1)) +
   labs(
-    subtitle = "B. Enrolment growth, indexed (1980 = 100)",
-    x = "Year", y = NULL
+    subtitle = TXT$sub_b,
+    x = TXT$x, y = NULL
   ) +
   theme(
     legend.position = "bottom",
@@ -279,9 +304,9 @@ p_final <- (p_niveis / p_indexado) +
 
 salvar_grafico(
   p_final,
-  prefixo = "intro-composicao-setor-privado-1980-2024",
+  prefixo = paste0("intro-composicao-setor-privado-1980-2024_", IDIOMA),
   largura = LARGURA_TEXTO,
-  altura  = 5.4
+  altura  = ALTURA_FIG
 )
 
 # ==============================================================================
@@ -293,11 +318,18 @@ salvar_grafico(
 
 finalizar_figura(
   plot = p_final,
-  fig_label = "expansao-composicao-matriculas",
-  fig_cap = paste(
+  fig_label = paste0("expansao-composicao-matriculas", if (IDIOMA == "pt") "-pt" else ""),
+  fig_cap = if (IDIOMA == "pt") "Expansão e composição das matrículas na educação terciária (graduação), Brasil, 1980–2024." else paste(
     "Expansion and composition of undergraduate enrolment, Brazil, 1980–2024."
   ),
-  nota = paste(
+  nota = if (IDIOMA == "pt") paste(
+    "Painel A: matrículas na educação terciária (graduação) por setor, em milhões. Painel B:",
+    "crescimento das matrículas total, privada e pública, cada série indexada",
+    "ao próprio nível de 1980 (1980 = 100). O eixo linear comum dá a cada",
+    "década o mesmo espaço vertical proporcional e torna legível o ritmo dos",
+    "anos 1990, que na escala absoluta do painel A fica comprimido junto ao",
+    "eixo pela expansão muito maior depois de 2000."
+  ) else paste(
     "Panel A: undergraduate enrolment by sector, in millions. Panel B:",
     "enrolment growth for Total, Private and Public sectors, indexed to each",
     "series' own 1980 level (1980 = 100). The shared linear axis gives each",
@@ -305,7 +337,12 @@ finalizar_figura(
     "in the 1990s legible against Panel A's absolute scale, where it is",
     "compressed near the axis by the much larger post-2000 expansion."
   ),
-  fonte = paste(
+  fonte = if (IDIOMA == "pt") paste(
+    "INEP --- Censo da Educação Superior: microdados (2009--2024) e tabelas",
+    "publicadas da Sinopse (1995--2008); séries históricas da FGV/IBRE (Kang,",
+    "Paese e Felix 2021) para a matrícula total de 1980--1994, e Maduro Júnior",
+    "(2007) para a divisão entre público e privado nesses anos"
+  ) else paste(
     "INEP --- Censo da Educação Superior: microdata (2009--2024) and published",
     "Sinopse tables (1995--2008); FGV/IBRE historical series (Kang, Paese and",
     "Felix 2021) for total enrolment 1980--1994, and Maduro Júnior (2007) for",
@@ -314,7 +351,7 @@ finalizar_figura(
   apendice = "sec-fignote-expansao-composicao-matriculas",
   script_path = here::here("posts", "expansao-composicao-matriculas", "plot.R"),
   largura = LARGURA_TEXTO,
-  altura = 5.4
+  altura = ALTURA_FIG
 )
 
 cat("\n--- Índice (ano-base da própria série = 100) em anos-marco ---\n")

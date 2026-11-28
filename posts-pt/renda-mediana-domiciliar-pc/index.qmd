@@ -2,11 +2,11 @@
 title: "Renda Domiciliar per Capita Mediana Real, Brasil 1992–2025"
 date: 2026-09-16
 categories: [PNAD/PNADC, Renda, Série Histórica]
-image: ../../posts/renda-mediana-domiciliar-pc/thumbnail.png
+image: ../../posts/renda-mediana-domiciliar-pc/fig-pt.png
 description: "Mediana ponderada da renda domiciliar per capita real, em reais de janeiro de 2024, 1992–2025, com a emenda PNAD/PNAD Contínua deixada visível."
 ---
 
-![](../../posts/renda-mediana-domiciliar-pc/thumbnail.png)
+![](../../posts/renda-mediana-domiciliar-pc/fig-pt.png)
 
 ## Visão Geral
 
@@ -66,7 +66,8 @@ Rode estes scripts nesta ordem, a partir da raiz do projeto (cada um grava em `d
 2. [`shared-pipeline/pnadc/050_PNAD_Historica_Manual_Import_1992_1999.R`](../../shared-pipeline/pnadc/050_PNAD_Historica_Manual_Import_1992_1999.R) — baixa os microdados brutos da PNAD Anual 1992–1999 (arquivos de largura fixa + layouts SAS) do FTP do IBGE em `data-raw/pnad_anual_raw/<ano>/` — o `plot.R` lê esses arquivos brutos diretamente
 3. [`shared-pipeline/pnadc/020_PNAD_Anual_Manual_Import_2001_2015.R`](../../shared-pipeline/pnadc/020_PNAD_Anual_Manual_Import_2001_2015.R) — o mesmo para a PNAD Anual 2001–2015
 4. [`shared-pipeline/pnadc/022_PNADC_Visita5_2020_2021.R`](../../shared-pipeline/pnadc/022_PNADC_Visita5_2020_2021.R) — *(opcional)* baixa os arquivos da quinta visita da PNAD Contínua para 2019–2022 do FTP do IBGE em `data-raw/pnadc_raw/` e grava `data-raw/harmonizing-br-data/output/PNADC_Visita5_2019_2022.parquet`; sem ele, a figura sai sem os marcadores vazados de 2020–2021
-5. [`plot.R`](../../posts/renda-mediana-domiciliar-pc/plot.R) — lê os arquivos brutos da PNAD Anual, o cache da PNAD Contínua e (se existir) o parquet da quinta visita; guarda a série extraída em `data-raw/harmonizing-br-data/output/242_serie_renda_domiciliar.rds` (apague-o para reextrair); grava a figura em `output/figures/renda-mediana-domiciliar-pc/` — compare com o `thumbnail.png` deste post
+5. [`plot.R`](../../posts/renda-mediana-domiciliar-pc/plot.R) — lê os arquivos brutos da PNAD Anual, o cache da PNAD Contínua e (se existir) o parquet da quinta visita; guarda a série extraída em `data-raw/harmonizing-br-data/output/242_serie_renda_domiciliar.rds` (apague-o para reextrair); grava a figura em `output/figures/renda-mediana-domiciliar-pc-pt/` com `FIG_IDIOMA=pt` (padrão, a versão da dissertação) e em `output/figures/renda-mediana-domiciliar-pc/` com `FIG_IDIOMA=en`.
+   Compare com `fig-pt.png` e com `thumbnail.png`, a versão em inglês, deste post.
 
 Todas as etapas upstream acima são Tier A e também são executadas, nesta mesma ordem, por [`shared-pipeline/build_public_data.R`](../../shared-pipeline/build_public_data.R).
 
