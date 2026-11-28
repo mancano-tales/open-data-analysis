@@ -52,7 +52,10 @@ if (!file.exists(CACHED_PNADC)) {
        "shared-pipeline/pnadc/000_PNADC_Download_Consolidate.R", call. = FALSE)
 }
 SCRIPT_PATH <- here::here("posts", "em-conclusao-decil", "plot.R")
-FIG_LABEL <- "em-conclusao-decil"
+# IDIOMA (2026-10-21, mesmo esquema do 097D/041H): FIG_IDIOMA=pt (padrao) ou en.
+IDIOMA <- Sys.getenv("FIG_IDIOMA", "pt")
+stopifnot(IDIOMA %in% c("pt", "en"))
+FIG_LABEL <- paste0("em-conclusao-decil", if (IDIOMA == "pt") "-pt" else "")
 
 ANO_SPLICE <- 2015L # PNAD Anual ate ANO_SPLICE; PNADC a partir de ANO_SPLICE+1
 DEFF <- 2.0
@@ -72,6 +75,18 @@ LBL_SERIE <- c(
   "D4" = "D4: 30–40%", "D3" = "D3: 20–30%", "D2" = "D2: 10–20%",
   "D1" = "D1: bottom 10%", "National Average" = "National completion rate"
 )
+if (IDIOMA == "pt") {
+  LBL_SERIE[c("D10", "D1", "National Average")] <- c(
+    "D10: 10% mais ricos", "D1: 10% mais pobres", "Taxa nacional de conclusão"
+  )
+}
+Y_LAB <- if (IDIOMA == "pt") "Taxa de conclusão do ensino médio (%)" else "Secondary completion rate (%)"
+
+# Tipo de linha por serie, tambem na legenda (2026-10-21): o override.aes
+# forcava "solid" e a taxa nacional aparecia continua na legenda e tracejada
+# no painel. Mesma correcao do 041H.
+LTY_SERIE <- setNames(rep("solid", 11), LEVELS_SERIE)
+LTY_SERIE["National Average"] <- "longdash"
 
 LWT_SERIE <- setNames(rep(0.5, 11), LEVELS_SERIE)
 LWT_SERIE[c("D10", "D1")] <- 1.1
@@ -247,7 +262,7 @@ cat(sprintf(
   paste(setdiff(seq(min(anos_disp), max_ano), anos_disp), collapse = ", ")
 ))
 
-cat("Sanidade 2024 (conclusao do EM, 18-24):\n")
+cat("Sanidade do ultimo ano (conclusao do EM, 18-24):\n")
 # Diagnostico do ultimo ano: era `ano == 2024L` fixo, o que passou a mentir
 # quando a serie foi estendida para 2025 (2026-08-09).
 chk <- df_dec |> filter(ano == max_ano, decil_num %in% c(1L, 10L))
@@ -320,10 +335,11 @@ p <- ggplot() +
   scale_colour_manual(
     values = COR_SERIE, labels = LBL_SERIE, name = NULL,
     guide = guide_legend(
-      nrow = 2, byrow = TRUE, order = 1,
+      # Em PT os rotulos sao mais longos: 3 filas de 4 (2026-10-21)
+      nrow = if (IDIOMA == "pt") 3 else 2, byrow = TRUE, order = 1,
       override.aes = list(
         linewidth = 1.1,
-        linetype = "solid"
+        linetype = unname(LTY_SERIE)
       )
     )
   ) +
@@ -336,7 +352,7 @@ p <- ggplot() +
   # ylim volta a 0-100: o headroom ate 108 existia so para caber a faixa de
   # governos dentro do painel, e a faixa agora e um grafico separado.
   coord_cartesian(ylim = c(0, 100), clip = "off") +
-  labs(x = NULL, y = "Secondary completion rate (%)") +
+  labs(x = NULL, y = Y_LAB) +
   theme(
     # LEGENDA ABAIXO DO PAINEL (decisao do autor, 2026-08-03) — mesma mudanca
     # aplicada a 041H, e aqui ainda mais necessaria: como observado no
@@ -355,7 +371,7 @@ p <- ggplot() +
     # primeira fila estouravam a largura do texto.
     legend.text            = element_text(size = 7, family = THESIS_FONT),
     legend.key.height      = unit(0.28, "cm"),
-    legend.key.width       = unit(0.42, "cm"),
+    legend.key.width       = unit(if (IDIOMA == "pt") 0.8 else 0.42, "cm"), # 0.8: o tracejado da taxa nacional aparece na chave
     legend.key             = element_blank(),
     legend.spacing.x       = unit(0.05, "cm"),
     axis.text.x            = element_text(angle = 45, hjust = 1, size = 8),
@@ -385,29 +401,53 @@ p <- p_banner / p + patchwork::plot_layout(heights = c(1, 11))
 
 cat("\nSalvando rascunho (retrato)...\n")
 salvar_grafico(p,
-  prefixo = "041K_Tese_EM_Conclusao_Decil_Lines",
+  prefixo = paste0("041K_Tese_EM_Conclusao_Decil_Lines_", IDIOMA),
   largura = LARGURA_TEXTO, altura = ALTURA_FIG_EM, unidades = "in",
   formato = "pdf"
 )
 
-nota <- paste0(
-  "Each series is the share of 18--24-year-olds who completed secondary ",
-  "education, by income decile. Lines are interrupted in years without a ",
-  "survey (2000, 2010, 2020--2021). 95\\% CIs: Wilson/Kish for PNAD Anual, ",
-  "design-based for PNAD Cont\\'{\\i}nua. No independent census validation ",
-  "points are available for this variable (see appendix)."
+# Versao PT (2026-10-21): mesma redacao da nota do 041H para lacunas e ICs.
+nota_pt <- paste0(
+  "Cada série é a proporção de jovens de 18 a 24 anos que concluíram o ",
+  "ensino médio, por decil de renda domiciliar per capita; a linha verde ",
+  "tracejada é a taxa de toda a faixa etária. Os trechos em branco são os ",
+  "anos sem PNAD na série: 1994 (a pesquisa não foi realizada), 2000 e 2010 ",
+  "(anos de Censo Demográfico, sem PNAD) e 2020--2021 (PNAD Contínua do ",
+  "período da pandemia, excluída da série). Faixas cinza: intervalos de ",
+  "confiança de 95\\%. Na PNAD Anual (1992--2015), o intervalo é o de escore ",
+  "de Wilson, com o tamanho efetivo de amostra de Kish, ",
+  "$(\\sum w)^2/\\sum w^2$, dividido por um efeito de desenho de 2,0; na PNAD ",
+  "Contínua (2016--", max_ano, "), vem do próprio desenho amostral (estratos ",
+  "e unidades primárias de amostragem). Não há pontos de validação censitária ",
+  "independentes para esta variável (ver apêndice)."
 )
+nota_en <- paste0(
+  "Each series is the share of 18--24-year-olds who completed secondary ",
+  "education, by decile of per-capita household income and for the ",
+  "population as a whole (green line). Lines are interrupted in years ",
+  "without a comparable survey (1994, 2000, 2010, 2020--2021). Shaded bands: ",
+  "95\\% CIs --- Wilson/Kish for PNAD Anual, design-based for PNAD ",
+  "Cont\\'{\\i}nua. No independent census validation points are available ",
+  "for this variable (see appendix)."
+)
+nota <- if (IDIOMA == "pt") nota_pt else nota_en
 
 finalizar_figura(
   plot = p,
   fig_label = FIG_LABEL,
-  fig_cap = paste0(
-    "Secondary education completion rate by income decile, Brazil 1992–",
+  fig_cap = if (IDIOMA == "pt") paste0(
+    "Taxa de conclusão do ensino médio por decil de renda, Brasil, 1992–",
+    max_ano, "."
+  ) else paste0(
+    "Secondary education completion rate by income decile, Brazil, 1992–",
     max_ano, "."
   ),
   nota = nota,
   apendice = "sec-fignote-em-conclusao-decil",
-  fonte = paste0(
+  fonte = if (IDIOMA == "pt") paste0(
+    "IBGE --- PNAD (1992--2015) e PNAD Contínua (2016--", max_ano,
+    "), série harmonizada"
+  ) else paste0(
     "IBGE — PNAD (1992–2015) and PNAD Contínua (2016–", max_ano,
     "), harmonized series"
   ),

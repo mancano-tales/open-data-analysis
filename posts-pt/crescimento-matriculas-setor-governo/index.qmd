@@ -1,0 +1,84 @@
+---
+title: "Crescimento das Matrículas na Graduação por Setor, Brasil, 1992–2024"
+date: 2026-11-28
+categories: [educabr2, Matrículas, Expansão Histórica]
+image: ../../posts/crescimento-matriculas-setor-governo/fig-pt.png
+description: "Crescimento das matrículas na graduação por setor, Brasil, 1992–2024."
+---
+
+![](../../posts/crescimento-matriculas-setor-governo/fig-pt.png)
+
+## Visão Geral
+
+Esta figura compara o crescimento da matrícula total, privada e pública na graduação no Brasil, de 1992 a 2024.
+Cada série é indexada ao próprio nível de 1992, e por isso as três partem de 100.
+
+## Metodologia
+
+Cada linha é a matrícula na graduação, inclusive a distância, dividida pelo valor de 1992 e multiplicada por 100.
+A linha pontilhada marca o valor 100.
+O número no fim de cada linha é o índice de 2024.
+Os rótulos no topo indicam os mandatos presidenciais.
+As fontes são os microdados do Censo da Educação Superior (2009 a 2024) e as tabelas publicadas da Sinopse do INEP (1995 a 2008).
+De 1992 a 1994, a matrícula total vem da série histórica da FGV/IBRE (Kang, Paese e Felix, 2021), e a divisão entre público e privado, de Maduro Júnior (2007).
+A série é a mesma do post [Expansão e composição das matrículas](../expansao-composicao-matriculas/).
+
+**Versão em português.** O script da figura desenha em inglês.
+A versão em português, a da dissertação, sai do `plot-pt.R`, que troca só o texto e confere que o resto da figura fica idêntico.
+A legenda e a nota da versão em português são as do capítulo da dissertação.
+
+## Como Citar
+
+Se você usar esta figura ou o pipeline que a gera, cite tanto a dissertação quanto esta análise específica. As referências seguem a 7ª edição da APA.
+
+**Dissertação (em elaboração; a entrada será atualizada após a defesa):**
+
+> Mançano, T. (2026). *Inequality in access to tertiary education in Brazil: Household incomes, reforming policies, and the politics of who gets in (1990s–2020s)* [Dissertação de mestrado não publicada]. Universidade de São Paulo.
+
+**Esta figura e o pipeline:**
+
+> Mançano, T. (2026, 28 de novembro). *Crescimento das Matrículas na Graduação por Setor, Brasil, 1992–2024* [Figura e pipeline reprodutível]. Open Data Analysis. https://mancano-tales.github.io/open-data-analysis/pt/posts-pt/crescimento-matriculas-setor-governo/
+
+**No texto:** (Mançano, 2026) — ao citar várias análises deste catálogo no mesmo trabalho, a APA as distingue como 2026a, 2026b, … na ordem em que aparecem na lista de referências.
+
+**BibTeX:**
+
+```bibtex
+@mastersthesis{Mancano2026Thesis,
+  author = {Man\c{c}ano, Tales},
+  title  = {Inequality in Access to Tertiary Education in Brazil: Household
+            Incomes, Reforming Policies, and the Politics of Who Gets In
+            (1990s--2020s)},
+  school = {University of S\~{a}o Paulo},
+  year   = {2026},
+  type   = {Master's thesis},
+  note   = {Unpublished; Graduate Program in Political Science}
+}
+
+@misc{Mancano2026_crescimento_matriculas_setor_governo_pt,
+  author       = {Man\c{c}ano, Tales},
+  title        = {Crescimento das Matrículas na Graduação por Setor, Brasil, 1992–2024},
+  year         = {2026},
+  month        = nov,
+  howpublished = {Open Data Analysis, \url{https://mancano-tales.github.io/open-data-analysis/pt/posts-pt/crescimento-matriculas-setor-governo/}},
+  note         = {Figura e pipeline reprodutível. Código-fonte: \url{https://github.com/mancano-tales/open-data-analysis}, pasta posts/crescimento-matriculas-setor-governo/. Acesso em AAAA-MM-DD}
+}
+```
+
+Uma versão permanente (tag do Git + DOI no Zenodo) será linkada aqui assim que a dissertação for defendida; até lá, cite a URL da página acima e acrescente a data de acesso (código-fonte: https://github.com/mancano-tales/open-data-analysis, pasta `posts/crescimento-matriculas-setor-governo/`).
+
+## Pipeline
+
+Rode, a partir da raiz do projeto:
+
+1. [`plot.R`](../../posts/crescimento-matriculas-setor-governo/plot.R) baixa, na primeira execução, a planilha multifonte de matrículas do repositório público do pacote `educabr2` para `data-raw/educabr2/` e desenha a figura em inglês em `output/figures/crescimento-matriculas-setor-governo/`.
+2. [`plot-pt.R`](../../posts/crescimento-matriculas-setor-governo/plot-pt.R) roda o `plot.R` em inglês e traduz só o texto da figura, com [`shared-pipeline/utils/traduzir_figura_pt.R`](../../shared-pipeline/utils/traduzir_figura_pt.R).
+   O script confere que a parte não textual da figura não muda.
+   Grava a versão em português, a da dissertação, em `output/figures/crescimento-matriculas-setor-governo-pt/`.
+   Compare com `fig-pt.png` deste post.
+
+## Reprodutibilidade
+
+**Tier: A (cross-repo)**
+
+Os dados vêm do repositório público do pacote `educabr2`, sem credencial.

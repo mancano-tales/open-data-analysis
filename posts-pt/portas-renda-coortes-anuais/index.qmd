@@ -36,6 +36,14 @@ O ingresso a distância no decil mais pobre sobe de 5,0% (2012) para 16,2% (2019
 
 A população por trás de cada probabilidade reúne os estudantes da coorte escolar com CPF vinculável inscritos no ENEM daquele ano, inclusive ausentes. Eles representam 57,9% da coorte da série final em 2012, 49,8% em 2019, 41,8% em 2020 e 29,2% em 2021. A própria cobertura de CPF cai para 46,8% em 2016 e 60,2% em 2021. Inscrição e vínculo ainda selecionam quem é observado; os resultados não podem ser extrapolados diretamente para todos os estudantes do ensino médio.
 
+## Versão da dissertação
+
+As figuras de barras por via de acesso e por modalidade e a figura de cobertura desta página são as da versão depositada da dissertação.
+As barras mostram os mesmos números das figuras gravadas pelo `plot.R` deste post.
+Os rótulos seguem a dissertação, como "Pública, vaga reservada" e "Privada, sem subsídio", e o `plot.R` passou a usá-los em novembro de 2026.
+Na figura de cobertura, a dissertação mostra três séries: com CPF vinculável, inscritos no ENEM e presentes nas quatro provas do ENEM.
+A figura de cobertura gravada pelo `plot.R` deste post mostra só as duas primeiras.
+
 ## Metodologia
 
 **Coorte e vínculo.** Cada coorte é todo estudante matriculado na última série do ensino médio no Censo Escolar do ano da coorte (`TP_ETAPA_ENSINO` em 27, 28, 29, 32, 33, 34, 37, 38), com 16 a 22 anos, vinculado por CPF mascarado ao ENEM do mesmo ano e ao Censo da Educação Superior dos três anos seguintes.

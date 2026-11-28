@@ -1,0 +1,100 @@
+---
+title: "Matrículas na Graduação por Setor e no Ensino Médio, Brasil, 1933–2024"
+date: 2026-11-28
+categories: [educabr2, Matrículas, Expansão Histórica]
+image: ../../posts/matriculas-setor-serie-longa/fig-pt.png
+description: "Matrículas na graduação por setor e matrículas no ensino médio, Brasil, 1933–2024."
+---
+
+![](../../posts/matriculas-setor-serie-longa/fig-pt.png)
+
+## Visão Geral
+
+Esta figura mostra a matrícula total na graduação no Brasil de 1933 a 2024, inclusive a distância.
+Desde 1973, mostra também os componentes público e privado.
+Uma quarta linha mostra a matrícula no ensino médio em todas as idades, até 2010.
+O painel A usa escala linear, e o painel B, escala logarítmica.
+
+## Metodologia
+
+**Fontes.** A figura lê a série multifonte de matrículas montada para o pacote `educabr2`, a mesma do post [Expansão e composição das matrículas](../expansao-composicao-matriculas/), com a mesma ordem de prioridade entre as fontes.
+De 1933 a 1961, os totais vêm de Kang, Paese e Felix (2021), que coincidem com Maduro Júnior (2007).
+De 1962 a 1979, os totais vêm do Anuário Estatístico do Brasil (IBGE, Estatísticas do Século XX), que também dá a divisão por setor de 1979.
+Maduro Júnior (2007) dá a divisão por setor de 1973 a 1978 e as duas séries de 1980 a 1994.
+De 1995 a 2008, os valores vêm das tabelas publicadas na Sinopse do INEP, e, a partir de 2009, dos microdados do Censo da Educação Superior.
+
+**Início e lacunas.** O total começa em 1933, primeiro ano da série anual contínua.
+A divisão por setor começa em 1973, porque a fonte não tem valores para 1971 e 1972.
+Em 2002, não há total publicado, e a figura usa o total presencial.
+De 2000 a 2008, a divisão por setor existe só para a matrícula presencial.
+Nesses anos, a matrícula privada é o total multiplicado pela participação privada na matrícula presencial, e a pública é o resíduo.
+O script confere que pública e privada somam o total em todos os anos.
+
+**Um ano repetido.** Os valores de 1993 em Maduro Júnior (2007) e em Kang, Paese e Felix (2021) são idênticos aos de 1992.
+O segmento reto entre os dois anos não deve ser lido como estagnação.
+
+**Ensino médio.** A quarta linha é a matrícula no ensino médio em todas as idades, da série nacional de Kang, Paese e Felix (2021) distribuída no pacote `educabr2` (objeto `enrollment_kang_fgv`), que termina em 2010.
+
+**Duas escalas.** Na escala linear, as décadas anteriores a 1970 ficam coladas ao zero, porque a matrícula cresce de cerca de 23 mil em 1933 para 10,2 milhões em 2024.
+Na escala logarítmica, distâncias verticais iguais correspondem a taxas de crescimento iguais.
+
+**Versão em português.** O script da figura desenha em inglês.
+A versão em português, a da dissertação, sai do `plot-pt.R`, que troca só o texto e confere que o resto da figura fica idêntico.
+A legenda e a nota da versão em português são as do capítulo da dissertação.
+
+## Como Citar
+
+Se você usar esta figura ou o pipeline que a gera, cite tanto a dissertação quanto esta análise específica. As referências seguem a 7ª edição da APA.
+
+**Dissertação (em elaboração; a entrada será atualizada após a defesa):**
+
+> Mançano, T. (2026). *Inequality in access to tertiary education in Brazil: Household incomes, reforming policies, and the politics of who gets in (1990s–2020s)* [Dissertação de mestrado não publicada]. Universidade de São Paulo.
+
+**Esta figura e o pipeline:**
+
+> Mançano, T. (2026, 28 de novembro). *Matrículas na Graduação por Setor e no Ensino Médio, Brasil, 1933–2024* [Figura e pipeline reprodutível]. Open Data Analysis. https://mancano-tales.github.io/open-data-analysis/pt/posts-pt/matriculas-setor-serie-longa/
+
+**No texto:** (Mançano, 2026) — ao citar várias análises deste catálogo no mesmo trabalho, a APA as distingue como 2026a, 2026b, … na ordem em que aparecem na lista de referências.
+
+**BibTeX:**
+
+```bibtex
+@mastersthesis{Mancano2026Thesis,
+  author = {Man\c{c}ano, Tales},
+  title  = {Inequality in Access to Tertiary Education in Brazil: Household
+            Incomes, Reforming Policies, and the Politics of Who Gets In
+            (1990s--2020s)},
+  school = {University of S\~{a}o Paulo},
+  year   = {2026},
+  type   = {Master's thesis},
+  note   = {Unpublished; Graduate Program in Political Science}
+}
+
+@misc{Mancano2026_matriculas_setor_serie_longa_pt,
+  author       = {Man\c{c}ano, Tales},
+  title        = {Matrículas na Graduação por Setor e no Ensino Médio, Brasil, 1933–2024},
+  year         = {2026},
+  month        = nov,
+  howpublished = {Open Data Analysis, \url{https://mancano-tales.github.io/open-data-analysis/pt/posts-pt/matriculas-setor-serie-longa/}},
+  note         = {Figura e pipeline reprodutível. Código-fonte: \url{https://github.com/mancano-tales/open-data-analysis}, pasta posts/matriculas-setor-serie-longa/. Acesso em AAAA-MM-DD}
+}
+```
+
+Uma versão permanente (tag do Git + DOI no Zenodo) será linkada aqui assim que a dissertação for defendida; até lá, cite a URL da página acima e acrescente a data de acesso (código-fonte: https://github.com/mancano-tales/open-data-analysis, pasta `posts/matriculas-setor-serie-longa/`).
+
+## Pipeline
+
+Rode, a partir da raiz do projeto:
+
+1. [`plot.R`](../../posts/matriculas-setor-serie-longa/plot.R) baixa, na primeira execução, a planilha multifonte de matrículas do repositório público do pacote `educabr2` para `data-raw/educabr2/` e desenha a figura em inglês em `output/figures/matriculas-setor-serie-longa/`.
+   A linha do ensino médio vem do pacote `educabr2` instalado (`remotes::install_github("mancano-tales/educabr2")`).
+2. [`plot-pt.R`](../../posts/matriculas-setor-serie-longa/plot-pt.R) roda o `plot.R` em inglês e traduz só o texto da figura, com [`shared-pipeline/utils/traduzir_figura_pt.R`](../../shared-pipeline/utils/traduzir_figura_pt.R).
+   O script confere que a parte não textual da figura não muda.
+   Grava a versão em português, a da dissertação, em `output/figures/matriculas-setor-serie-longa-pt/`.
+   Compare com `fig-pt.png` deste post.
+
+## Reprodutibilidade
+
+**Tier: A (cross-repo)**
+
+Os dados vêm do pacote público `educabr2` e do seu repositório, sem credencial.

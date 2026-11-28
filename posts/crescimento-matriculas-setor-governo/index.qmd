@@ -1,0 +1,84 @@
+---
+title: "Growth of Undergraduate Enrollment by Sector, Brazil, 1992–2024"
+date: 2026-11-28
+categories: [educabr2, Matrículas, Expansão Histórica]
+image: thumbnail.png
+description: "Growth of undergraduate enrollment by sector, Brazil, 1992–2024."
+---
+
+![](fig-en.png)
+
+## Overview
+
+This figure compares the growth of total, private and public undergraduate enrollment in Brazil, from 1992 to 2024.
+Each series is indexed to its own 1992 level, so all three start at 100.
+
+## Methodology
+
+Each line is undergraduate enrollment, including distance learning, divided by its 1992 value and multiplied by 100.
+The dotted line marks the value 100.
+The number at the end of each line is the 2024 index.
+Labels along the top mark presidential terms.
+The sources are the Higher Education Census microdata (2009 to 2024) and the tables published in INEP's Sinopse (1995 to 2008).
+From 1992 to 1994, total enrollment comes from the FGV/IBRE historical series (Kang, Paese and Felix, 2021), and the public and private split from Maduro Júnior (2007).
+The series is the same as in the post [Expansion and composition of enrollment](../expansao-composicao-matriculas/).
+
+**Portuguese version.** The figure's script draws in English.
+The Portuguese version, the one in the dissertation, comes from `plot-pt.R`, which swaps only the text and checks that the rest of the figure stays identical.
+The caption and note of the Portuguese version are those of the dissertation chapter.
+
+## How to Cite
+
+If you use this figure or the pipeline behind it, please cite both the dissertation and this specific analysis. References follow APA 7th edition.
+
+**Dissertation (in preparation; the entry will be updated after the defense):**
+
+> Mançano, T. (2026). *Inequality in access to tertiary education in Brazil: Household incomes, reforming policies, and the politics of who gets in (1990s–2020s)* [Unpublished master's thesis]. University of São Paulo.
+
+**This figure and pipeline:**
+
+> Mançano, T. (2026, November 28). *Growth of Undergraduate Enrollment by Sector, Brazil, 1992–2024* [Figure and reproducible pipeline]. Open Data Analysis. https://mancano-tales.github.io/open-data-analysis/posts/crescimento-matriculas-setor-governo/
+
+**In text:** (Mançano, 2026) — when citing several analyses from this catalog in the same work, APA distinguishes them as 2026a, 2026b, … in the order they appear in the reference list.
+
+**BibTeX:**
+
+```bibtex
+@mastersthesis{Mancano2026Thesis,
+  author = {Man\c{c}ano, Tales},
+  title  = {Inequality in Access to Tertiary Education in Brazil: Household
+            Incomes, Reforming Policies, and the Politics of Who Gets In
+            (1990s--2020s)},
+  school = {University of S\~{a}o Paulo},
+  year   = {2026},
+  type   = {Master's thesis},
+  note   = {Unpublished; Graduate Program in Political Science}
+}
+
+@misc{Mancano2026_crescimento_matriculas_setor_governo,
+  author       = {Man\c{c}ano, Tales},
+  title        = {Growth of Undergraduate Enrollment by Sector, Brazil, 1992–2024},
+  year         = {2026},
+  month        = nov,
+  howpublished = {Open Data Analysis, \url{https://mancano-tales.github.io/open-data-analysis/posts/crescimento-matriculas-setor-governo/}},
+  note         = {Figure and reproducible pipeline. Source code: \url{https://github.com/mancano-tales/open-data-analysis}, folder posts/crescimento-matriculas-setor-governo/. Accessed YYYY-MM-DD}
+}
+```
+
+A permanent version (Git tag + Zenodo DOI) will be linked here once the dissertation is defended; until then, cite the page URL above and add the date you accessed it (source code: https://github.com/mancano-tales/open-data-analysis, folder `posts/crescimento-matriculas-setor-governo/`).
+
+## Pipeline
+
+Run, from the project root:
+
+1. [`plot.R`](plot.R) downloads, on its first run, the multi-source enrollment spreadsheet from the public repository of the `educabr2` package into `data-raw/educabr2/` and draws the figure in English in `output/figures/crescimento-matriculas-setor-governo/`.
+2. [`plot-pt.R`](plot-pt.R) runs `plot.R` in English and translates only the figure's text, with [`shared-pipeline/utils/traduzir_figura_pt.R`](../../shared-pipeline/utils/traduzir_figura_pt.R).
+   The script checks that the non-text part of the figure does not change.
+   It writes the Portuguese version, the one in the dissertation, to `output/figures/crescimento-matriculas-setor-governo-pt/`.
+   Compare it with this post's `fig-pt.png`.
+
+## Reproducibility
+
+**Tier: A (cross-repo)**
+
+The data come from the public repository of the `educabr2` package, without any credential.

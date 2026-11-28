@@ -1,7 +1,5 @@
 # ==============================================================================
 # SCRIPT: 242_Tese_Renda_Mediana_Domiciliar.R
-# ODA: portado de 6-images-tables/final/renda-mediana-domiciliar-pc/2026-09-16_1107_242_Tese_Renda_Mediana_Domiciliar.R
-#      em 2026-09-20; caminhos relativos a data-raw/.
 #
 # RENDA DOMICILIAR PER CAPITA MEDIANA, BRASIL, 1992-2025, em R$ de jan/2024.
 #
@@ -114,20 +112,29 @@ BASE_DIR <- here::here("data-raw", "harmonizing-br-data")
 OUTPUT_DIR <- file.path(BASE_DIR, "output")
 CACHE_PNAD <- here::here("data-raw", "pnad_anual_raw")
 CACHE_PNADC <- here::here("data-raw", "pnadc_consolidado_2012_2025_interview1.rds")
-if (!file.exists(CACHE_PNADC)) {
-  stop("Cache PNADC nao encontrado em data-raw/. Rode antes: ",
-       "shared-pipeline/pnadc/000_PNADC_Download_Consolidate.R", call. = FALSE)
-}
-if (!dir.exists(CACHE_PNAD)) {
-  stop("Microdados brutos da PNAD Anual nao encontrados em data-raw/pnad_anual_raw/. Rode antes: ",
-       "shared-pipeline/pnadc/050_PNAD_Historica_Manual_Import_1992_1999.R e ",
-       "shared-pipeline/pnadc/020_PNAD_Anual_Manual_Import_2001_2015.R", call. = FALSE)
-}
 PQ_V5 <- file.path(OUTPUT_DIR, "PNADC_Visita5_2019_2022.parquet")
 CACHE_SERIE <- file.path(OUTPUT_DIR, "242_serie_renda_domiciliar.rds")
 SCRIPT_PATH <- here::here("posts", "renda-mediana-domiciliar-pc", "plot.R")
-dir.create(OUTPUT_DIR, showWarnings = FALSE, recursive = TRUE)
-FIG_LABEL <- "renda-mediana-domiciliar-pc"
+# IDIOMA (2026-10-21, mesmo esquema do 097D): FIG_IDIOMA=pt (padrao) ou en.
+IDIOMA <- Sys.getenv("FIG_IDIOMA", "pt")
+stopifnot(IDIOMA %in% c("pt", "en"))
+TXT <- list(
+  pt = list(
+    y = "Renda domiciliar per capita mediana\n(R$ de jan./2024)",
+    y_gini = "Índice de Gini (renda domiciliar)",
+    leg_renda = "Renda mediana (eixo esquerdo)",
+    leg_gini = "Índice de Gini (eixo direito)",
+    big_mark = ".", dec_mark = ","
+  ),
+  en = list(
+    y = "Median real per-capita household income\n(Jan 2024 R$)",
+    y_gini = "Gini index (household income)",
+    leg_renda = "Median income (left axis)",
+    leg_gini = "Gini index (right axis)",
+    big_mark = ",", dec_mark = "."
+  )
+)[[IDIOMA]]
+FIG_LABEL <- paste0("renda-mediana-domiciliar-pc", if (IDIOMA == "pt") "-pt" else "")
 
 COR_LINHA <- "#0072B2" # azul Okabe-Ito
 X_EMENDA <- 2015.5     # PNAD -> PNADC
@@ -143,136 +150,11 @@ ANOS_ROTULO <- c(1992, 2002, 2014, 2019, 2025)
 
 # ==============================================================================
 # 1. EXTRACAO DA PNAD (1992-2015) — renda DOMICILIAR per capita, com zeros
-#    Maquinaria copiada de 101_Sensitivity_Renda_Familiar_vs_Domiciliar.R.
+#    Maquinaria copiada de 101_Sensitivity_Renda_Familiar_vs_Domiciliar.R e,
+#    em 2026-09-16, extraida para utils/renda_domiciliar_pnad.R quando o 220B
+#    passou a precisar da mesma leitura. Define extrai_pnad(ano, cache_dir).
 # ==============================================================================
-# `CONTROL` e o nome do numero de controle do domicilio em 1992-1993; de 1995
-# em diante o IBGE passou a chama-lo `V0102`. Sem isso, 1992/93 caem fora por
-# "dicionario sem as variaveis necessarias".
-VARS <- c("V0102", "CONTROL", "V0103", "V0401", "V4721", "V4729", "UF")
-
-parse_sas_dict <- function(sas_file, vars_of_interest) {
-  linhas <- readLines(sas_file, encoding = "latin1", warn = FALSE)
-  linhas <- iconv(linhas, from = "latin1", to = "ASCII", sub = "")
-  linhas <- str_squish(linhas)
-  out <- data.frame(var = character(), start = integer(), width = integer())
-  for (v in vars_of_interest) {
-    idx <- grep(paste0("^@\\s*[0-9]+\\s+", v, "(\\s+|$)"), linhas, ignore.case = TRUE)
-    if (length(idx) == 0) next
-    l <- linhas[idx[1]]
-    start <- as.integer(str_extract(l, "(?<=@)[0-9]+"))
-    parte <- strsplit(l, v, fixed = TRUE)[[1]]
-    width <- as.integer(str_extract(parte[2], "[0-9]+"))
-    if (!is.na(start) && !is.na(width)) {
-      out <- bind_rows(out, data.frame(var = v, start = start, width = width))
-    }
-  }
-  out %>%
-    mutate(end = start + width - 1) %>%
-    arrange(start)
-}
-
-# O IBGE variou os nomes ao longo da serie e os zips foram extraidos em
-# subpastas diferentes. Nomes ja vistos no cache local:
-#   dados : PES92.DAT, P96BR.TXT, Pessoas97 (sem extensao), PES2001.TXT, PES2013.txt
-#   input : LAYOUT/sas/SAS_PES.TXT, SAS_PE96.TXT, SasPes97.txt, "INPUT PES2007.txt"
-# Regra: o input e o arquivo de texto que esta numa pasta LAYOUT ou cujo nome
-# comeca por input/sas; o dado e o arquivo de pessoas que sobra.
-localiza <- function(ano) {
-  todos <- list.files(file.path(CACHE_PNAD, ano),
-    recursive = TRUE, full.names = TRUE, ignore.case = TRUE
-  )
-  todos <- todos[!grepl("\\.(zip|xls|xlsx|doc|docx|pdf)$", todos, ignore.case = TRUE)]
-  todos <- todos[!grepl("temp_dados|temp_layout", todos, ignore.case = TRUE)]
-  bn <- basename(todos)
-  eh_input <- grepl("layout", todos, ignore.case = TRUE) |
-    grepl("^(input|sas)", bn, ignore.case = TRUE)
-  input <- todos[eh_input & grepl("\\.(txt|sas)$", bn, ignore.case = TRUE)]
-  # Varios anos trazem o input de DOMICILIOS ao lado do de PESSOAS (ex.: 2013
-  # tem "input DOM2013.txt" e "input PES2013.txt"). O de domicilios nao tem
-  # V0401/V4729 e faria o ano cair fora silenciosamente — descartar.
-  input <- input[!grepl("dom", basename(input), ignore.case = TRUE)]
-  input <- c(
-    input[grepl("\\.txt$", input, ignore.case = TRUE)],
-    input[grepl("\\.sas$", input, ignore.case = TRUE)]
-  )
-  dados <- todos[!eh_input & grepl("^(pes|pessoa|p[0-9]{2})", bn, ignore.case = TRUE)]
-  # Maior arquivo primeiro: o de pessoas e sempre o maior do ano.
-  if (length(dados) > 1) dados <- dados[order(file.size(dados), decreasing = TRUE)]
-  list(dados = dados, input = input)
-}
-
-extrai_pnad <- function(ano) {
-  arq <- localiza(ano)
-  if (length(arq$dados) == 0 || length(arq$input) == 0) {
-    cat(sprintf("  [%s] microdados nao encontrados — ano pulado\n", ano))
-    return(NULL)
-  }
-  pos <- parse_sas_dict(arq$input[1], VARS)
-  tem_controle <- any(c("V0102", "CONTROL") %in% pos$var)
-  if (!all(c("V4721", "V0401", "V0103", "V4729") %in% pos$var) || !tem_controle) {
-    cat(sprintf("  [%s] dicionario sem as variaveis necessarias (%s) — ano pulado\n",
-                ano, paste(setdiff(c("V4721", "V0401", "V0103", "V4729"), pos$var),
-                           collapse = ", ")))
-    return(NULL)
-  }
-  df <- read_fwf(arq$dados[1], fwf_positions(pos$start, pos$end, pos$var),
-    col_types = cols(.default = col_character()), progress = FALSE
-  ) %>%
-    mutate(across(everything(), ~ suppressWarnings(as.numeric(.x))))
-  if (!"UF" %in% names(df)) df$UF <- NA_real_
-  # 1992-1993: o numero de controle chama-se CONTROL
-  if (!"V0102" %in% names(df)) df$V0102 <- df$CONTROL
-
-  # ⚠ GOTCHA (ver 101): a chave do domicilio muda de largura no meio da serie.
-  # Ate 1999, V0102 tem 6 digitos e a UF vem a parte; de 2001, as duas
-  # primeiras posicoes de V0102 JA sao a UF. Chavear sem a UF funde
-  # domicilios de estados diferentes nos anos 90.
-  df <- df %>% mutate(dom_id = paste(UF, V0102, V0103, sep = "-"))
-
-  # D20 — sentinela de renda nao declarada (doze noves) -> NA
-  df <- df %>% mutate(V4721 = ifelse(V4721 >= 999999999999, NA_real_, V4721))
-
-  # Denominador: moradores fora das condicoes ja excluidas do numerador V4721.
-  # Peso do domicilio = SOMA dos pesos de pessoa dos moradores contados no
-  # denominador — e o que Souza & Hecksher fazem ao colapsar por domicilio
-  # (`pesopop = sum(pesopop)`), e equivale a ponderar por PESSOA. Nao usar
-  # `first(V4729)`: a mediana passaria a ser a do domicilio tipico, nao a da
-  # pessoa tipica, que e a convencao do IBGE e a da NT 120.
-  dom <- df %>%
-    group_by(dom_id) %>%
-    summarise(
-      n_dom = sum(!V0401 %in% c(6, 7, 8)),
-      renda_dom = first(V4721),
-      peso = sum(V4729[!V0401 %in% c(6, 7, 8)], na.rm = TRUE),
-      .groups = "drop"
-    )
-
-  # Guarda contra chave malformada (ver 101): a PNAD tem 3-4 moradores/domicilio.
-  tam_medio <- mean(dom$n_dom)
-  if (tam_medio < 2 || tam_medio > 6) {
-    stop(sprintf("[%s] tamanho medio de domicilio implausivel (%.2f) — chave dom_id malformada",
-                 ano, tam_medio))
-  }
-
-  out <- dom %>%
-    filter(n_dom > 0, !is.na(renda_dom), !is.na(peso), peso > 0) %>%
-    mutate(
-      ano = as.integer(ano),
-      renda_dom_pcta = renda_dom / n_dom,
-      # Conversao cambial (D01): Cruzeiros/Cruzeiros Reais -> Reais
-      renda_dom_pcta = case_when(
-        ano == 1992L ~ renda_dom_pcta / 2750000,
-        ano == 1993L ~ renda_dom_pcta / 2750,
-        TRUE ~ renda_dom_pcta
-      ),
-    ) %>%
-    select(ano, renda_dom_pcta, peso)
-  cat(sprintf("  [%s] %s domicilios | mediana nominal R$ %.0f\n", ano,
-              format(nrow(out), big.mark = "."),
-              as.numeric(wtd.quantile(out$renda_dom_pcta, weights = out$peso,
-                                      probs = 0.5, normwt = FALSE))))
-  out
-}
+source(here::here("shared-pipeline", "utils", "renda_domiciliar_pnad.R"))
 
 # ==============================================================================
 # 2. SERIE (com cache)
@@ -282,7 +164,7 @@ if (file.exists(CACHE_SERIE) && !FORCE_REEXTRACAO) {
   serie <- readRDS(CACHE_SERIE)
 } else {
   cat("Extraindo PNAD Anual do bruto (renda domiciliar per capita, com zeros)...\n")
-  pnad <- bind_rows(lapply(ANOS_PNAD, extrai_pnad))
+  pnad <- bind_rows(lapply(ANOS_PNAD, extrai_pnad, cache_dir = CACHE_PNAD))
   pnad <- pnad %>%
     mutate(
       ref_date = as.Date(sprintf("%d-09-01", ano)),
@@ -377,6 +259,29 @@ y_top <- max(df$mediana)
 y_min <- min(df$mediana)
 rot <- df %>% filter(ano %in% ANOS_ROTULO)
 
+# GINI NO EIXO DIREITO (2026-10-21, pedido do autor: "incluir o Gini como na
+# figura da introducao"). Mesma serie oficial do painel B do 097D, lida do
+# cache do 238 (validada contra o IBGE); nao recalcula. Mesma transformacao
+# linear do 097D, no sentido inverso: o intervalo [min, max] do Gini e levado
+# ao [min, max] da mediana, para as duas series ocuparem a mesma faixa
+# vertical. Cor e marcadores tambem os do 097D (verde da PALETA_QUALITATIVA,
+# vazados em 2020-2021 retroponderados).
+SERIE_GINI_PATH <- file.path(OUTPUT_DIR, "238_serie_desigualdade_oficial.rds")
+if (!file.exists(SERIE_GINI_PATH)) {
+  stop("Serie oficial de Gini ausente. Rode antes: R/02_validation/238_Serie_Desigualdade_Oficial.R")
+}
+COR_GINI <- PALETA_QUALITATIVA[3]
+gini <- readRDS(SERIE_GINI_PATH)$oficial %>%
+  select(ano, gini, retroponderado) %>%
+  filter(ano >= ANO_INICIO, ano <= max_ano) %>%
+  arrange(ano) %>%
+  mutate(seg = cumsum(c(1L, as.integer(diff(ano) > 1L))))
+esc_b <- diff(range(df$mediana)) / diff(range(gini$gini))
+esc_a <- min(df$mediana) - esc_b * min(gini$gini)
+gini <- gini %>% mutate(y_plot = esc_a + esc_b * gini)
+LBL_SERIE <- c(renda = TXT$leg_renda, gini = TXT$leg_gini)
+COR_SERIE <- c(renda = COR_LINHA, gini = COR_GINI)
+
 p <- ggplot(df, aes(x = ano, y = mediana, group = seg)) +
   linhas_transicao_gov() +
   annotate("segment",
@@ -384,15 +289,23 @@ p <- ggplot(df, aes(x = ano, y = mediana, group = seg)) +
     y = y_min * 0.93, yend = y_top * 1.02,
     colour = "#9A9A9A", linewidth = 0.4
   ) +
-  geom_line(colour = COR_LINHA, linewidth = 0.85) +
-  geom_point(data = ~ filter(.x, !visita5), colour = COR_LINHA, size = 1.3) +
+  geom_line(data = gini, aes(y = y_plot, colour = "gini"), linewidth = 0.85) +
+  geom_point(data = filter(gini, !retroponderado), aes(y = y_plot, colour = "gini"),
+             shape = 17, size = 1.5) +
+  geom_point(data = filter(gini, retroponderado), aes(y = y_plot, colour = "gini"),
+             fill = "white", shape = 24, size = 1.7, stroke = 0.7) +
+  geom_line(aes(colour = "renda"), linewidth = 0.85) +
+  geom_point(data = ~ filter(.x, !visita5), aes(colour = "renda"), size = 1.3) +
   geom_point(
-    data = ~ filter(.x, visita5), colour = COR_LINHA,
+    data = ~ filter(.x, visita5), aes(colour = "renda"),
     fill = "white", shape = 21, size = 1.7, stroke = 0.7
   ) +
+  scale_colour_manual(name = NULL, values = COR_SERIE, labels = LBL_SERIE,
+                      breaks = c("renda", "gini")) +
+  guides(colour = guide_legend(override.aes = list(shape = c(16, 17), size = 1.8))) +
   geom_text_repel(
     data = rot,
-    aes(label = format(round(mediana), big.mark = ",", trim = TRUE)),
+    aes(label = format(round(mediana), big.mark = TXT$big_mark, trim = TRUE)),
     size = 7.2 / .pt, family = THESIS_FONT, colour = "#333333",
     seed = 42, nudge_y = 0.06 * y_top,
     min.segment.length = 0.08, segment.size = 0.25,
@@ -402,12 +315,22 @@ p <- ggplot(df, aes(x = ano, y = mediana, group = seg)) +
   scale_x_anos_tese(anos = anos_disp, expand = expansion(add = c(1.0, 1.0))) +
   scale_y_continuous(
     breaks = scales::breaks_pretty(n = 6),
-    labels = function(x) paste0("R$ ", format(x, big.mark = ",", trim = TRUE))
+    labels = function(x) paste0("R$ ", format(x, big.mark = TXT$big_mark, trim = TRUE)),
+    sec.axis = sec_axis(
+      ~ (. - esc_a) / esc_b, name = TXT$y_gini,
+      breaks = seq(0.48, 0.64, 0.02),
+      labels = function(x) formatC(x, format = "f", digits = 2, decimal.mark = TXT$dec_mark)
+    )
   ) +
   coord_cartesian(ylim = c(y_min * 0.88, y_top * 1.10), clip = "off") +
-  labs(x = NULL, y = "Median real per-capita household income") +
+  labs(x = NULL, y = TXT$y) +
   theme(
-    axis.title.y       = element_text(size = 8.5),
+    legend.position    = "bottom",
+    legend.text        = element_text(size = 8),
+    legend.key.size    = unit(0.7, "lines"),
+    legend.margin      = margin(0, 0, 0, 0),
+    axis.title.y       = element_text(size = 8.5, colour = COR_LINHA),
+    axis.title.y.right = element_text(size = 8.5, colour = COR_GINI),
     axis.text          = element_text(size = 8),
     panel.grid.major.x = element_blank(),
     plot.margin        = margin(0, 8, 4, 4)
@@ -423,13 +346,15 @@ p_banner <- banner_governos(
 )
 p <- p_banner / p + patchwork::plot_layout(heights = c(1, 11))
 
-ALTURA_FIG <- 3.90
+# 3,90 -> 4,30 (2026-10-21): a legenda do Gini embaixo do painel tomaria
+# altura da area de plotagem.
+ALTURA_FIG <- 4.30
 salvar_grafico(p,
-  prefixo = "242_Tese_Renda_Mediana_Domiciliar",
+  prefixo = paste0("242_Tese_Renda_Mediana_Domiciliar_", IDIOMA),
   largura = LARGURA_TEXTO, altura = ALTURA_FIG, formato = "png"
 )
 salvar_grafico(p,
-  prefixo = "242_Tese_Renda_Mediana_Domiciliar",
+  prefixo = paste0("242_Tese_Renda_Mediana_Domiciliar_", IDIOMA),
   largura = LARGURA_TEXTO, altura = ALTURA_FIG, formato = "pdf"
 )
 
@@ -460,9 +385,6 @@ cat("   encaixe por estatistica que eles aplicam em 2012 e 0,9619.)\n")
 #     A serie deles esta em precos MEDIOS de 2024; convertida aqui para
 #     jan/2024 pelo fator acima, para a comparacao ser numero a numero.
 # ==============================================================================
-# ODA: o pacote de replicacao de Souza & Hecksher nao e redistribuido aqui; se
-# voce o tiver, coloque results/renda.csv em data-raw/Souza-Hecksher/ e a
-# comparacao ano a ano e impressa.
 SH_RENDA <- here::here("data-raw", "Souza-Hecksher", "renda.csv")
 if (file.exists(SH_RENDA)) {
   sh <- read.csv(SH_RENDA, fileEncoding = "UTF-8-BOM") %>%
@@ -499,17 +421,37 @@ if (PROMOVER) {
   finalizar_figura(
     plot = p,
     fig_label = FIG_LABEL,
-    fig_cap = paste0(
-      "Median real per-capita household income, Brazil, ",
+    fig_cap = if (IDIOMA == "pt") paste0(
+      "Mediana da renda domiciliar per capita real e \u00edndice de Gini, Brasil, ",
+      ANO_INICIO, "\u2013", max_ano, "."
+    ) else paste0(
+      "Median real per-capita household income and Gini index, Brazil, ",
       ANO_INICIO, "\u2013", max_ano, "."
     ),
-    fonte = paste0(
+    fonte = if (IDIOMA == "pt") paste0(
+      "IBGE --- PNAD (", ANO_INICIO, "--2015) e PNAD ",
+      "Cont\\'{\\i}nua (2016--", max_ano, "), harmoniza\u00e7\u00e3o pr\u00f3pria"
+    ) else paste0(
       "IBGE --- PNAD (", ANO_INICIO, "--2015) and PNAD ",
       "Cont\\'{\\i}nua (2016--", max_ano, "), own harmonization"
     ),
     # Texto do autor (capitulo 0202 PT, 2026-09-16): sem a comparacao
     # mediana/media e sem a citacao a Souza-Hecksher, que fica so no apendice.
-    nota = paste0(
+    # 2026-10-21: frase do Gini acrescentada (mesma serie do 097D).
+    nota = if (IDIOMA == "pt") paste0(
+      "Azul (eixo esquerdo): mediana ponderada da renda domiciliar per capita ",
+      "real da popula\u00e7\u00e3o como um todo, deflacionada pelo IPCA a pre\u00e7os de ",
+      "janeiro de 2024. A renda \u00e9 sempre medida per capita no domic\u00edlio, e os ",
+      "domic\u00edlios sem renda declarada s\u00e3o mantidos, conforme a conven\u00e7\u00e3o das ",
+      "estat\u00edsticas oficiais. Verde (eixo direito): \u00edndice de Gini da renda ",
+      "domiciliar per capita, a mesma s\u00e9rie oficial do IBGE do painel B da ",
+      "Figura~\\ref{fig-wagstaff-intro}. As linhas s\u00e3o interrompidas nos anos ",
+      "sem pesquisa (1994, 2000 e 2010); os marcadores vazados de 2020 e 2021 ",
+      "v\u00eam da PNAD Cont\\'{\\i}nua do per\u00edodo da pandemia, coletada sobretudo ",
+      "por telefone, que, segundo a literatura, subenumera a renda dos mais ",
+      "pobres. A linha vertical cont\u00ednua marca a passagem da PNAD para a PNAD ",
+      "Cont\\'{\\i}nua; o degrau nesse ponto \u00e9 medido no ap\u00eandice e n\u00e3o \u00e9 corrigido."
+    ) else paste0(
       "Weighted median of real per-capita household income for the ",
       "population as a whole. Deflated by the IPCA to January 2024 prices. ",
       "Income is measured per capita within the household throughout, and ",

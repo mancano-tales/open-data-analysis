@@ -187,7 +187,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </header>
 
 
-<p><img src="../../posts/educabr2-enrollment-reconstructed/thumbnail.png" class="img-fluid"></p>
+<p><img src="../../posts/educabr2-enrollment-reconstructed/fig-pt.png" class="img-fluid"></p>
 <section id="visão-geral" class="level2">
 <h2 class="anchored" data-anchor-id="visão-geral">Visão Geral</h2>
 <p>Esta figura documenta uma lacuna nas estatísticas oficiais do ensino superior brasileiro entre 2000 e 2008: a matrícula em ensino a distância era registrada separadamente pelo INEP, mas ficava de fora dos totais publicados como número principal. A figura mostra tanto o total oficialmente publicado (apenas presencial) quanto um total reconstruído que soma de volta a matrícula em EaD registrada à parte, revelando o quanto o sistema de ensino superior já era, de fato, maior.</p>
@@ -234,7 +234,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <h2 class="anchored" data-anchor-id="pipeline">Pipeline</h2>
 <p>Scripts desta análise:</p>
 <ul>
-<li>Plotagem: <a href="../../posts/educabr2-enrollment-reconstructed/plot.R"><code>plot.R</code></a> — grava a figura em <code>output/figures/educabr2-enrollment-reconstructed/</code> — compare com o <code>thumbnail.png</code> deste post</li>
+<li>Plotagem: <a href="../../posts/educabr2-enrollment-reconstructed/plot.R"><code>plot.R</code></a> — grava a figura em inglês em <code>output/figures/educabr2-enrollment-reconstructed/</code>. Compare com o <code>thumbnail.png</code> deste post.</li>
+<li>Versão em português: <a href="../../posts/educabr2-enrollment-reconstructed/plot-pt.R"><code>plot-pt.R</code></a> roda o <code>plot.R</code> em inglês e traduz só o texto da figura, com <a href="../../shared-pipeline/utils/traduzir_figura_pt.R"><code>shared-pipeline/utils/traduzir_figura_pt.R</code></a>. O script confere que a parte não textual da figura não muda e grava a versão da dissertação em <code>output/figures/educabr2-enrollment-reconstructed-pt/</code>. Compare com <code>fig-pt.png</code> deste post.</li>
 <li>Pipeline upstream: nenhum script upstream neste repositório — os dados vêm embutidos no pacote R <a href="https://github.com/mancano-tales/educabr2"><code>educabr2</code></a> (<code>remotes::install_github("mancano-tales/educabr2")</code>).</li>
 </ul>
 </section>

@@ -188,7 +188,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </header>
 
 
-<p><img src="../../posts/renda-mediana-domiciliar-pc/thumbnail.png" class="img-fluid"></p>
+<p><img src="../../posts/renda-mediana-domiciliar-pc/fig-pt.png" class="img-fluid"></p>
 <section id="visão-geral" class="level2">
 <h2 class="anchored" data-anchor-id="visão-geral">Visão Geral</h2>
 <p>Esta figura acompanha a renda disponível ao domicílio brasileiro do meio da distribuição: a mediana ponderada da renda domiciliar per capita real, em reais de janeiro de 2024, de 1992 a 2025. Reporta-se a mediana, e não a média, porque a média fica entre 1,5 e 1,7 vez a mediana ao longo do período e se move com o decil mais rico de um modo que uma série de nível para o domicílio típico não exige. A série é construída por uma extração dedicada dos microdados brutos da PNAD e da PNAD Contínua (IBGE), com o domicílio como unidade de renda em toda a série e mantendo os domicílios sem renda declarada, como faz a convenção do próprio IBGE.</p>
@@ -240,7 +240,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <li><a href="../../shared-pipeline/pnadc/050_PNAD_Historica_Manual_Import_1992_1999.R"><code>shared-pipeline/pnadc/050_PNAD_Historica_Manual_Import_1992_1999.R</code></a> — baixa os microdados brutos da PNAD Anual 1992–1999 (arquivos de largura fixa + layouts SAS) do FTP do IBGE em <code>data-raw/pnad_anual_raw/&lt;ano&gt;/</code> — o <code>plot.R</code> lê esses arquivos brutos diretamente</li>
 <li><a href="../../shared-pipeline/pnadc/020_PNAD_Anual_Manual_Import_2001_2015.R"><code>shared-pipeline/pnadc/020_PNAD_Anual_Manual_Import_2001_2015.R</code></a> — o mesmo para a PNAD Anual 2001–2015</li>
 <li><a href="../../shared-pipeline/pnadc/022_PNADC_Visita5_2020_2021.R"><code>shared-pipeline/pnadc/022_PNADC_Visita5_2020_2021.R</code></a> — <em>(opcional)</em> baixa os arquivos da quinta visita da PNAD Contínua para 2019–2022 do FTP do IBGE em <code>data-raw/pnadc_raw/</code> e grava <code>data-raw/harmonizing-br-data/output/PNADC_Visita5_2019_2022.parquet</code>; sem ele, a figura sai sem os marcadores vazados de 2020–2021</li>
-<li><a href="../../posts/renda-mediana-domiciliar-pc/plot.R"><code>plot.R</code></a> — lê os arquivos brutos da PNAD Anual, o cache da PNAD Contínua e (se existir) o parquet da quinta visita; guarda a série extraída em <code>data-raw/harmonizing-br-data/output/242_serie_renda_domiciliar.rds</code> (apague-o para reextrair); grava a figura em <code>output/figures/renda-mediana-domiciliar-pc/</code> — compare com o <code>thumbnail.png</code> deste post</li>
+<li><a href="../../posts/renda-mediana-domiciliar-pc/plot.R"><code>plot.R</code></a> — lê os arquivos brutos da PNAD Anual, o cache da PNAD Contínua e (se existir) o parquet da quinta visita; guarda a série extraída em <code>data-raw/harmonizing-br-data/output/242_serie_renda_domiciliar.rds</code> (apague-o para reextrair); grava a figura em <code>output/figures/renda-mediana-domiciliar-pc-pt/</code> com <code>FIG_IDIOMA=pt</code> (padrão, a versão da dissertação) e em <code>output/figures/renda-mediana-domiciliar-pc/</code> com <code>FIG_IDIOMA=en</code>. Compare com <code>fig-pt.png</code> e com <code>thumbnail.png</code>, a versão em inglês, deste post.</li>
 </ol>
 <p>Todas as etapas upstream acima são Tier A e também são executadas, nesta mesma ordem, por <a href="../../shared-pipeline/build_public_data.R"><code>shared-pipeline/build_public_data.R</code></a>.</p>
 </section>

@@ -136,8 +136,8 @@ TXT <- list(
   ),
   pt = list(
     vias = c(
-      T = "Ingresso total", `1` = "Pública, reserva de vagas", `2` = "Pública, ampla concorrência",
-      `3` = "ProUni", `4` = "FIES", `5` = "Privada sem subsídio"
+      T = "Ingresso total", `1` = "Pública, vaga reservada", `2` = "Pública, ampla concorrência",
+      `3` = "ProUni", `4` = "FIES", `5` = "Privada, sem subsídio"
     ),
     modal = c(`1` = "Educação a distância", `2` = "Presencial"),
     x = "Coorte do ensino médio (ingresso nos três anos seguintes)",
@@ -204,7 +204,7 @@ cor_texto <- function(hex) {
 
 TXT_BARRAS <- list(
   en = list(x = "Decile of per-capita family income (1 = poorest)", y = "Entered within three years (%)", coorte = "Cohort of %d"),
-  pt = list(x = "Decil de renda familiar per capita (1 = mais pobre)", y = "Ingressou em até três anos (%)", coorte = "Coorte de %d")
+  pt = list(x = "Decil de renda familiar per capita (1 = mais pobres)", y = "Ingressou em até três anos (%)", coorte = "Coorte de %d")
 )
 
 barras_vias <- function(L, B) {

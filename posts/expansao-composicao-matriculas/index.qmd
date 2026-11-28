@@ -60,7 +60,8 @@ A permanent version (Git tag + Zenodo DOI) will be linked here once the disserta
 
 Scripts for this analysis:
 
-- Plotting: [`plot.R`](plot.R) — writes the figure to `output/figures/expansao-composicao-matriculas/` — compare it with this post's `thumbnail.png`
+- Plotting: [`plot.R`](plot.R) — writes the figure to `output/figures/expansao-composicao-matriculas-pt/` with `FIG_IDIOMA=pt` (the default, the dissertation version) and to `output/figures/expansao-composicao-matriculas/` with `FIG_IDIOMA=en`.
+   Compare them with this post's `thumbnail.png`, the English version, and `fig-pt.png`.
 - Upstream pipeline: no upstream script in this repository — on first run it downloads the source spreadsheet `data_tertiary_v6_clean.xlsx` from the public [`educabr2`](https://github.com/mancano-tales/educabr2) repository (`data-raw/sources/tertiary_multisource/`) into `data-raw/educabr2/`.
 
 ## Reproducibility

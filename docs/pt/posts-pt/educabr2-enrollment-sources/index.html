@@ -188,7 +188,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </header>
 
 
-<p><img src="../../posts/educabr2-enrollment-sources/thumbnail.png" class="img-fluid"></p>
+<p><img src="../../posts/educabr2-enrollment-sources/fig-pt.png" class="img-fluid"></p>
 <section id="visão-geral" class="level2">
 <h2 class="anchored" data-anchor-id="visão-geral">Visão Geral</h2>
 <p>Esta figura traça o crescimento da matrícula no ensino superior brasileiro ao longo de mais de um século, de 1907 a 2024, em escala logarítmica. Ela sobrepõe uma única série harmonizada a todas as estimativas históricas concorrentes disponíveis, permitindo ao leitor ver diretamente onde as fontes concordam e onde divergem, em vez de aceitar a harmonização por fé.</p>
@@ -235,7 +235,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <h2 class="anchored" data-anchor-id="pipeline">Pipeline</h2>
 <p>Scripts desta análise:</p>
 <ul>
-<li>Plotagem: <a href="../../posts/educabr2-enrollment-sources/plot.R"><code>plot.R</code></a> — grava a figura em <code>output/figures/educabr2-enrollment-sources/</code> — compare com o <code>thumbnail.png</code> deste post</li>
+<li>Plotagem: <a href="../../posts/educabr2-enrollment-sources/plot.R"><code>plot.R</code></a> — grava a figura em inglês em <code>output/figures/educabr2-enrollment-sources/</code>. Compare com o <code>thumbnail.png</code> deste post.</li>
+<li>Versão em português: <a href="../../posts/educabr2-enrollment-sources/plot-pt.R"><code>plot-pt.R</code></a> roda o <code>plot.R</code> em inglês e traduz só o texto da figura, com <a href="../../shared-pipeline/utils/traduzir_figura_pt.R"><code>shared-pipeline/utils/traduzir_figura_pt.R</code></a>. O script confere que a parte não textual da figura não muda e grava a versão da dissertação em <code>output/figures/educabr2-enrollment-sources-pt/</code>. Compare com <code>fig-pt.png</code> deste post.</li>
 <li>Pipeline upstream: nenhum script upstream neste repositório — os dados vêm embutidos no pacote R <a href="https://github.com/mancano-tales/educabr2"><code>educabr2</code></a> (<code>remotes::install_github("mancano-tales/educabr2")</code>).</li>
 </ul>
 </section>

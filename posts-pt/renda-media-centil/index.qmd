@@ -2,11 +2,11 @@
 title: "Renda Domiciliar Média por Centil de Renda"
 date: 2026-09-16
 categories: [PNAD/PNADC, Renda, Distribuição]
-image: ../../posts/renda-media-centil/thumbnail.png
+image: ../../posts/renda-media-centil/fig-pt.png
 description: "Renda domiciliar per capita média por centil de renda, escala linear."
 ---
 
-![](../../posts/renda-media-centil/thumbnail.png)
+![](../../posts/renda-media-centil/fig-pt.png)
 
 ## Visão Geral
 
@@ -64,7 +64,8 @@ Rode estes scripts nesta ordem, a partir da raiz do projeto (cada um grava em `d
 
 1. [`shared-pipeline/pnadc/020_PNAD_Anual_Manual_Import_2001_2015.R`](../../shared-pipeline/pnadc/020_PNAD_Anual_Manual_Import_2001_2015.R) — baixa os microdados brutos da PNAD Anual 2001–2015 (`.txt` de largura fixa + layouts SAS) do FTP do IBGE para `data-raw/pnad_anual_raw/<ano>/` — o `plot.R` lê esses arquivos brutos diretamente
 2. [`shared-pipeline/pnadc/000_PNADC_Download_Consolidate.R`](../../shared-pipeline/pnadc/000_PNADC_Download_Consolidate.R) — baixa a PNAD Contínua 2012–2025 (1ª entrevista) com `PNADcIBGE::get_pnadc()` para `data-raw/pnadc_raw/` e a consolida em `data-raw/pnadc_consolidado_2012_2025_interview1.rds`
-3. [`plot.R`](../../posts/renda-media-centil/plot.R) — reconstrói a renda domiciliar per capita dos arquivos brutos da PNAD Anual em `data-raw/pnad_anual_raw/` (via `shared-pipeline/utils/renda_domiciliar_pnad.R`) e lê os anos da PNAD Contínua de `data-raw/pnadc_consolidado_2012_2025_interview1.rds`; a série de salário mínimo é buscada online no IPEADATA (`ipeadatar`) na primeira execução; grava a figura em `output/figures/renda-media-centil/` — compare com o `thumbnail.png` deste post
+3. [`plot.R`](../../posts/renda-media-centil/plot.R) — reconstrói a renda domiciliar per capita dos arquivos brutos da PNAD Anual em `data-raw/pnad_anual_raw/` (via `shared-pipeline/utils/renda_domiciliar_pnad.R`) e lê os anos da PNAD Contínua de `data-raw/pnadc_consolidado_2012_2025_interview1.rds`; a série de salário mínimo é buscada online no IPEADATA (`ipeadatar`) na primeira execução; grava a figura em `output/figures/renda-media-centil-pt/` com `FIG_IDIOMA=pt` (padrão, a versão da dissertação) e em `output/figures/renda-media-centil/` com `FIG_IDIOMA=en`.
+   Compare com `fig-pt.png` e com `thumbnail.png`, a versão em inglês, deste post.
 
 Todas as etapas upstream acima são Tier A e também são executadas, nesta mesma ordem, por [`shared-pipeline/build_public_data.R`](../../shared-pipeline/build_public_data.R).
 

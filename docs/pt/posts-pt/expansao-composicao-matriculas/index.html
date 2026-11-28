@@ -188,7 +188,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </header>
 
 
-<p><img src="../../posts/expansao-composicao-matriculas/thumbnail.png" class="img-fluid"></p>
+<p><img src="../../posts/expansao-composicao-matriculas/fig-pt.png" class="img-fluid"></p>
 <section id="visão-geral" class="level2">
 <h2 class="anchored" data-anchor-id="visão-geral">Visão Geral</h2>
 <p>Esta figura mostra a expansão de longo prazo da matrícula de graduação brasileira entre 1980 e 2024, decomposta por categoria administrativa — federal pública, estadual pública, municipal pública e privada. Ela oferece o pano de fundo histórico mais profundo deste catálogo, remontando a bem antes dos pipelines de microdados da PNAD/PNADC usados no restante do projeto, para traçar como o equilíbrio entre ensino superior público e privado mudou ao longo de quatro décadas e meia.</p>
@@ -235,7 +235,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <h2 class="anchored" data-anchor-id="pipeline">Pipeline</h2>
 <p>Scripts desta análise:</p>
 <ul>
-<li>Plotagem: <a href="../../posts/expansao-composicao-matriculas/plot.R"><code>plot.R</code></a> — grava a figura em <code>output/figures/expansao-composicao-matriculas/</code> — compare com o <code>thumbnail.png</code> deste post</li>
+<li>Plotagem: <a href="../../posts/expansao-composicao-matriculas/plot.R"><code>plot.R</code></a> — grava a figura em <code>output/figures/expansao-composicao-matriculas-pt/</code> com <code>FIG_IDIOMA=pt</code> (padrão, a versão da dissertação) e em <code>output/figures/expansao-composicao-matriculas/</code> com <code>FIG_IDIOMA=en</code>. Compare com <code>fig-pt.png</code> e com <code>thumbnail.png</code>, a versão em inglês, deste post.</li>
 <li>Pipeline upstream: nenhum script upstream neste repositório — na primeira execução baixa a planilha-fonte <code>data_tertiary_v6_clean.xlsx</code> do repositório público <a href="https://github.com/mancano-tales/educabr2"><code>educabr2</code></a> (<code>data-raw/sources/tertiary_multisource/</code>) para <code>data-raw/educabr2/</code>.</li>
 </ul>
 </section>

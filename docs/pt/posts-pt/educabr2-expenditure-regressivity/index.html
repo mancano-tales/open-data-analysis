@@ -188,7 +188,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </header>
 
 
-<p><img src="../../posts/educabr2-expenditure-regressivity/thumbnail.png" class="img-fluid"></p>
+<p><img src="../../posts/educabr2-expenditure-regressivity/fig-pt.png" class="img-fluid"></p>
 <section id="visão-geral" class="level2">
 <h2 class="anchored" data-anchor-id="visão-geral">Visão Geral</h2>
 <p>Esta figura acompanha o quão desigual foi o gasto público brasileiro em educação, comparando quanto o governo gastava por estudante do ensino superior contra quanto gastava por aluno dos anos iniciais do ensino fundamental, de 1933 a 2010. Uma razão bem acima de 1 significa que os estudantes do ensino superior — historicamente uma parcela pequena e mais abastada da população — recebiam muito mais dinheiro público por pessoa do que os alunos do ensino fundamental.</p>
@@ -235,7 +235,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <h2 class="anchored" data-anchor-id="pipeline">Pipeline</h2>
 <p>Scripts desta análise:</p>
 <ul>
-<li>Plotagem: <a href="../../posts/educabr2-expenditure-regressivity/plot.R"><code>plot.R</code></a> — grava a figura em <code>output/figures/educabr2-expenditure-regressivity/</code> — compare com o <code>thumbnail.png</code> deste post</li>
+<li>Plotagem: <a href="../../posts/educabr2-expenditure-regressivity/plot.R"><code>plot.R</code></a> — grava a figura em inglês em <code>output/figures/educabr2-expenditure-regressivity/</code>. Compare com o <code>thumbnail.png</code> deste post.</li>
+<li>Versão em português: <a href="../../posts/educabr2-expenditure-regressivity/plot-pt.R"><code>plot-pt.R</code></a> roda o <code>plot.R</code> em inglês e traduz só o texto da figura, com <a href="../../shared-pipeline/utils/traduzir_figura_pt.R"><code>shared-pipeline/utils/traduzir_figura_pt.R</code></a>. O script confere que a parte não textual da figura não muda e grava a versão da dissertação em <code>output/figures/educabr2-expenditure-regressivity-pt/</code>. Compare com <code>fig-pt.png</code> deste post.</li>
 <li>Pipeline upstream: nenhum script upstream neste repositório — os dados vêm embutidos no pacote R <a href="https://github.com/mancano-tales/educabr2"><code>educabr2</code></a> (<code>remotes::install_github("mancano-tales/educabr2")</code>).</li>
 </ul>
 </section>

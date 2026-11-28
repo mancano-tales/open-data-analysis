@@ -22,6 +22,9 @@ This figure compares the two ways the federal government pays for tertiary educa
 
 **Deflator.** Annual average of the IPCA (*Índice Nacional de Preços ao Consumidor Amplo*, IBGE's broad consumer price index, SIDRA table 1737), 2024 prices. Government labels indicate the president in office.
 
+**Dissertation version.** The English figure on this page is identical to the English version of the dissertation figure.
+The Portuguese page shows the figure of the deposited dissertation, and the Portuguese labels in this post's `plot.R` follow it since November 2026.
+
 ## How to Cite
 
 If you use this figure or the pipeline behind it, please cite both the dissertation and this specific analysis. References follow APA 7th edition.

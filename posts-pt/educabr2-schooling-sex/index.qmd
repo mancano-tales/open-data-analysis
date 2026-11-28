@@ -2,11 +2,11 @@
 title: "Anos Médios de Escolaridade por Sexo"
 date: 2026-07-12
 categories: [educabr2, Escolaridade, Sexo]
-image: ../../posts/educabr2-schooling-sex/thumbnail.png
+image: ../../posts/educabr2-schooling-sex/fig-pt.png
 description: "Anos médios de escolaridade da população de 15–64 anos no Brasil, por sexo, 1925–2015."
 ---
 
-![](../../posts/educabr2-schooling-sex/thumbnail.png)
+![](../../posts/educabr2-schooling-sex/fig-pt.png)
 
 ## Visão Geral
 
@@ -60,7 +60,11 @@ Uma versão permanente (tag do Git + DOI no Zenodo) será linkada aqui assim que
 
 Scripts desta análise:
 
-- Plotagem: [`plot.R`](../../posts/educabr2-schooling-sex/plot.R) — grava a figura em `output/figures/educabr2-schooling-sex/` — compare com o `thumbnail.png` deste post
+- Plotagem: [`plot.R`](../../posts/educabr2-schooling-sex/plot.R) — grava a figura em inglês em `output/figures/educabr2-schooling-sex/`.
+   Compare com o `thumbnail.png` deste post.
+- Versão em português: [`plot-pt.R`](../../posts/educabr2-schooling-sex/plot-pt.R) roda o `plot.R` em inglês e traduz só o texto da figura, com [`shared-pipeline/utils/traduzir_figura_pt.R`](../../shared-pipeline/utils/traduzir_figura_pt.R).
+  O script confere que a parte não textual da figura não muda e grava a versão da dissertação em `output/figures/educabr2-schooling-sex-pt/`.
+  Compare com `fig-pt.png` deste post.
 - Pipeline upstream: nenhum script upstream neste repositório — os dados vêm embutidos no pacote R [`educabr2`](https://github.com/mancano-tales/educabr2) (`remotes::install_github("mancano-tales/educabr2")`).
 
 ## Reprodutibilidade

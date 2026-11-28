@@ -62,7 +62,8 @@ Run these scripts in this order, from the project root (each one writes to `data
 
 1. [`shared-pipeline/sedap/010_SEDAP_Cliente.R`](../../shared-pipeline/sedap/010_SEDAP_Cliente.R) — SEDAP+ API client, sourced by the script below — requires the `SEDAP_TOKEN` environment variable
 2. [`shared-pipeline/sedap/020_Extrair_Nicho_2020_2024.R`](../../shared-pipeline/sedap/020_Extrair_Nicho_2020_2024.R) — extracts enrollment by sector × access route × shift/modality from the SUP_ALUNO tables 2010–2024 via SEDAP+ and writes `data-raw/INEP/derived/nicho_agregado_sedap_2010_2024.csv`
-3. [`plot.R`](plot.R) — reads `data-raw/INEP/derived/nicho_agregado_sedap_2010_2024.csv`; writes the figure to `output/figures/matriculas-turno-via-acesso/` — compare it with this post's `thumbnail.png`
+3. [`plot.R`](plot.R) — reads `data-raw/INEP/derived/nicho_agregado_sedap_2010_2024.csv`; writes the figure to `output/figures/matriculas-turno-via-acesso-pt/` with `FIG_IDIOMA=pt` (the default, the dissertation version) and to `output/figures/matriculas-turno-via-acesso/` with `FIG_IDIOMA=en`.
+   Compare them with this post's `thumbnail.png`, the English version, and `fig-pt.png`.
 
 The SEDAP+ steps only run with an approved INEP credential exported as `SEDAP_TOKEN` (see Reproducibility below); the extracted CSV is not redistributed here.
 

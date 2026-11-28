@@ -74,7 +74,10 @@ A permanent version (Git tag + Zenodo DOI) will be linked here once the disserta
 
 The figure reads two aggregated tables redistributed in this post's [`data/`](data/) folder — [`coorte_2012_030_matriz_final.csv`](data/coorte_2012_030_matriz_final.csv) and [`coorte_2019_030_matriz_final.csv`](data/coorte_2019_030_matriz_final.csv), each with 300 rows (`income_D`, `performance`, `choice`, `n`). To draw the figure from them:
 
-1. [`plot.R`](plot.R) — computes the cell proportions and writes this post's `thumbnail.png`. The two redistributed `010_coorte_tamanho.csv` files in `data/` supply the school-cohort denominators for the figure note.
+1. [`plot.R`](plot.R) — computes the cell proportions and writes the figure to `output/figures/replicacao-senkevics2024-coortes-pt/` with `FIG_IDIOMA=pt` (the default, the dissertation version) and to `output/figures/replicacao-senkevics2024-coortes/` with `FIG_IDIOMA=en`.
+   Compare them with this post's `thumbnail.png`, the English version, and `fig-pt.png`.
+   The two redistributed `010_coorte_tamanho.csv` files in `data/` supply the school-cohort denominators for the figure note.
+   The two `030_excluidos_D7_total.csv` files hold only the total of students left out for lacking income data, which the same note uses.
 
 To re-extract the tables from the linked microdata (requires an INEP SEDAP+ credential exported as `SEDAP_TOKEN`), run, from the project root and once per cohort with `COORTE_ANO=2012` and `COORTE_ANO=2019` in the environment:
 

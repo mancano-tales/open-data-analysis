@@ -1,7 +1,5 @@
 # ==============================================================================
 # 085_Fig_Coortes_2012_2019_Apendice.R
-# ODA: portado de 4-DA-Code/2026-08_Replicacao_Senkevics2024/
-#      085_Fig_Coortes_2012_2019_Apendice.R em 2026-10-20.
 # ==============================================================================
 # A Figura 3 de Senkevics et al. (2024) replicada para DUAS coortes — 2012 e
 # 2019 — com amarelo = 1o decil de renda, azul = 10o decil; claro = 2012,
@@ -17,8 +15,8 @@
 # figura de hiato (070), que as carrega sem esse custo.
 #
 # Decisoes que vieram do diagnostico de 2026-09-14 (scratchpad diag_080*.R):
-#   - SEM faixas de IC: com celulas >= 1.219, o IC de 95% e mais estreito que
-#     +-2,7 pp, quase a espessura da linha; numa figura de bolhas viraria uma
+#   - SEM faixas de IC: com celulas >= 749, o IC de 95% e mais estreito que
+#     +-3,3 pp, quase a espessura da linha; numa figura de bolhas viraria uma
 #     terceira marca. A fignote declara a largura maxima. A incerteza relevante
 #     e nao amostral (selecao para o ENEM, regra D3) e faixa nenhuma a cobre.
 #   - HISTORICO: ate 2026-09-14 a celula 10D x desempenho 1 era desenhada
@@ -31,8 +29,12 @@
 #   - Linhas finas ligando os pontos de uma serie: auxilio Gestalt de
 #     agrupamento (4 series por painel), nao canal de dado. Mesmo argumento do 080.
 #
-# FIG_IDIOMA=pt ou en; o post publicado usa en.
-# Cobertura e IC da nota sao calculados dos CSV; totais D7 vêm da tese.
+# PROMOVER = FALSE grava em graphs/ (rascunho); TRUE grava o trio em final/.
+#
+# IDIOMA (2026-10-20, a pedido do autor, como no 097D): FIG_IDIOMA=pt ou en.
+# A versao pt vai para final/replicacao-senkevics2024-coortes-pt/ (capitulo
+# em portugues); a en, para a pasta sem sufixo. Rodar uma vez por idioma.
+# Cobertura e exclusoes D7 da nota sao calculadas dos CSV, nao digitadas.
 # ==============================================================================
 
 suppressPackageStartupMessages({
@@ -43,7 +45,8 @@ suppressPackageStartupMessages({
   library(ggplot2)
 })
 
-IDIOMA <- Sys.getenv("FIG_IDIOMA", "en")
+PROMOVER <- as.logical(Sys.getenv("PROMOVER", "TRUE"))
+IDIOMA <- Sys.getenv("FIG_IDIOMA", "pt")
 stopifnot(IDIOMA %in% c("pt", "en"))
 
 TXT <- list(
@@ -67,9 +70,12 @@ TXT <- list(
   )
 )[[IDIOMA]]
 
+# OPEN DATA ANALYSIS: PROMOVER passa a valer TRUE por padrao (na dissertacao, FALSE),
+# para que a figura saia em output/figures/<fig-label>[-pt]/ sem variavel de ambiente.
 source(here::here("shared-pipeline", "utils", "plot_theme.R"))
 theme_set(thesis_theme())
 
+# ODA: as matrizes agregadas (Tier B, redistribuidas) ficam em data/ do post.
 RAIZ <- here::here("posts", "replicacao-senkevics2024-coortes", "data")
 COORTES <- c(2012, 2019)
 NIVEIS_D <- paste0(1:10, "D")
@@ -159,15 +165,16 @@ fig <- ggplot(dados, aes(x = performance_num, y = P, colour = serie, group = ser
 # quando as matrizes foram reextraidas em 2026-10-20)
 # ------------------------------------------------------------------------------
 num_coorte <- map_dfr(COORTES, function(ano) {
+  # ODA: arquivos de cada coorte com o prefixo coorte_<ano>_ em data/.
   tam <- read_csv(file.path(RAIZ, sprintf("coorte_%d_010_coorte_tamanho.csv", ano)), show_col_types = FALSE)
-  # Totais D7 conferidos na tese em 2026-10-20; os CSVs de exclusao nao
-  # acompanham o PR da tese. Preservar estes totais ate a proxima extracao.
-  excluidos_d7 <- c(`2012` = 364, `2019` = 2579)
+  # ODA: so o total de excluidos pela D7 (sem renda), e nao a tabela por celula,
+  # que tem celulas pequenas. A nota usa apenas sum(exc$N).
+  exc <- read_csv(file.path(RAIZ, sprintf("coorte_%d_030_excluidos_D7_total.csv", ano)), col_types = cols(N = "d"))
   n_amostra <- sum(matriz$n[matriz$coorte == ano])
   tibble(
     coorte = ano,
     cobertura = 100 * n_amostra / tam$N_MATRICULAS_SERIE_FINAL,
-    d7 = 100 * excluidos_d7[as.character(ano)] / (excluidos_d7[as.character(ano)] + n_amostra)
+    d7 = 100 * sum(exc$N) / (sum(exc$N) + n_amostra)
   )
 })
 # Meia-largura maxima do IC de Wilson de 95% entre as 120 celulas da figura.
@@ -185,7 +192,7 @@ f2 <- function(x) {
   s <- formatC(x, format = "f", digits = 2)
   if (IDIOMA == "pt") sub(".", ",", s, fixed = TRUE) else s
 }
-cob <- num_coorte$cobertura
+cob <- round(num_coorte$cobertura)
 d7 <- num_coorte$d7
 
 NOTA <- list(
@@ -201,8 +208,8 @@ NOTA <- list(
     "desempenho, de modo que os círculos de uma mesma cor e tom somam um em cada ",
     "painel. Os estudantes sem declaração de renda são excluídos (", f2(d7[1]),
     "\\% da amostra de 2012 e ", f2(d7[2]), "\\% da de 2019). As duas coortes não ",
-    "têm a mesma cobertura: os estudantes observados no ENEM são ", f1(cob[1]),
-    "\\% da coorte escolar de 2012 e ", f1(cob[2]), "\\% da de 2019, e parte da ",
+    "têm a mesma cobertura: os estudantes observados no ENEM são ", cob[1],
+    "\\% da coorte escolar de 2012 e ", cob[2], "\\% da de 2019, e parte da ",
     "mudança pode refletir quem fez o exame, e não quem ingressou. Todos os ",
     "intervalos de confiança de 95\\% são menores que $\\pm$", f1(ic_teto),
     " pontos percentuais e não são desenhados. Os desvios em relação à ",
@@ -220,7 +227,7 @@ NOTA <- list(
     "within each panel. Students with no income declaration are excluded (",
     f2(d7[1]), "\\% of the 2012 sample, ", f2(d7[2]), "\\% of 2019). The two ",
     "cohorts are not equally covered: the students observed in the ENEM are ",
-    f1(cob[1]), "\\% of the 2012 school cohort and ", f1(cob[2]), "\\% of the 2019 ",
+    cob[1], "\\% of the 2012 school cohort and ", cob[2], "\\% of the 2019 ",
     "cohort, so part of the change may reflect who sat the examination rather ",
     "than who gained access. Every 95\\% confidence interval is narrower than ",
     "$\\pm$", f1(ic_teto), " percentage points and is not drawn. Departures ",
@@ -252,7 +259,25 @@ FONTE <- list(
   )
 )[[IDIOMA]]
 
-ggsave(file.path(dirname(RAIZ), "thumbnail.png"), fig,
-  width = LARGURA_TEXTO, height = 4.4, units = "in", dpi = 300, bg = "white"
-)
-cat("\n[OK] 085 concluido (IDIOMA =", IDIOMA, ").\n")
+DIR_RASCUNHO <- here::here("output", "graphs", "replicacao-senkevics2024")
+
+if (!PROMOVER) {
+  salvar_grafico(fig,
+    prefixo = paste0("085_Fig_Coortes_2012_2019_Apendice_", IDIOMA),
+    largura = LARGURA_TEXTO, altura = 4.4, dir = DIR_RASCUNHO, formato = "png"
+  )
+} else {
+  finalizar_figura(
+    plot = fig,
+    # Uma pasta por idioma, como no 097D.
+    fig_label = paste0("replicacao-senkevics2024-coortes", if (IDIOMA == "pt") "-pt" else ""),
+    fig_cap = CAP,
+    nota = NOTA,
+    fonte = FONTE,
+    apendice = "sec-fignote-replicacao-senkevics2024-coortes",
+    script_path = here::here("posts", "replicacao-senkevics2024-coortes", "plot.R"),
+    largura = LARGURA_TEXTO, altura = 4.4
+  )
+}
+
+cat("\n[OK] 085 concluido (PROMOVER =", PROMOVER, ", IDIOMA =", IDIOMA, ").\n")

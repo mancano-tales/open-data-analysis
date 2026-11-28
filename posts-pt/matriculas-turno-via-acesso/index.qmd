@@ -2,11 +2,11 @@
 title: "Matrículas por Setor, Via de Acesso e Turno"
 date: 2026-08-05
 categories: [SEDAP+, Matrículas, Turno, Via de Acesso]
-image: ../../posts/matriculas-turno-via-acesso/thumbnail.png
+image: ../../posts/matriculas-turno-via-acesso/fig-pt.png
 description: "Matrículas decompostas por setor, via de acesso (cotas/ampla concorrência) e turno (matutino/noturno/EaD)."
 ---
 
-![](../../posts/matriculas-turno-via-acesso/thumbnail.png)
+![](../../posts/matriculas-turno-via-acesso/fig-pt.png)
 
 ## Visão Geral
 
@@ -62,7 +62,8 @@ Rode estes scripts nesta ordem, a partir da raiz do projeto (cada um grava em `d
 
 1. [`shared-pipeline/sedap/010_SEDAP_Cliente.R`](../../shared-pipeline/sedap/010_SEDAP_Cliente.R) — cliente da API SEDAP+, carregado pelo script abaixo — exige a variável de ambiente `SEDAP_TOKEN`
 2. [`shared-pipeline/sedap/020_Extrair_Nicho_2020_2024.R`](../../shared-pipeline/sedap/020_Extrair_Nicho_2020_2024.R) — extrai matrículas por setor × via de acesso × turno/modalidade das tabelas SUP_ALUNO 2010–2024 via SEDAP+ e grava `data-raw/INEP/derived/nicho_agregado_sedap_2010_2024.csv`
-3. [`plot.R`](../../posts/matriculas-turno-via-acesso/plot.R) — lê `data-raw/INEP/derived/nicho_agregado_sedap_2010_2024.csv`; grava a figura em `output/figures/matriculas-turno-via-acesso/` — compare com o `thumbnail.png` deste post
+3. [`plot.R`](../../posts/matriculas-turno-via-acesso/plot.R) — lê `data-raw/INEP/derived/nicho_agregado_sedap_2010_2024.csv`; grava a figura em `output/figures/matriculas-turno-via-acesso-pt/` com `FIG_IDIOMA=pt` (padrão, a versão da dissertação) e em `output/figures/matriculas-turno-via-acesso/` com `FIG_IDIOMA=en`.
+   Compare com `fig-pt.png` e com `thumbnail.png`, a versão em inglês, deste post.
 
 As etapas via SEDAP+ só rodam com uma credencial aprovada pelo INEP exportada como `SEDAP_TOKEN` (ver Reprodutibilidade abaixo); o CSV extraído não é redistribuído aqui.
 

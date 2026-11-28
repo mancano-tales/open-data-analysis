@@ -60,7 +60,8 @@ A permanent version (Git tag + Zenodo DOI) will be linked here once the disserta
 
 Scripts for this analysis:
 
-- Plotting: [`plot.R`](plot.R) — writes the figure to `output/figures/ipca-mensalidade-curso-superior/` — compare it with this post's `thumbnail.png`
+- Plotting: [`plot.R`](plot.R) — writes the figure to `output/figures/ipca-mensalidade-curso-superior-pt/` with `FIG_IDIOMA=pt` (the default, the dissertation version) and to `output/figures/ipca-mensalidade-curso-superior/` with `FIG_IDIOMA=en`.
+   Compare them with this post's `thumbnail.png`, the English version, and `fig-pt.png`.
 - Upstream pipeline: self-contained — downloads the IPCA sub-item series (SIDRA) and the minimum wage (IPEADATA) and caches them in `data-raw/ipca-mensalidades/output/`. It is the same script as [`shared-pipeline/ipca/010_IPCA_Curso_Superior_Series.R`](../../shared-pipeline/ipca/010_IPCA_Curso_Superior_Series.R).
 
 ## Reproducibility

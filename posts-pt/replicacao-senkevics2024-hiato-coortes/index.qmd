@@ -1,0 +1,84 @@
+---
+title: "Diferença por Renda no Não Acesso, por Desempenho no ENEM: Quatro Coortes (Replicação de Senkevics et al., 2024)"
+date: 2026-11-28
+categories: [SEDAP+, ENEM, Renda, Replication]
+image: ../../posts/replicacao-senkevics2024-hiato-coortes/fig-pt.png
+description: "Diferença na probabilidade de não acesso à educação terciária entre o 1º e o 10º decil de renda, por decil de desempenho no ENEM, Brasil, coortes de 2012, 2014, 2017 e 2019."
+---
+
+![](../../posts/replicacao-senkevics2024-hiato-coortes/fig-pt.png)
+
+## Visão Geral
+
+Esta figura põe quatro coortes de concluintes do ensino médio na mesma figura, as de 2012, 2014, 2017 e 2019.
+Para cada decil de desempenho no ENEM, ela mostra quanto a probabilidade de não ingressar na educação terciária do 1º decil de renda supera a do 10º.
+
+## Metodologia
+
+Cada ponto é a probabilidade de não ingressar na educação terciária em até cinco anos no 1º decil de renda familiar per capita, menos a do 10º decil, no mesmo decil de desempenho no ENEM.
+A cor indica a coorte, e a mais escura é a mais recente.
+
+O desenho, o vínculo entre as bases e as divergências em relação aos autores são os do post [Coortes de 2012 e 2019](../replicacao-senkevics2024-coortes/).
+Cada coorte é o grupo de concluintes do ensino médio de um ano, vinculado por CPF mascarado ao ENEM e ao Censo da Educação Superior pela plataforma SEDAP+ do INEP.
+Os decis de renda familiar per capita e de desempenho no ENEM são calculados dentro de cada coorte.
+O destino é observado em até cinco anos.
+
+## Como Citar
+
+Se você usar esta figura ou o pipeline que a gera, cite tanto a dissertação quanto esta análise específica. As referências seguem a 7ª edição da APA.
+
+**Dissertação (em elaboração; a entrada será atualizada após a defesa):**
+
+> Mançano, T. (2026). *Inequality in access to tertiary education in Brazil: Household incomes, reforming policies, and the politics of who gets in (1990s–2020s)* [Dissertação de mestrado não publicada]. Universidade de São Paulo.
+
+**Esta figura e o pipeline:**
+
+> Mançano, T. (2026, 28 de novembro). *Diferença por Renda no Não Acesso, por Desempenho no ENEM: Quatro Coortes (Replicação de Senkevics et al., 2024)* [Figura e pipeline reprodutível]. Open Data Analysis. https://mancano-tales.github.io/open-data-analysis/pt/posts-pt/replicacao-senkevics2024-hiato-coortes/
+
+**No texto:** (Mançano, 2026) — ao citar várias análises deste catálogo no mesmo trabalho, a APA as distingue como 2026a, 2026b, … na ordem em que aparecem na lista de referências.
+
+**BibTeX:**
+
+```bibtex
+@mastersthesis{Mancano2026Thesis,
+  author = {Man\c{c}ano, Tales},
+  title  = {Inequality in Access to Tertiary Education in Brazil: Household
+            Incomes, Reforming Policies, and the Politics of Who Gets In
+            (1990s--2020s)},
+  school = {University of S\~{a}o Paulo},
+  year   = {2026},
+  type   = {Master's thesis},
+  note   = {Unpublished; Graduate Program in Political Science}
+}
+
+@misc{Mancano2026_replicacao_senkevics2024_hiato_coortes_pt,
+  author       = {Man\c{c}ano, Tales},
+  title        = {Diferença por Renda no Não Acesso, por Desempenho no ENEM: Quatro Coortes (Replicação de Senkevics et al., 2024)},
+  year         = {2026},
+  month        = nov,
+  howpublished = {Open Data Analysis, \url{https://mancano-tales.github.io/open-data-analysis/pt/posts-pt/replicacao-senkevics2024-hiato-coortes/}},
+  note         = {Figura e pipeline reprodutível. Código-fonte: \url{https://github.com/mancano-tales/open-data-analysis}, pasta posts/replicacao-senkevics2024-hiato-coortes/. Acesso em AAAA-MM-DD}
+}
+```
+
+Uma versão permanente (tag do Git + DOI no Zenodo) será linkada aqui assim que a dissertação for defendida; até lá, cite a URL da página acima e acrescente a data de acesso (código-fonte: https://github.com/mancano-tales/open-data-analysis, pasta `posts/replicacao-senkevics2024-hiato-coortes/`).
+
+## Pipeline
+
+A figura lê as quatro matrizes agregadas redistribuídas na pasta [`data/`](../../posts/replicacao-senkevics2024-hiato-coortes/data/) do post, uma por coorte.
+
+1. [`plot.R`](../../posts/replicacao-senkevics2024-hiato-coortes/plot.R) estima as probabilidades de cada célula e desenha a figura.
+   Com `FIG_IDIOMA=pt` (padrão), grava a versão em português, a da dissertação, em `output/figures/replicacao-senkevics2024-hiato-coortes-pt/`.
+   Com `FIG_IDIOMA=en`, grava a versão em inglês em `output/figures/replicacao-senkevics2024-hiato-coortes/`.
+   Compare com `fig-pt.png` e `fig-en.png` deste post.
+
+Para reextrair as matrizes dos microdados vinculados, siga a cadeia de `shared-pipeline/sedap/senkevics/` descrita no post [Coortes de 2012 e 2019](../replicacao-senkevics2024-coortes/), uma vez por coorte, com `COORTE_ANO` igual a 2012, 2014, 2017 e 2019.
+A reextração exige credencial SEDAP+ do INEP exportada como `SEDAP_TOKEN`.
+
+## Reprodutibilidade
+
+**Tier: B (agregado redistribuído)**
+
+A figura roda sem credencial a partir das matrizes agregadas em `data/`, uma por coorte.
+Cada linha é uma contagem de estudantes numa célula de decil de renda, decil de desempenho e destino, sem registro individual.
+As contagens já incluem o ruído de privacidade diferencial da plataforma SEDAP+.

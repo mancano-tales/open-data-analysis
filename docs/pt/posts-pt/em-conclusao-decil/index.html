@@ -188,7 +188,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </header>
 
 
-<p><img src="../../posts/em-conclusao-decil/thumbnail.png" class="img-fluid"></p>
+<p><img src="../../posts/em-conclusao-decil/fig-pt.png" class="img-fluid"></p>
 <section id="visão-geral" class="level2">
 <h2 class="anchored" data-anchor-id="visão-geral">Visão Geral</h2>
 <p>Esta figura acompanha ao longo do tempo a proporção de brasileiros que concluíram o ensino médio, por decil de renda domiciliar. Como concluir o ensino médio é o principal pré-requisito para acessar o ensino superior, esta série oferece contexto útil para as figuras de acesso ao ensino superior em outras partes deste catálogo: ela mostra quanto da desigualdade no acesso ao ensino superior já se origina mais atrás, no nível anterior.</p>
@@ -240,7 +240,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <li><a href="../../shared-pipeline/pnadc/020_PNAD_Anual_Manual_Import_2001_2015.R"><code>shared-pipeline/pnadc/020_PNAD_Anual_Manual_Import_2001_2015.R</code></a> — baixa os microdados da PNAD Anual 2001–2015 do FTP do IBGE para <code>data-raw/pnad_anual_raw/</code> e os importa em <code>data-raw/harmonizing-br-data/output/PNAD_Anual_2001_2015.parquet</code></li>
 <li><a href="../../shared-pipeline/pnadc/050_PNAD_Historica_Manual_Import_1992_1999.R"><code>shared-pipeline/pnadc/050_PNAD_Historica_Manual_Import_1992_1999.R</code></a> — o mesmo para a PNAD Anual 1992–1999 (<code>PNAD_Anual_1992_1999.parquet</code>)</li>
 <li><a href="../../shared-pipeline/pnadc/035_Splice_Microdados.R"><code>shared-pipeline/pnadc/035_Splice_Microdados.R</code></a> — emenda PNAD Anual e PNAD Contínua no painel harmonizado — <code>Microdados_Todas_Idades_1992_2025.parquet</code> e <code>Microdados_Jovens_18_24_1992_2025.parquet</code> em <code>data-raw/harmonizing-br-data/output/</code> (carrega <code>shared-pipeline/utils/codigos_curso_pnad.R</code>)</li>
-<li><a href="../../posts/em-conclusao-decil/plot.R"><code>plot.R</code></a> — lê <code>Microdados_Jovens_18_24_1992_2025.parquet</code> mais <code>data-raw/pnadc_consolidado_2012_2025_interview1.rds</code> (variáveis de desenho amostral para os anos da PNAD Contínua); grava a figura em <code>output/figures/em-conclusao-decil/</code> — compare com o <code>thumbnail.png</code> deste post</li>
+<li><a href="../../posts/em-conclusao-decil/plot.R"><code>plot.R</code></a> — lê <code>Microdados_Jovens_18_24_1992_2025.parquet</code> mais <code>data-raw/pnadc_consolidado_2012_2025_interview1.rds</code> (variáveis de desenho amostral para os anos da PNAD Contínua); grava a figura em <code>output/figures/em-conclusao-decil-pt/</code> com <code>FIG_IDIOMA=pt</code> (padrão, a versão da dissertação) e em <code>output/figures/em-conclusao-decil/</code> com <code>FIG_IDIOMA=en</code>. Compare com <code>fig-pt.png</code> e com <code>thumbnail.png</code>, a versão em inglês, deste post.</li>
 </ol>
 <p>Todas as etapas upstream acima são Tier A e também são executadas, nesta mesma ordem, por <a href="../../shared-pipeline/build_public_data.R"><code>shared-pipeline/build_public_data.R</code></a>.</p>
 </section>

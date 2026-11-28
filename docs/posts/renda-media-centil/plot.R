@@ -53,17 +53,15 @@
 #       2022, que restaura o passo de cinco anos E preserva o fim da serie.
 #       Sao seis curvas; a PALETA_QUALITATIVA tem oito cores.
 #
-# FONTES: data-raw/pnad_anual_raw/<ano>/ (bruto, via dicionario SAS do IBGE)
-#         data-raw/pnadc_consolidado_2012_2025_interview1.rds (preserva zeros)
+# FONTES: 5-data/pnad_anual_raw/<ano>/ (bruto, via dicionario SAS do IBGE)
+#         5-data/pnadc_consolidado_2012_2025_interview1.rds (preserva zeros)
 #         ipeadatar MTE12_SALMIN12 (SM nominal mensal)
-# CACHES: data-raw/harmonizing-br-data/output/220B_microdados_domiciliar.rds (apagar para reextrair)
+# CACHES: output/220B_microdados_domiciliar.rds (apagar para reextrair)
 #         output/220B_sm_ref_cache.rds (SM do mes de referencia; o cache
 #         antigo 220B_sm_real_cache.rds, de janeiro, fica para o 220C e o
 #         220B_Log_Test, que ainda nao foram atualizados)
-# VER TAMBEM: shared-pipeline/utils/renda_domiciliar_pnad.R. A trava contra o
-#   242 (mediana da mesma base, figura da dissertacao nao publicada neste
-#   catalogo) so roda se o cache 242_serie_renda_domiciliar.rds existir.
-# ESTILO: shared-pipeline/utils/plot_theme.R
+# VER TAMBEM: 242 (mediana da mesma base), utils/renda_domiciliar_pnad.R
+# ESTILO: utils/plot_theme.R
 # ==============================================================================
 
 PROMOVER <- TRUE
@@ -93,13 +91,22 @@ options(scipen = 999)
 ANOS_SEL    <- c(2002L, 2007L, 2012L, 2017L, 2022L, 2025L)
 ANO_SPLICE  <- 2015L # PNAD Anual ate aqui; PNADC a partir de 2016
 MULTS       <- c(1.0, 1.5, 3.0)
-LABELS_MW   <- c("1 MW", "1.5 MW", "3 MW")
+# IDIOMA (2026-10-21, mesmo esquema do 097D): FIG_IDIOMA=pt (padrao) ou en.
+IDIOMA <- Sys.getenv("FIG_IDIOMA", "pt")
+stopifnot(IDIOMA %in% c("pt", "en"))
+TXT <- list(
+  pt = list(x = "Percentil de renda (P2 = mais pobres, P99 = mais ricos)",
+            y = "Renda domiciliar per capita real", big_mark = "."),
+  en = list(x = "Income percentile (P2 = poorest, P99 = richest)",
+            y = "Real per-capita household income", big_mark = ",")
+)[[IDIOMA]]
+LABELS_MW   <- if (IDIOMA == "pt") c("1 SM", "1,5 SM", "3 SM") else c("1 MW", "1.5 MW", "3 MW")
 YLIM_MAX    <- 8000
 BASE_DIR    <- here::here("data-raw", "harmonizing-br-data")
 OUTPUT_DIR  <- file.path(BASE_DIR, "output")
 SCRIPT_PATH <- here::here("posts", "renda-media-centil", "plot.R")
-CACHE_PNAD  <- here::here("data-raw", "pnad_anual_raw")   # escrito por shared-pipeline/pnadc/020
-CACHE_PNADC <- here::here("data-raw", "pnadc_consolidado_2012_2025_interview1.rds")   # escrito por shared-pipeline/pnadc/000
+CACHE_PNAD  <- here::here("data-raw", "pnad_anual_raw")
+CACHE_PNADC <- here::here("data-raw", "pnadc_consolidado_2012_2025_interview1.rds")
 CACHE_MICRO <- file.path(OUTPUT_DIR, "220B_microdados_domiciliar.rds")
 CACHE_SM    <- file.path(OUTPUT_DIR, "220B_sm_ref_cache.rds")
 CACHE_242   <- file.path(OUTPUT_DIR, "242_serie_renda_domiciliar.rds")
@@ -330,30 +337,31 @@ p <- ggplot(
     breaks = seq(0, YLIM_MAX, by = 1000),
     labels = function(x) {
       ifelse(x == 0, "R$ 0",
-             paste0("R$ ", format(x, big.mark = ",", scientific = FALSE)))
+             paste0("R$ ", format(x, big.mark = TXT$big_mark, scientific = FALSE)))
     },
     limits = c(0, YLIM_MAX * 1.01),
     expand = expansion(mult = c(0, 0))
   ) +
   scale_colour_manual(values = cores) +
   labs(
-    x = "Income percentile (P2 = poorest, P99 = richest)",
+    x = TXT$x,
     # "Mean" e a agregacao intra-centil (detalhe de metodo, que esta na nota),
     # nao a grandeza; e o "R$" ja esta nos ticks. Paralelo ao eixo do 242.
-    y = "Real per-capita household income"
+    y = TXT$y
   ) +
+  # Legenda embaixo do painel, sem moldura, em uma linha (2026-10-21: mesma
+  # convencao adotada na figura do IPCA; a caixa dentro do painel saiu).
   guides(colour = guide_legend(
     title    = NULL,
-    reverse  = TRUE,          # ano final no topo, 2002 na base — espelha a ordem visual
+    nrow     = 1,
     keywidth  = unit(0.7, "cm"),
     keyheight = unit(0.35, "cm"),
     override.aes = list(linewidth = 1.2)
   )) +
   theme(
-    legend.position        = "inside",
-    legend.position.inside = c(0.10, 0.80),
-    legend.justification   = c(0, 1),
-    legend.background    = element_rect(fill = "white", colour = "grey85", linewidth = 0.3),
+    legend.position        = "bottom",
+    legend.justification   = "center",
+    legend.background    = element_blank(),
     legend.text          = element_text(size = 7.5, family = THESIS_FONT),
     legend.margin        = margin(4, 8, 4, 6),
     legend.key           = element_blank(),
@@ -368,14 +376,32 @@ cat("\n")
 if (PROMOVER) {
   finalizar_figura(
     plot        = p,
-    fig_label   = "renda-media-centil",
+    fig_label   = paste0("renda-media-centil", if (IDIOMA == "pt") "-pt" else ""),
     # Sem "Source:" aqui — finalizar_figura() ja anexa o parametro `fonte`
     # como "Source: ..."; duplicar geraria duas frases "Source:" na legenda
-    fig_cap     = paste0(
+    fig_cap     = if (IDIOMA == "pt") paste0(
+      "Renda domiciliar per capita média por percentil de renda, Brasil, ",
+      anos_str, "."
+    ) else paste0(
       "Average per-capita household income by income percentile, Brazil, ",
       anos_str, "."
     ),
-    nota        = paste0(
+    nota        = if (IDIOMA == "pt") paste0(
+      "Cada linha é a média ponderada da renda domiciliar per capita real ",
+      "(preços de janeiro de 2024, deflacionados pelo IPCA a partir do mês de ",
+      "referência de cada pesquisa) por percentil de renda. A renda é sempre ",
+      "medida per capita no domicílio, e os domicílios sem renda declarada são ",
+      "mantidos, de modo que a série está na mesma base das estatísticas ",
+      "oficiais e da Figura~\\ref{fig-renda-mediana-domiciliar-pc}, cuja ",
+      "mediana corresponde aqui ao percentil 50. Anos exibidos: ",
+      paste(ANOS_SEL, collapse = ", "),
+      ", recortes quinquenais de uma série anual contínua. Os círculos vazados ",
+      "marcam o percentil correspondente a 1, 1,5 e 3 salários mínimos (SM) ",
+      "vigentes no mês de referência da pesquisa (setembro na PNAD, meio do ano ",
+      "na PNAD Cont\\'{\\i}nua), deflacionados a partir da mesma data que as ",
+      "rendas. Eixo vertical truncado em R\\$ ",
+      format(YLIM_MAX, big.mark = "."), "."
+    ) else paste0(
       "Each line is weighted mean real per-capita household income (Jan. 2024 ",
       "prices, deflated by the IPCA from each survey's reference month) by ",
       "income percentile. Income is measured per capita within the household ",
@@ -393,7 +419,11 @@ if (PROMOVER) {
     apendice    = "sec-fignote-renda-media-centil",
     # A fonte descreve a FONTE, nao a selecao de anos (que vai na nota):
     # apontado pelo autor em 2026-08-09.
-    fonte       = paste0(
+    fonte       = if (IDIOMA == "pt") paste0(
+      "IBGE --- PNAD (1992--2015) e PNAD Contínua (2016--", max(ANOS_SEL),
+      "), harmonização própria; IPEADATA (série de salário mínimo ",
+      "\\texttt{MTE12\\_SALMIN12})"
+    ) else paste0(
       "IBGE — PNAD (1992–2015) and PNAD Contínua (2016–", max(ANOS_SEL),
       "), own harmonization; IPEADATA (minimum wage series ",
       "\\texttt{MTE12\\_SALMIN12})" # fignote e bloco {=latex}: crase nao vira \texttt

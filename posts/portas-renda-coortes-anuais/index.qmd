@@ -49,6 +49,13 @@ Distance-learning entry in the poorest decile rises from 5.0% (2012) to 16.2% (2
 
 The population behind each probability consists of students in the school cohort with a linkable CPF who registered for ENEM that year, including those absent from the tests. They represent 57.9% of the final-year cohort in 2012, 49.8% in 2019, 41.8% in 2020 and 29.2% in 2021. CPF coverage itself falls to 46.8% in 2016 and 60.2% in 2021. Registration and linkage still select who is observed; these results cannot be extrapolated directly to all secondary-school students.
 
+## Dissertation version
+
+The Portuguese page shows the bar figures by access route and by mode and the coverage figure from the deposited dissertation.
+Their bars show the same numbers as the figures written by this post's `plot.R`.
+In the coverage figure, the dissertation shows three series: with a linkable CPF, registered for ENEM and present at all four ENEM tests.
+The coverage figure written by this post's `plot.R` shows only the first two.
+
 ## Methodology
 
 **Cohort and linkage.** Each cohort is every student enrolled in the final year of secondary education in the Censo Escolar of the cohort year (`TP_ETAPA_ENSINO` in 27, 28, 29, 32, 33, 34, 37, 38), aged 16–22, linked by masked CPF to the ENEM of the same year and to the Censo da Educação Superior of the three following years.

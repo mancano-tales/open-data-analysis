@@ -1,9 +1,5 @@
 # ==============================================================================
 # SCRIPT: 052_Fig_Portas_Renda_Empilhado.R
-# ODA: portado de 4-DA-Code/2026-08_SEDAP/080_Wagstaff_Cotas/052_Fig_Portas_Renda_Empilhado.R (dissertacao)
-#      em 2026-09-23; le as matrizes redistribuidas em data/ (ou a reextracao
-#      em data-raw/sedap/portas/). Figuras em output/graphs/ (rascunho) e
-#      output/figures/<fig_label>/ (PROMOVER = TRUE, padrao).
 #
 # Mesma pergunta de 051 (probabilidade de ingresso por via de acesso e decil
 # de renda per capita, ProUni e FIES separados), mas em barras empilhadas em
@@ -32,7 +28,7 @@
 # FONTE DOS DADOS: saidas/matriz_<ano>_fina_prouni_fies[_com_in_matricula].csv,
 # geradas por 031_Extrair_ProUni_FIES.R (a segunda com FILTRO_IN_MATRICULA=TRUE).
 #
-# SAIDAS: 6-images-tables/graphs/<timestamp>_052_Fig_Portas_Renda_Empilhado[_com_in_matricula].png/.pdf
+# SAIDAS: output/graphs/<timestamp>_052_Fig_Portas_Renda_Empilhado[_com_in_matricula].png/.pdf
 # ==============================================================================
 
 MOSTRAR_TITULO <- FALSE
@@ -59,13 +55,21 @@ COORTES    <- c(2013L, 2020L)
 # barra, entao a via da primeira posicao (reserva de vagas) fica em cima e a
 # privada sem subsidio na base. NIVEIS_PORTA tambem fixa a ordem da legenda
 # (esquerda -> direita), que segue a MESMA ordem (topo -> base).
-LBL_PORTA <- c(
-  "1" = "Public, affirmative action",
-  "4" = "FIES",
-  "3" = "ProUni",
-  "2" = "Public, open competition",
-  "5" = "Private, without subsidy"
-)
+# IDIOMA (2026-10-21, mesmo esquema do 097D): FIG_IDIOMA=pt (padrao) ou en.
+# Em pt so a versao principal (capitulo) e gerada; a de apendice segue em en.
+IDIOMA <- Sys.getenv("FIG_IDIOMA", "pt")
+stopifnot(IDIOMA %in% c("pt", "en"))
+TXT <- list(
+  pt = list(portas = c("Pública, vaga reservada", "FIES", "ProUni",
+                       "Pública, ampla concorrência", "Privada, sem subsídio"),
+            coorte = "Coorte de", x = "Decil de renda familiar per capita (1 = mais pobres)",
+            y = "Ingressou em até três anos (%)"),
+  en = list(portas = c("Public, affirmative action", "FIES", "ProUni",
+                       "Public, open competition", "Private, without subsidy"),
+            coorte = "Cohort of", x = "Decile of per-capita family income (1 = poorest)",
+            y = "Entered within three years (%)")
+)[[IDIOMA]]
+LBL_PORTA <- setNames(TXT$portas, c("1", "4", "3", "2", "5"))
 NIVEIS_PORTA <- unname(LBL_PORTA)
 
 COR_PORTA <- setNames(
@@ -142,7 +146,7 @@ montar_dados <- function(sufixo) {
 # ==============================================================================
 # 3. FIGURA — BARRAS EMPILHADAS
 # ==============================================================================
-rot_painel <- c("2013" = "Cohort of 2013", "2020" = "Cohort of 2020")
+rot_painel <- c("2013" = paste(TXT$coorte, 2013), "2020" = paste(TXT$coorte, 2020))
 
 # Rotulos de composicao (pedido do autor, 2026-09-23): dentro de cada segmento,
 # a fracao que aquela via representa NA COLUNA (segmento / total do decil), nao
@@ -179,9 +183,9 @@ fazer_figura <- function(dados) {
     facet_wrap(~ ano, nrow = 1, labeller = as_labeller(rot_painel)) +
     scale_fill_manual(name = NULL, values = COR_PORTA) +
     scale_y_continuous(expand = expansion(mult = c(0, 0.06))) +
-    guides(fill = guide_legend(nrow = 1)) +
-    labs(x = "Decile of per-capita family income (1 = poorest)",
-         y = "Entered within three years (%)") +
+    # Em PT os rotulos encostavam na borda direita numa fila so (2026-10-21)
+    guides(fill = guide_legend(nrow = if (IDIOMA == "pt") 2 else 1, byrow = TRUE)) +
+    labs(x = TXT$x, y = TXT$y) +
     theme(
       panel.grid.minor = element_blank(),
       panel.grid.major.x = element_blank(),
@@ -237,6 +241,30 @@ VERSOES <- list(
       " Suppressed cells: 0.49\\% of cells in 2013, 2.0\\% in 2020."),
     apendice = "sec-fignote-portas-renda-coortes-in-matricula")
 )
+if (IDIOMA == "pt") {
+  VERSOES <- list(principal = list(
+    sufixo = "",
+    fig_label = "portas-renda-coortes-empilhado-pt",
+    fig_cap = paste0("Composição do ingresso na educação terciária por via de acesso e ",
+                     "decil de renda familiar per capita, Brasil, coortes de concluintes ",
+                     "do ensino médio de 2013 e 2020."),
+    nota = paste0(
+      "Cada barra é a proporção do decil de renda de uma coorte com registro de matrícula ",
+      "cujo ano de ingresso cai nos três anos seguintes ao último ano do ensino médio, ",
+      "qualquer que seja a situação posterior do registro (inclusive quem trancou, desistiu ",
+      "ou se transferiu no primeiro ano). Os segmentos indicam a via usada, de modo que a ",
+      "altura da barra é a probabilidade total de ingresso do decil e o percentual em cada ",
+      "segmento é a participação daquela via entre os ingressantes do decil (segmentos ",
+      "abaixo de 4,5 pontos ficam sem rótulo). ProUni e FIES aparecem separados; quando a ",
+      "mesma pessoa tem as duas marcações na janela, o ProUni tem prioridade por convenção. ",
+      "Os decis são de renda familiar per capita, obtida dividindo o ponto médio da faixa ",
+      "de renda familiar declarada no ENEM pelo ponto médio da faixa de tamanho do domicílio ",
+      "declarada; o denominador é todo o decil, inclusive quem nunca ingressou. As ",
+      "contagens são exatas, salvo a supressão de células pequenas pela plataforma, e por ",
+      "isso não há faixas de confiança. Tudo é condicional a ter feito o ENEM no ano da ",
+      "conclusão. Células suprimidas: 0,49\\% em 2013 e 2,24\\% em 2020."),
+    apendice = "sec-fignote-portas-renda-coortes-empilhado"))
+}
 
 # ------------------------------------------------------------------------------
 # GUARDA DE TIPOGRAFIA. Usa `.lm_ok` (calculado em plot_theme.R via
@@ -249,12 +277,12 @@ fonte_pdf_disponivel <- function() {
 }
 
 # PROMOVIDO (decisao do autor, 2026-09-22; versao de apendice 2026-09-23).
-PROMOVER <- as.logical(Sys.getenv("PROMOVER", "TRUE"))
+PROMOVER <- TRUE
 .ok_fonte <- fonte_pdf_disponivel()
 if (PROMOVER && isFALSE(.ok_fonte)) {
   cat(sprintf(paste0("\nPROMOCAO RECUSADA: a fonte '%s' nao esta instalada nesta maquina.\n",
                      "O PDF sairia com fallback silencioso. Figura gerada apenas em",
-                     " 6-images-tables/graphs/.\n"), FONTE_PDF))
+                     " output/graphs/.\n"), FONTE_PDF))
   PROMOVER <- FALSE
 }
 SCRIPT_PATH <- here::here("posts", "portas-renda-coortes-empilhado", "plot.R")
@@ -267,7 +295,7 @@ for (v in VERSOES) {
                         summarise(total = sum(p), .groups = "drop")))
 
   p_fig <- fazer_figura(dados)
-  prefixo <- paste0("052_Fig_Portas_Renda_Empilhado", v$sufixo)
+  prefixo <- paste0("052_Fig_Portas_Renda_Empilhado", v$sufixo, "_", IDIOMA)
   for (fmt in c("png", "pdf")) {
     salvar_grafico(p_fig, prefixo = prefixo,
                    largura = LARGURA_TEXTO, altura = ALTURA_PADRAO,
@@ -279,7 +307,9 @@ for (v in VERSOES) {
       plot        = p_fig,
       fig_label   = v$fig_label,
       fig_cap     = v$fig_cap,
-      fonte       = paste0("INEP --- Censo Escolar, ENEM and Censo da Educação ",
+      fonte       = if (IDIOMA == "pt") paste0(
+        "INEP --- Censo Escolar, ENEM e Censo da Educação Superior, vinculados por CPF ",
+        "mascarado via SEDAP+") else paste0("INEP --- Censo Escolar, ENEM and Censo da Educação ",
                            "Superior, linked by masked CPF via SEDAP+"),
       nota        = v$nota,
       apendice    = v$apendice,
@@ -289,7 +319,7 @@ for (v in VERSOES) {
   }
 }
 if (!PROMOVER) {
-  cat("\nPROMOVER = FALSE: figuras em 6-images-tables/graphs/ apenas (rascunho para avaliacao).\n")
+  cat("\nPROMOVER = FALSE: figuras em output/graphs/ apenas (rascunho para avaliacao).\n")
 }
 
 cat("====== 052 concluido ======\n")

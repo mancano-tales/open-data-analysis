@@ -239,7 +239,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <ol type="1">
 <li><a href="../../shared-pipeline/sedap/010_SEDAP_Cliente.R"><code>shared-pipeline/sedap/010_SEDAP_Cliente.R</code></a> — SEDAP+ API client, sourced by the script below — requires the <code>SEDAP_TOKEN</code> environment variable</li>
 <li><a href="../../shared-pipeline/sedap/020_Extrair_Nicho_2020_2024.R"><code>shared-pipeline/sedap/020_Extrair_Nicho_2020_2024.R</code></a> — extracts enrollment by sector × access route × shift/modality from the SUP_ALUNO tables 2010–2024 via SEDAP+ and writes <code>data-raw/INEP/derived/nicho_agregado_sedap_2010_2024.csv</code></li>
-<li><a href="plot.R"><code>plot.R</code></a> — reads <code>data-raw/INEP/derived/nicho_agregado_sedap_2010_2024.csv</code>; writes the figure to <code>output/figures/matriculas-turno-via-acesso/</code> — compare it with this post’s <code>thumbnail.png</code></li>
+<li><a href="plot.R"><code>plot.R</code></a> — reads <code>data-raw/INEP/derived/nicho_agregado_sedap_2010_2024.csv</code>; writes the figure to <code>output/figures/matriculas-turno-via-acesso-pt/</code> with <code>FIG_IDIOMA=pt</code> (the default, the dissertation version) and to <code>output/figures/matriculas-turno-via-acesso/</code> with <code>FIG_IDIOMA=en</code>. Compare them with this post’s <code>thumbnail.png</code>, the English version, and <code>fig-pt.png</code>.</li>
 </ol>
 <p>The SEDAP+ steps only run with an approved INEP credential exported as <code>SEDAP_TOKEN</code> (see Reproducibility below); the extracted CSV is not redistributed here.</p>
 </section>

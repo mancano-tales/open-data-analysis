@@ -91,7 +91,11 @@ The figure reads four aggregated tables redistributed in this post's [`data/`](d
 
 Each `.sql` file is the exact text sent to the SEDAP+ API, copied from the query log, with a header recording when it ran, the privacy parameters and the share of cells suppressed. To draw both figures from the tables:
 
-1. [`plot.R`](plot.R) — builds the per-capita income deciles and writes both figures to `output/figures/portas-renda-coortes-empilhado/` and `output/figures/portas-renda-coortes-empilhado-in-matricula/` — compare them with this post's `thumbnail.png` and `thumbnail-in-matricula.png`
+1. [`plot.R`](plot.R) — builds the per-capita income deciles and writes both figures to `output/figures/portas-renda-coortes-empilhado-pt/` and `output/figures/portas-renda-coortes-empilhado-in-matricula-pt/` with `FIG_IDIOMA=pt` (the default), or without the `-pt` suffix with `FIG_IDIOMA=en`.
+   Compare them with this post's `thumbnail.png` and `thumbnail-in-matricula.png`, the English versions, and `fig-pt.png`.
+2. [`plot-pt.R`](plot-pt.R) runs `plot.R` in English and translates only the figure's text, with [`shared-pipeline/utils/traduzir_figura_pt.R`](../../shared-pipeline/utils/traduzir_figura_pt.R).
+   The script checks that the non-text part of the figure does not change and writes the dissertation version of the figure with the earlier definition to `output/figures/portas-renda-coortes-empilhado-in-matricula-pt/`.
+   Compare it with this post's `fig-in-matricula-pt.png`.
 
 To re-extract the tables from the linked microdata (requires an INEP SEDAP+ credential exported as `SEDAP_TOKEN`), run, from the project root:
 

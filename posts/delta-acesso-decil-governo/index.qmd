@@ -66,7 +66,11 @@ Run these scripts in this order, from the project root (each one writes to `data
 2. [`shared-pipeline/pnadc/020_PNAD_Anual_Manual_Import_2001_2015.R`](../../shared-pipeline/pnadc/020_PNAD_Anual_Manual_Import_2001_2015.R) — downloads the PNAD Anual 2001–2015 microdata from the IBGE FTP into `data-raw/pnad_anual_raw/` and imports them into `data-raw/harmonizing-br-data/output/PNAD_Anual_2001_2015.parquet`
 3. [`shared-pipeline/pnadc/050_PNAD_Historica_Manual_Import_1992_1999.R`](../../shared-pipeline/pnadc/050_PNAD_Historica_Manual_Import_1992_1999.R) — same for PNAD Anual 1992–1999 (`PNAD_Anual_1992_1999.parquet`)
 4. [`shared-pipeline/pnadc/035_Splice_Microdados.R`](../../shared-pipeline/pnadc/035_Splice_Microdados.R) — splices PNAD Anual and PNAD Contínua into the harmonized panel — `Microdados_Todas_Idades_1992_2025.parquet` and `Microdados_Jovens_18_24_1992_2025.parquet` in `data-raw/harmonizing-br-data/output/` (sources `shared-pipeline/utils/codigos_curso_pnad.R`)
-5. [`plot.R`](plot.R) — reads `Microdados_Jovens_18_24_1992_2025.parquet` plus `data-raw/pnadc_consolidado_2012_2025_interview1.rds` (survey design variables for the PNAD Contínua years); writes the figure to `output/figures/delta-acesso-decil-governo/` — compare it with this post's `thumbnail.png`
+5. [`plot.R`](plot.R) — reads `Microdados_Jovens_18_24_1992_2025.parquet` plus `data-raw/pnadc_consolidado_2012_2025_interview1.rds` (survey design variables for the PNAD Contínua years); writes the figure in English to `output/figures/delta-acesso-decil-governo/`.
+   Compare it with this post's `thumbnail.png`.
+6. [`plot-pt.R`](plot-pt.R) runs `plot.R` in English and translates only the figure's text, with [`shared-pipeline/utils/traduzir_figura_pt.R`](../../shared-pipeline/utils/traduzir_figura_pt.R).
+   The script checks that the non-text part of the figure does not change and writes the dissertation version to `output/figures/delta-acesso-decil-governo-pt/`.
+   Compare it with this post's `fig-pt.png`.
 
 All of the upstream steps above are Tier A and are also run, in this same order, by [`shared-pipeline/build_public_data.R`](../../shared-pipeline/build_public_data.R).
 

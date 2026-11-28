@@ -188,7 +188,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </header>
 
 
-<p><img src="../../posts/delta-acesso-decil-governo/thumbnail.png" class="img-fluid"></p>
+<p><img src="../../posts/delta-acesso-decil-governo/fig-pt.png" class="img-fluid"></p>
 <section id="visão-geral" class="level2">
 <h2 class="anchored" data-anchor-id="visão-geral">Visão Geral</h2>
 <p>Esta figura mede o quanto a proporção de jovens de 18 a 24 anos que já ingressaram alguma vez no ensino superior mudou durante cada mandato presidencial brasileiro, decomposta por decil de renda, em um layout de dotplot (pontos de Cleveland). Cada painel é um mandato, mostrando um ponto por decil de renda com a variação total em pontos percentuais no acesso, do início ao fim daquele mandato. A figura oferece uma visão governo a governo de quem ganhou ou perdeu terreno no acesso ao ensino superior.</p>
@@ -240,7 +240,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <li><a href="../../shared-pipeline/pnadc/020_PNAD_Anual_Manual_Import_2001_2015.R"><code>shared-pipeline/pnadc/020_PNAD_Anual_Manual_Import_2001_2015.R</code></a> — baixa os microdados da PNAD Anual 2001–2015 do FTP do IBGE para <code>data-raw/pnad_anual_raw/</code> e os importa em <code>data-raw/harmonizing-br-data/output/PNAD_Anual_2001_2015.parquet</code></li>
 <li><a href="../../shared-pipeline/pnadc/050_PNAD_Historica_Manual_Import_1992_1999.R"><code>shared-pipeline/pnadc/050_PNAD_Historica_Manual_Import_1992_1999.R</code></a> — o mesmo para a PNAD Anual 1992–1999 (<code>PNAD_Anual_1992_1999.parquet</code>)</li>
 <li><a href="../../shared-pipeline/pnadc/035_Splice_Microdados.R"><code>shared-pipeline/pnadc/035_Splice_Microdados.R</code></a> — emenda PNAD Anual e PNAD Contínua no painel harmonizado — <code>Microdados_Todas_Idades_1992_2025.parquet</code> e <code>Microdados_Jovens_18_24_1992_2025.parquet</code> em <code>data-raw/harmonizing-br-data/output/</code> (carrega <code>shared-pipeline/utils/codigos_curso_pnad.R</code>)</li>
-<li><a href="../../posts/delta-acesso-decil-governo/plot.R"><code>plot.R</code></a> — lê <code>Microdados_Jovens_18_24_1992_2025.parquet</code> mais <code>data-raw/pnadc_consolidado_2012_2025_interview1.rds</code> (variáveis de desenho amostral para os anos da PNAD Contínua); grava a figura em <code>output/figures/delta-acesso-decil-governo/</code> — compare com o <code>thumbnail.png</code> deste post</li>
+<li><a href="../../posts/delta-acesso-decil-governo/plot.R"><code>plot.R</code></a> — lê <code>Microdados_Jovens_18_24_1992_2025.parquet</code> mais <code>data-raw/pnadc_consolidado_2012_2025_interview1.rds</code> (variáveis de desenho amostral para os anos da PNAD Contínua); grava a figura em inglês em <code>output/figures/delta-acesso-decil-governo/</code>. Compare com o <code>thumbnail.png</code> deste post.</li>
+<li><a href="../../posts/delta-acesso-decil-governo/plot-pt.R"><code>plot-pt.R</code></a> roda o <code>plot.R</code> em inglês e traduz só o texto da figura, com <a href="../../shared-pipeline/utils/traduzir_figura_pt.R"><code>shared-pipeline/utils/traduzir_figura_pt.R</code></a>. O script confere que a parte não textual da figura não muda e grava a versão da dissertação em <code>output/figures/delta-acesso-decil-governo-pt/</code>. Compare com <code>fig-pt.png</code> deste post.</li>
 </ol>
 <p>Todas as etapas upstream acima são Tier A e também são executadas, nesta mesma ordem, por <a href="../../shared-pipeline/build_public_data.R"><code>shared-pipeline/build_public_data.R</code></a>.</p>
 </section>

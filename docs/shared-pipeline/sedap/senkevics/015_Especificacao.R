@@ -149,8 +149,7 @@ expr_presenca <- function(ano, a = "e") {
 }
 
 # Deduplicacao entre edicoes: cada individuo entra UMA vez, pela ultima edicao
-# em que esteve presente nas quatro provas — a regra de fallback dos autores
-# (`ultimoenem`). A alternativa
+# em que aparece — a regra de fallback dos autores (`ultimoenem`). A alternativa
 # (MAX do ano agregando por CPF) e impossivel: agrupar por individuo cria grupos
 # de tamanho 1, exatamente o que a privacidade diferencial suprime.
 # A ausencia e detectada por NU_ANO, nao por CPF_MASC (unidade de privacidade).
@@ -192,8 +191,11 @@ expr_rfpc <- function(ano, base_real, a = "e") {
 #
 # Fronteira: valor IGUAL ao corte vai para o decil de BAIXO, como no cut() do
 # R (intervalos (a, b]) que o 025 e os autores usam. Ate 2026-10-20 o SQL
-# usava "<" e mandava o empate para o decil de cima. A tolerancia de 1e-4
-# cobre o arredondamento do corte a 6 casas.
+# usava "<" e mandava o empate para o decil de cima. Como a renda so assume
+# ~340 valores por edicao, o corte cai sempre num valor com muita massa: na
+# coorte 2019 o 1o decil tinha 8,7% em vez de 11,2%, e o 2o, 6,4% em vez de
+# 10,6%. A tolerancia de 1e-4 cobre o arredondamento do corte a 6 casas
+# (valores distintos de renda diferem em centavos).
 expr_decil <- function(valor, cortes_vec) {
   ramos <- paste(sprintf("WHEN %s <= %.6f THEN '%dD'", valor, cortes_vec[2:10] + 1e-4, 1:9), collapse = " ")
   sprintf("CASE WHEN %s IS NULL THEN 'NA' %s ELSE '10D' END", valor, ramos)

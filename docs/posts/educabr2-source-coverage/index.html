@@ -235,7 +235,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <h2 class="anchored" data-anchor-id="pipeline">Pipeline</h2>
 <p>Scripts for this analysis:</p>
 <ul>
-<li>Plotting: <a href="plot.R"><code>plot.R</code></a> — writes the figure to <code>output/figures/educabr2-source-coverage/</code> — compare it with this post’s <code>thumbnail.png</code></li>
+<li>Plotting: <a href="plot.R"><code>plot.R</code></a> — writes the figure in English to <code>output/figures/educabr2-source-coverage/</code>. Compare it with this post’s <code>thumbnail.png</code>.</li>
+<li>Portuguese version: <a href="plot-pt.R"><code>plot-pt.R</code></a> runs <code>plot.R</code> in English and translates only the figure’s text, with <a href="../../shared-pipeline/utils/traduzir_figura_pt.R"><code>shared-pipeline/utils/traduzir_figura_pt.R</code></a>. The script checks that the non-text part of the figure does not change and writes the dissertation version to <code>output/figures/educabr2-source-coverage-pt/</code>. Compare it with this post’s <code>fig-pt.png</code>.</li>
 <li>Upstream pipeline: no upstream script in this repository — the data comes embedded in the R package <a href="https://github.com/mancano-tales/educabr2"><code>educabr2</code></a> (<code>remotes::install_github("mancano-tales/educabr2")</code>).</li>
 </ul>
 </section>

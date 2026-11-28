@@ -1,0 +1,88 @@
+---
+title: "Access by ENEM Performance in All Ten Income Deciles: Four Cohorts (Replication of Senkevics et al., 2024)"
+date: 2026-11-28
+categories: [SEDAP+, ENEM, Renda, Replication]
+image: thumbnail.png
+description: "Predicted probability of no access and of entry into the public and private sectors by ENEM performance decile, for all ten income deciles, Brazil, 2012, 2014, 2017 and 2019 cohorts."
+resources:
+  - data/
+---
+
+![](fig-en.png)
+
+## Overview
+
+This figure extends the replication of Senkevics et al. (2024) to all ten income deciles, not only the poorest and the richest.
+For four cohorts of upper secondary completers, it shows the probability of no access and of entry into the public and private sectors in each ENEM performance decile.
+
+## Methodology
+
+Each line is a decile of per capita family income, from the poorest (light) to the richest (dark).
+Columns are the cohorts, and rows of panels are the destinations within five years.
+The distance between the first and the last curve is the income gap.
+Each cohort's matrices always had all ten income deciles, and the figure needs no new query.
+
+The design, the linkage between datasets and the departures from the authors are those of the post [2012 and 2019 cohorts](../replicacao-senkevics2024-coortes/).
+Each cohort is the group of upper secondary completers of one year, linked by masked CPF to ENEM and to the Higher Education Census through INEP's SEDAP+ platform.
+Deciles of per capita family income and of ENEM performance are computed within each cohort.
+Destination is observed within five years.
+
+## How to Cite
+
+If you use this figure or the pipeline behind it, please cite both the dissertation and this specific analysis. References follow APA 7th edition.
+
+**Dissertation (in preparation; the entry will be updated after the defense):**
+
+> Mançano, T. (2026). *Inequality in access to tertiary education in Brazil: Household incomes, reforming policies, and the politics of who gets in (1990s–2020s)* [Unpublished master's thesis]. University of São Paulo.
+
+**This figure and pipeline:**
+
+> Mançano, T. (2026, November 28). *Access by ENEM Performance in All Ten Income Deciles: Four Cohorts (Replication of Senkevics et al., 2024)* [Figure and reproducible pipeline]. Open Data Analysis. https://mancano-tales.github.io/open-data-analysis/posts/replicacao-senkevics2024-todos-decis/
+
+**In text:** (Mançano, 2026) — when citing several analyses from this catalog in the same work, APA distinguishes them as 2026a, 2026b, … in the order they appear in the reference list.
+
+**BibTeX:**
+
+```bibtex
+@mastersthesis{Mancano2026Thesis,
+  author = {Man\c{c}ano, Tales},
+  title  = {Inequality in Access to Tertiary Education in Brazil: Household
+            Incomes, Reforming Policies, and the Politics of Who Gets In
+            (1990s--2020s)},
+  school = {University of S\~{a}o Paulo},
+  year   = {2026},
+  type   = {Master's thesis},
+  note   = {Unpublished; Graduate Program in Political Science}
+}
+
+@misc{Mancano2026_replicacao_senkevics2024_todos_decis,
+  author       = {Man\c{c}ano, Tales},
+  title        = {Access by ENEM Performance in All Ten Income Deciles: Four Cohorts (Replication of Senkevics et al., 2024)},
+  year         = {2026},
+  month        = nov,
+  howpublished = {Open Data Analysis, \url{https://mancano-tales.github.io/open-data-analysis/posts/replicacao-senkevics2024-todos-decis/}},
+  note         = {Figure and reproducible pipeline. Source code: \url{https://github.com/mancano-tales/open-data-analysis}, folder posts/replicacao-senkevics2024-todos-decis/. Accessed YYYY-MM-DD}
+}
+```
+
+A permanent version (Git tag + Zenodo DOI) will be linked here once the dissertation is defended; until then, cite the page URL above and add the date you accessed it (source code: https://github.com/mancano-tales/open-data-analysis, folder `posts/replicacao-senkevics2024-todos-decis/`).
+
+## Pipeline
+
+The figure reads the four aggregate matrices redistributed in the post's [`data/`](data/) folder, one per cohort.
+
+1. [`plot.R`](plot.R) estimates each cell's probabilities and draws the figure.
+   With `FIG_IDIOMA=pt` (the default), it writes the Portuguese version, the one in the dissertation, to `output/figures/replicacao-senkevics2024-todos-decis-pt/`.
+   With `FIG_IDIOMA=en`, it writes the English version to `output/figures/replicacao-senkevics2024-todos-decis/`.
+   Compare them with this post's `fig-en.png` and `fig-pt.png`.
+
+To re-extract the matrices from the linked microdata, follow the `shared-pipeline/sedap/senkevics/` chain described in the post [2012 and 2019 cohorts](../replicacao-senkevics2024-coortes/), once per cohort, with `COORTE_ANO` set to 2012, 2014, 2017 and 2019.
+Re-extraction requires an INEP SEDAP+ credential exported as `SEDAP_TOKEN`.
+
+## Reproducibility
+
+**Tier: B (redistributed aggregate)**
+
+The figure runs without any credential from the aggregate matrices in `data/`, one per cohort.
+Each row is a count of students in a cell of income decile, performance decile and destination, with no individual record.
+The counts already include the differential privacy noise of the SEDAP+ platform.

@@ -60,7 +60,11 @@ A permanent version (Git tag + Zenodo DOI) will be linked here once the disserta
 
 Scripts for this analysis:
 
-- Plotting: [`plot.R`](plot.R) — writes the figure to `output/figures/educabr2-progression-gdr6/` — compare it with this post's `thumbnail.png`
+- Plotting: [`plot.R`](plot.R) — writes the figure in English to `output/figures/educabr2-progression-gdr6/`.
+   Compare it with this post's `thumbnail.png`.
+- Portuguese version: [`plot-pt.R`](plot-pt.R) runs `plot.R` in English and translates only the figure's text, with [`shared-pipeline/utils/traduzir_figura_pt.R`](../../shared-pipeline/utils/traduzir_figura_pt.R).
+  The script checks that the non-text part of the figure does not change and writes the dissertation version to `output/figures/educabr2-progression-gdr6-pt/`.
+  Compare it with this post's `fig-pt.png`.
 - Upstream pipeline: no upstream script in this repository — the data comes embedded in the R package [`educabr2`](https://github.com/mancano-tales/educabr2) (`remotes::install_github("mancano-tales/educabr2")`).
 
 ## Reproducibility

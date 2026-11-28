@@ -1,526 +1,494 @@
 # ==============================================================================
-# SCRIPT: 097D_Tese.R
+# SCRIPT: 097I_Tese_Wagstaff_Direto_Sem_IC.R
 #
-# Versão para dissertação do 097D_Wagstaff_Erreygers_Access_Enrollment.R —
-# MESMO cálculo (Wagstaff via regressão GLM ponderada, Kish DEFF=2.0), só o
-# gráfico do índice de Wagstaff (não o de Erreygers nem o combinado), com as
-# convenções visuais desenvolvidas em 042C_Tese*.R (NEWS.md 2026-06-30):
+# VERSAO ALTERNATIVA DAS FIGURAS DE WAGSTAFF (pedido do autor, 2026-11-04):
+# sem margem de erro e sem regressao, so o calculo do indice.
 #
-#   1. source(plot_theme.R) + thesis_theme() — fonte Latin Modern, não o
-#      theme_minimal() padrão com fonte sans do sistema
-#   2. Sem título/subtítulo/caption embutidos na imagem — Quarto fornece
-#      fig-cap e nota (toggles MOSTRAR_TITULO/MOSTRAR_FONTE)
-#   3. Cor do Age Group (a codificação de dados primária) trocada para
-#      Okabe-Ito via scale_colour_thesis() — antes eram hex ad hoc
-#      ("#2C3E50"/"#E74C3C"), violando WRITING-STYLE.md §13.3
-#   4. Canvas = LARGURA_PAISAGEM x ALTURA_PAISAGEM (figura citada como página
-#      paisagem cheia, \begin{landscape} no .qmd) — o canvas original
-#      (24x15cm) já estava muito próximo do tamanho real de exibição
-#      paisagem (24,62x15,92cm), então a correção aqui é mais leve que em
-#      042C_Tese.R
-#   5. finalizar_figura() em vez de ggsave() manual
+#   C = 2 cov_w(y, r) / mu        W = C / (1 - mu)
 #
-# O QUE NÃO MUDOU: toda a seção de cálculo (weighted_frac_rank,
-# calc_indices_se, o loop por ano, res_long) é idêntica ao script original —
-# cópia exata, sem alterar a metodologia.
+# onde y e o resultado binario, r o posto fracionario ponderado de renda e mu a
+# media ponderada de y. Nao usa o pacote survey, nao usa DEFF e nao desenha
+# faixa. Os valores devem coincidir com os das figuras atuais; a secao 3 confere.
 #
-# Banner de governo/partido: mantido (não é "chrome" redundante aqui — é uma
-# codificação de dado substantivo, o partido no poder, ancorada no eixo
-# temporal). Cores do banner permanecem tons pastéis customizados (não
-# Okabe-Ito) DELIBERADAMENTE: são anotação de contexto secundária, não a
-# codificação de dado primária (que é Age Group, via cor) — usar Okabe-Ito
-# também ali criaria colisão visual com as linhas. Mesma lógica de separação
-# "dado primário vs. contexto" já usada no projeto.
+# FIGURAS (rascunhos em output/graphs/; com PROMOVER = TRUE, a secao 9
+# promove as quatro para 6-images-tables/final/, decisao do autor de 2026-11-08):
+#   1. Acesso e matricula, com painel de Gini e renda (versao de 097D)
+#   2. Decomposicao em elegibilidade e transicao      (versao de 097H)
+#   3. Serie condicional com postos reordenados       (versao de 097G)
+#   4. Matricula por rede                             (versao de 043)
 #
-# PARA INSERÇÃO NO .qmd:
-#   fig-cap: "Relative inequality in tertiary education access and
-#             enrollment, by age group, Brazil 1992–2025 (Wagstaff
-#             concentration index)."
-#   fig-label: fig-wagstaff-acesso-matricula
+# AMOSTRAS: as mesmas de cada script de origem. ANO_SPLICE = 2015, renda > 0.
 #
-# VER TAMBÉM: 097D_Wagstaff_Erreygers_Access_Enrollment.R (gera também
-# Erreygers e a versão combinada/facetada — não tratadas aqui ainda)
+# ENTRADAS: output/Microdados_Todas_Idades_1992_2025.parquet
+#           output/238_serie_desigualdade_oficial.rds
+#           output/242_serie_renda_domiciliar.rds
+#           4-DA-Code/output/dados_rede_publica_privada_2001_2025.rds
+# SAIDA:    output/097I_wagstaff_direto_sem_ic.csv
+#
+# OPEN DATA ANALYSIS: copia do script da dissertacao (versao de 2026-11-08,
+# a mesma das figuras depositadas), com tres ajustes.
+#   1. Caminhos: data-raw/harmonizing-br-data/output/ e
+#      data-raw/rede-publica-privada/ (gravado por
+#      shared-pipeline/pnadc/043_Extrair_Rede_Publica_Privada.R).
+#   2. A conferencia da secao 3 so roda para as series de referencia que
+#      existirem em data-raw/ (na dissertacao, todas existem).
+#   3. FIG_IDIOMA=pt (padrao, identico a dissertacao) ou en: muda so o texto
+#      das figuras e a pasta de saida (sufixo -pt).
+# As quatro figuras saem em output/figures/<fig-label>[-pt]/.
+# Este mesmo script esta nos quatro posts das figuras de Wagstaff.
 # ==============================================================================
 
-MOSTRAR_TITULO <- FALSE
-MOSTRAR_FONTE  <- FALSE
-
-library(arrow)
-library(dplyr)
-library(tidyr)
-library(ggplot2)
-library(survey)
-library(here)
-library(patchwork)
+suppressPackageStartupMessages({
+  library(arrow)
+  library(dplyr)
+  library(tidyr)
+  library(ggplot2)
+  library(here)
+  library(patchwork)
+})
 
 source(here::here("shared-pipeline", "utils", "plot_theme.R"))
 theme_set(thesis_theme(base_size = 14))
-options(survey.lonely.psu = "adjust")
 
 BASE_DIR <- here::here("data-raw", "harmonizing-br-data")
+ANO_SPLICE <- 2015L
+IDIOMA <- Sys.getenv("FIG_IDIOMA", "pt")
+stopifnot(IDIOMA %in% c("pt", "en"))
+TR <- function(pt, en) if (IDIOMA == "pt") pt else en
+SUFIXO <- if (IDIOMA == "pt") "-pt" else ""
 
 # ==============================================================================
-# 1. FUNÇÕES DE CÁLCULO — idênticas ao script original
+# 1. O INDICE
 # ==============================================================================
-weighted_frac_rank <- function(x, w) {
-  Nw  <- sum(w)
+# Posto fracionario ponderado. Empates recebem o mesmo posto: peso acumulado
+# antes do grupo mais metade do peso do grupo, dividido pelo peso total.
+posto_fracionario <- function(x, w) {
   ord <- order(x)
-  x_s <- x[ord]; w_s <- w[ord]
-  cumw <- cumsum(w_s)
-  r_s  <- (cumw - w_s / 2) / Nw
-  runs <- rle(x_s)
-  pos  <- 1L
-  for (k in seq_along(runs$lengths)) {
-    len <- runs$lengths[k]
-    if (len > 1L) {
-      idx <- pos:(pos + len - 1L)
-      r_s[idx] <- weighted.mean(r_s[idx], w_s[idx])
-    }
-    pos <- pos + len
-  }
+  xs <- x[ord]
+  ws <- w[ord]
+  g <- cumsum(c(TRUE, xs[-1L] != xs[-length(xs)]))
+  Wg <- as.vector(rowsum(ws, g, reorder = FALSE))
   r <- numeric(length(x))
-  r[ord] <- r_s
+  r[ord] <- ((cumsum(Wg) - Wg / 2) / sum(Wg))[g]
   r
 }
 
-calc_indices_se <- function(y, w, x_income) {
-  ok <- !is.na(y) & !is.na(w) & !is.na(x_income) & w > 0
-  y <- y[ok]; w <- w[ok]; x <- x_income[ok]
-  if (length(y) < 20) return(data.frame(W=NA, se_W=NA, E=NA, se_E=NA))
-
+# Com `r` informado, usa esse posto (termo da transicao do 097H) e centra na
+# media ponderada de r, que so e 0,5 quando o posto e da propria amostra.
+indice <- function(y, w, x = NULL, r = NULL) {
+  ok <- !is.na(y) & !is.na(w) & w > 0
+  if (is.null(r)) ok <- ok & !is.na(x) else ok <- ok & !is.na(r)
+  y <- y[ok]
+  w <- w[ok]
+  r <- if (is.null(r)) posto_fracionario(x[ok], w) else r[ok]
   mu <- weighted.mean(y, w)
-  if (mu <= 0 | mu >= 1) return(data.frame(W=NA, se_W=NA, E=NA, se_E=NA))
-
-  r <- weighted_frac_rank(x, w)
-  var_r <- weighted.mean((r - 0.5)^2, w)
-
-  y_star <- 2 * var_r * (y / mu)
-
-  df_temp <- data.frame(y_star=y_star, r=r, w=w)
-  des <- svydesign(ids=~1, weights=~w, data=df_temp)
-  fit_svy <- svyglm(y_star ~ r, design=des)
-
-  C <- coef(fit_svy)["r"]
-  se_C <- SE(fit_svy)["r"]
-
-  se_C_adj <- se_C * sqrt(2.0)
-
-  W <- C / (1 - mu)
-  se_W <- se_C_adj / (1 - mu)
-
-  E <- 4 * mu * C
-  se_E <- 4 * mu * se_C_adj
-
-  data.frame(W = as.numeric(W), se_W = as.numeric(se_W),
-             E = as.numeric(E), se_E = as.numeric(se_E))
-}
-
-# ==============================================================================
-# 2. CÁLCULO PNAD — idêntico ao script original, com CACHE em RDS.
-# O cálculo (regressão GLM ponderada por ano x cenário, em ~12 milhões de
-# linhas) é custoso e não muda entre iterações de estilo do gráfico. Apague
-# o arquivo de cache (ou ponha FORCE_RECALC <- TRUE) para recalcular do zero
-# — ex: se a base de dados for atualizada.
-# ==============================================================================
-FORCE_RECALC <- FALSE
-CACHE_RES <- file.path(BASE_DIR, "output", "097D_Tese_cache_res_long.rds")
-
-# ANO_SPLICE (2026-07-06, correcao de bug): o cache antigo somava, para
-# 2012-2015, respondentes de AMBAS as fontes (PNAD Anual e PNAD Continua)
-# numa unica conta por ano -- o parquet carrega as duas para esses anos
-# (overlap de campo), e este script nunca filtrava por fonte, ao contrario
-# de 041H/041K/245D (que usam `!(fonte == "PNAD Continua" & ano <= 2015L)`).
-# Confirmado via contagem de linhas (ex.: 2014 tinha 335.584 PNAD Anual +
-# 461.052 PNAD Continua entrando juntas no mesmo calculo). Alinhado aqui ao
-# mesmo ano de emenda do resto do projeto (2015/2016), o que tambem resolve
-# a inconsistencia da fonte desta figura (antes dizia "1992-2011"/"2012-
-# 2024", divergente das figuras irmas).
-ANO_SPLICE <- 2015L
-
-if (file.exists(CACHE_RES) && !FORCE_RECALC) {
-  cat("Lendo cache de res_long (", CACHE_RES, ") — apague o arquivo para recalcular.\n")
-  res_long <- readRDS(CACHE_RES)
-} else {
-  cat("Carregando microdados completos PNAD...\n")
-  df <- read_parquet(file.path(BASE_DIR, "output/Microdados_Todas_Idades_1992_2025.parquet"))
-
-  base <- df |>
-    filter(!is.na(peso), !is.na(renda_real), !is.na(renda_dom_pcta), renda_dom_pcta < 99999999999, renda_real > 0,
-           # Fonte unica por ano (overlap 2012-2015 nas duas fontes): PNAD
-           # Anual ate ANO_SPLICE, PNAD Continua dali em diante -- ver nota
-           # acima. Mesmo criterio de 041H_Tese_Decil_Lines_Censo.R.
-           !(fonte == "PNAD Contínua" & ano <= ANO_SPLICE))
-
-  cat("Calculando cenários PNAD...\n")
-  res_list <- list()
-
-  for (ano_cor in sort(unique(base$ano))) {
-    d_ano <- base |> filter(ano == ano_cor)
-
-    d1824 <- d_ano |> filter(idade >= 18, idade <= 24)
-    d1864 <- d_ano |> filter(idade >= 18, idade <= 64)
-
-    w1 <- calc_indices_se(d1824$ens_sup, d1824$peso, d1824$renda_real)
-    w2 <- calc_indices_se(d1824$ens_sup_a, d1824$peso, d1824$renda_real)
-    w3 <- calc_indices_se(d1864$ens_sup, d1864$peso, d1864$renda_real)
-    w4 <- calc_indices_se(d1864$ens_sup_a, d1864$peso, d1864$renda_real)
-
-    res_list[[length(res_list) + 1]] <- data.frame(
-      ano = ano_cor,
-      cenario = c("18-24 Access (ever enrolled)", "18-24 Enrollment (currently enrolled)",
-                  "18-64 Access (ever enrolled)", "18-64 Enrollment (currently enrolled)"),
-      W = c(w1$W, w2$W, w3$W, w4$W),
-      se_W = c(w1$se_W, w2$se_W, w3$se_W, w4$se_W),
-      E = c(w1$E, w2$E, w3$E, w4$E),
-      se_E = c(w1$se_E, w2$se_E, w3$se_E, w4$se_E)
-    )
+  if (length(y) < 20L || mu <= 0 || mu >= 1) {
+    return(data.frame(mu = NA_real_, C = NA_real_, W = NA_real_))
   }
-
-  res <- bind_rows(res_list) |>
-    mutate(
-      grupo_idade = ifelse(grepl("18-24", cenario), "Youth (18-24)", "Adults (18-64)"),
-      tipo = ifelse(grepl("Access", cenario), "Access (ever enrolled)", "Enrollment (currently enrolled)")
-    )
-
-  res_long <- res |>
-    pivot_longer(cols = c(W, E), names_to = "indice", values_to = "valor") |>
-    mutate(
-      se = ifelse(indice == "W", se_W, se_E),
-      lower = valor - 1.96 * se,
-      upper = valor + 1.96 * se
-    )
-
-  saveRDS(res_long, CACHE_RES)
+  C <- 2 * weighted.mean((y - mu) * (r - weighted.mean(r, w)), w) / mu
+  data.frame(mu = mu, C = C, W = C / (1 - mu))
 }
 
-data_lines <- res_long |> filter(indice == "W")
+# ==============================================================================
+# 2. CALCULO
+# ==============================================================================
+cat("Carregando microdados...\n")
+base <- read_parquet(
+  file.path(BASE_DIR, "output/Microdados_Todas_Idades_1992_2025.parquet"),
+  col_select = c("ano", "fonte", "idade", "peso", "renda_dom_pcta", "renda_real",
+                 "medio_completo", "ens_sup", "ens_sup_a")
+) |>
+  filter(!is.na(peso), !is.na(renda_real), !is.na(renda_dom_pcta),
+         renda_dom_pcta < 99999999999, renda_real > 0,
+         !(fonte == "PNAD Contínua" & ano <= ANO_SPLICE))
 
-# Ano final REAL da serie, para que legenda e fonte nunca contradigam o PDF
-ANO_MAX_SERIE <- max(res_long$ano, na.rm = TRUE)
-cat(sprintf("Serie cobre ate %d\n", ANO_MAX_SERIE))
+acesso <- list()
+funil <- list()
+cond <- list()
+
+for (ano_cor in sort(unique(base$ano))) {
+  d_ano <- base |> filter(ano == ano_cor)
+  d1824 <- d_ano |> filter(idade >= 18L, idade <= 24L)
+  d1864 <- d_ano |> filter(idade >= 18L, idade <= 64L)
+
+  acesso[[length(acesso) + 1L]] <- bind_rows(
+    cbind(cenario = "18-24 Access (ever enrolled)",
+          indice(d1824$ens_sup, d1824$peso, d1824$renda_real)),
+    cbind(cenario = "18-24 Enrollment (currently enrolled)",
+          indice(d1824$ens_sup_a, d1824$peso, d1824$renda_real)),
+    cbind(cenario = "18-64 Access (ever enrolled)",
+          indice(d1864$ens_sup, d1864$peso, d1864$renda_real)),
+    cbind(cenario = "18-64 Enrollment (currently enrolled)",
+          indice(d1864$ens_sup_a, d1864$peso, d1864$renda_real))
+  ) |> mutate(ano = ano_cor, .before = 1)
+
+  # Amostra do 097F/097H: 18-24 com os dois desfechos observados, peso > 0
+  d <- d1824 |> filter(!is.na(medio_completo), !is.na(ens_sup), peso > 0)
+  d$r <- posto_fracionario(d$renda_real, d$peso)
+  d_eleg <- d |> filter(medio_completo == 1L)
+
+  i_sup <- indice(d$ens_sup, d$peso, r = d$r)
+  i_em <- indice(d$medio_completo, d$peso, r = d$r)
+  i_T <- indice(d_eleg$ens_sup, d_eleg$peso, r = d_eleg$r)
+  i_em_w <- indice(d$medio_completo, d$peso, d$renda_real)
+  i_cond <- indice(d_eleg$ens_sup, d_eleg$peso, d_eleg$renda_real)
+
+  funil[[length(funil) + 1L]] <- data.frame(
+    ano = ano_cor, mu_sup = i_sup$mu, C_sup = i_sup$C, C_em = i_em$C, C_T = i_T$C
+  )
+  cond[[length(cond) + 1L]] <- data.frame(
+    ano = ano_cor, W_em = i_em_w$W, W_sup = i_sup$W, W_cond = i_cond$W
+  )
+  cat(sprintf("  %d ok\n", ano_cor))
+}
+rm(base)
+invisible(gc())
+
+acesso <- bind_rows(acesso)
+funil <- bind_rows(funil) |>
+  mutate(W_sup = C_sup / (1 - mu_sup),
+         W_part_em = C_em / (1 - mu_sup),
+         W_part_T = C_T / (1 - mu_sup))
+cond <- bind_rows(cond)
+
+CACHE_REDE <- here::here("data-raw", "rede-publica-privada", "dados_rede_publica_privada_2001_2025.rds")
+if (!file.exists(CACHE_REDE)) {
+  stop("Dados por rede ausentes. Rode antes: ",
+       "shared-pipeline/pnadc/043_Extrair_Rede_Publica_Privada.R", call. = FALSE)
+}
+dados_rede <- readRDS(CACHE_REDE)
+SERIES_REDE <- c(ens_sup_a = "Sistema como um todo", rede_pub = "Rede pública",
+                 rede_priv = "Rede privada")
+ROTULO_REDE <- TR(SERIES_REDE, c("Overall", "Public network", "Private network"))
+rede <- lapply(sort(unique(dados_rede$ano)), function(a) {
+  df_a <- filter(dados_rede, ano == a)
+  bind_rows(lapply(names(SERIES_REDE), function(col) {
+    cbind(ano = a, serie = SERIES_REDE[[col]],
+          indice(df_a[[col]], df_a$peso, df_a$renda_dom_pcta))
+  }))
+}) |> bind_rows()
 
 # ==============================================================================
-# 3. BANNER DE GOVERNO — SEM cor/caixa/linha tracejada (decisões do autor,
-# 2026-06-30). Os blocos de governo agora usam EXATAMENTE os anos de
-# transição declarados pelo autor (ANOS_EIXO) como fronteira — não mais o
-# esquema antigo (ini/fim ± 0.5), que não coincidia com esses anos. O último
-# bloco (Lula III) termina em FIM_DADOS (2025), o último ano de dados, em
-# vez de seguir até 2026 — ver Regra de corte do eixo abaixo.
+# 3. CONFERENCIA COM AS SERIES DAS FIGURAS ATUAIS
 # ==============================================================================
-# DERIVADO DO DADO, nao fixo (2026-08-09). Estava escrito 2024 a mao, o que
-# produzia dois defeitos ao estender a serie: a faixa de Lula III parava um ano
-# antes do dado, e — o que o autor notou — o eixo perdia a marca de 2023. A
-# regra do scale_x_anos_tese descarta uma marca de mandato a <= 1 ano do
-# extremo; com o extremo em 2024, |2023-2024| = 1 e o 2023 caia, deixando no
-# lugar um "2024" que nao significa nada alem de "ultimo ano". Com o extremo
-# em 2025 a distancia vira 2 e o 2023, que e inicio de mandato, reaparece.
-FIM_DADOS <- ANO_MAX_SERIE
+dif_max <- function(a, b) max(abs(a - b), na.rm = TRUE)
+cat("\nCONFERENCIA (maior diferenca absoluta em W):\n")
 
-# Anos do eixo X = anos de transição de governo (eleição/posse/impeachment),
-# não um intervalo regular arbitrário — pedido do autor, 2026-06-30. Esses
-# mesmos anos SÃO as fronteiras dos blocos de governo (não um esquema
-# separado): cada governo vai de um ANOS_EIXO[i] ao próximo, exceto o
-# último, que vai até FIM_DADOS.
-# 2026-08-09: passou a vir do plot_theme.R (ANOS_TRANSICAO_GOV) em vez de uma
-# copia local. A copia daqui era a ORIGEM do vetor que as outras figuras
-# adotaram, e trazia dois marcos pelo ano da ELEICAO: Dilma I em 2010 e Dilma
-# II em 2014. O autor decidiu (2026-08-09) que o criterio e a POSSE — 2011 e
-# 2015 —, e centralizar impede que a divergencia reapareca.
-ANOS_EIXO <- ANOS_TRANSICAO_GOV
-NOMES_GOV <- NOMES_GOV_CURTO
+conferir <- function(f) file.exists(f) || {cat("  (sem referencia: ", basename(f), ")\n", sep = ""); FALSE}
+if (conferir(file.path(BASE_DIR, "output", "097D_Tese_cache_res_long.rds"))) {
+ref_d <- readRDS(file.path(BASE_DIR, "output", "097D_Tese_cache_res_long.rds")) |>
+  filter(indice == "W") |>
+  select(ano, cenario, W_ref = valor)
+chk_d <- acesso |> inner_join(ref_d, by = c("ano", "cenario"))
+cat(sprintf("  097D (%d celulas): %.2e\n", nrow(chk_d), dif_max(chk_d$W, chk_d$W_ref)))
+}
 
-# Abreviação SÓ nos períodos curtos demais para o nome completo no tamanho
-# de fonte dos eixos (pedido do autor, 2026-06-30): Dilma II e Lula III
-# (mandato em curso). Os demais mantêm o nome completo.
-# Vem do plot_theme.R (2026-08-09) — a copia local aqui era a origem do vetor
-# que as outras figuras herdaram, e mante-la duplicada foi o que permitiu a
-# divergencia de criterio (eleicao vs posse) passar despercebida.
+if (conferir(file.path(BASE_DIR, "output", "097H_wagstaff_decomposicao_funil.rds"))) {
+ref_h <- readRDS(file.path(BASE_DIR, "output", "097H_wagstaff_decomposicao_funil.rds"))
+chk_h <- funil |> inner_join(ref_h, by = "ano", suffix = c("", "_ref"))
+cat(sprintf("  097H (%d anos): C_sup %.2e ; C_em %.2e ; C_T %.2e\n", nrow(chk_h),
+            dif_max(chk_h$C_sup, chk_h$C_sup_ref), dif_max(chk_h$C_em, chk_h$C_em_ref),
+            dif_max(chk_h$C_T, chk_h$C_T_ref)))
+}
 
-GOV <- data.frame(
-  nome      = NOMES_GOV_CURTO,
-  xband_min = ANOS_EIXO,
-  xband_max = c(ANOS_EIXO[-1], FIM_DADOS),
-  stringsAsFactors = FALSE
+if (conferir(file.path(BASE_DIR, "output", "097F_diag_wagstaff_transicao_decomposicao.rds"))) {
+ref_f <- readRDS(file.path(BASE_DIR, "output", "097F_diag_wagstaff_transicao_decomposicao.rds")) |>
+  filter(faixa == "Ages 18-24", serie == "Tertiary access | completed US") |>
+  select(ano, W_ref = W)
+chk_f <- cond |> inner_join(ref_f, by = "ano")
+cat(sprintf("  097F/097G condicional (%d anos): %.2e\n", nrow(chk_f),
+            dif_max(chk_f$W_cond, chk_f$W_ref)))
+}
+
+REF_REDE <- here::here("data-raw", "rede-publica-privada", "wagstaff_timeseries_rede_publica_privada_2001_2025.csv")
+if (conferir(REF_REDE)) {
+ref_r <- read.csv(REF_REDE) |>
+  mutate(serie = unname(c("Overall" = "Sistema como um todo", "Public network" = "Rede pública",
+                          "Private network" = "Rede privada")[serie])) |>
+  select(ano, serie, W_ref = W)
+chk_r <- rede |> inner_join(ref_r, by = c("ano", "serie"))
+cat(sprintf("  043 (%d celulas, CSV com 6 casas): %.2e\n", nrow(chk_r), dif_max(chk_r$W, chk_r$W_ref)))
+}
+
+erro_soma <- max(abs(funil$C_em + funil$C_T - funil$C_sup))
+cat(sprintf("  Identidade C_sup = C_EM + T: %.2e\n", erro_soma))
+if (erro_soma > 1e-6) stop("Decomposicao nao fecha.")
+
+write.csv(
+  bind_rows(
+    acesso |> transmute(ano, figura = "acesso", serie = cenario, W),
+    funil |> pivot_longer(c(W_sup, W_part_em, W_part_T), names_to = "serie", values_to = "W") |>
+      transmute(ano, figura = "funil", serie, W),
+    cond |> pivot_longer(c(W_em, W_sup, W_cond), names_to = "serie", values_to = "W") |>
+      transmute(ano, figura = "condicional", serie, W),
+    rede |> transmute(ano, figura = "rede", serie, W)
+  ),
+  file.path(BASE_DIR, "output", "097I_wagstaff_direto_sem_ic.csv"), row.names = FALSE
 )
-GOV$x_label     <- (GOV$xband_min + GOV$xband_max) / 2
-GOV$hjust_label <- 0.5
-# Caso especial — "L. III" (2023-2025, mandato em curso): mesmo abreviado, centrar
-# num intervalo curto ainda invade "Bolsonaro" à esquerda. Ancora pela
-# borda esquerda do próprio período, crescendo para a direita — região que
-# está vazia, já que não há mais dados depois de 2025.
-idx_ultimo <- nrow(GOV)
-GOV$x_label[idx_ultimo]     <- GOV$xband_min[idx_ultimo]
-GOV$hjust_label[idx_ultimo] <- 0
 
-# Sublinhado sutil (sem cor de fundo) marcando o período exato de cada
-# governo — pedido do autor após confirmarmos por diagnóstico (linha guia +
-# ponto no centro matemático + hjust fixo) que o texto já estava
-# corretamente centralizado: o "desvio" percebido era efeito perceptivo de
-# texto curto centralizado num espaço largo sem nenhuma demarcação visual.
-# Pequeno recuo (0.08 ano) em cada ponta para os traços vizinhos não se
-# tocarem visualmente.
-GOV$seg_min <- GOV$xband_min + 0.08
-GOV$seg_max <- GOV$xband_max - 0.08
+# ==============================================================================
+# 4. ELEMENTOS COMUNS
+# ==============================================================================
+FIM_DADOS <- max(acesso$ano)
+virgula <- function(digitos) {
+  function(x) formatC(x, format = "f", digits = digitos, decimal.mark = TR(",", "."))
+}
 
-# Escala X compartilhada entre os dois painéis — garante alinhamento exato
-# (patchwork casa as larguras dos painéis automaticamente ao empilhar com /).
-# Sem 'limits' explícito: o domínio é o dos próprios dados (1992-2025). A
-# expansão à direita usa 'add' (unidades absolutas de ano, não proporcional)
-# — só o suficiente para o rótulo "L. III" caber sem ser cortado pela borda
-# do canvas. Isso NÃO move onde a linha de dados termina (ainda é 2025) —
-# só reserva espaço de rótulo, não espaço morto (pedido do autor:
-# "as linhas pararem junto com 2025").
-# NOTA (2026-07-06): os TICKS/RÓTULOS do eixo agora usam a grade padronizada
-# scale_x_anos_tese() (WRITING-STYLE.md Sec 13.8) em vez de ANOS_EIXO direto
-# -- ANOS_EIXO tinha 2014 e 2016 (Dilma II/Temer) a só 2 anos de distância,
-# a menor lacuna de toda a grade, colidindo os rótulos "2014"/"2016" no
-# formato retrato. ANOS_EIXO continua em uso para as FRONTEIRAS do banner de
-# governos acima (GOV$xband_min/xband_max, geom_segment/geom_text), que
-# precisam ser os anos exatos de transição -- só o eixo compartilhado (ticks
-# visíveis) passa a usar a grade de mandatos.
-# Folga a direita de 1.8 ano: so o necessario para o rotulo "L. III" do banner.
-# Foi testada uma folga de 9 anos para acomodar rotulagem direta das series, e
-# revertida — comprimia o painel e colidia os rotulos do banner e do eixo.
-scale_x_compartilhada <- scale_x_anos_tese(
-  anos   = c(ANOS_EIXO, FIM_DADOS),
+scale_x_serie <- scale_x_anos_tese(
+  anos   = c(ANOS_TRANSICAO_GOV, FIM_DADOS),
   expand = expansion(mult = c(0.015, 0), add = c(0, 1.8))
 )
-
-# ==============================================================================
-# 4. GRÁFICO — dois painéis empilhados via patchwork (NÃO mais um único
-# painel com o banner "flutuando" acima dos dados). Decisão 2026-06-30: o
-# banner estava tecnicamente dentro da área de plotagem (o ggplot expandia o
-# eixo Y automaticamente para acomodá-lo), o que fazia a grade/tick de 0.9
-# tocar visualmente as caixas. Um painel de contexto separado, sem eixo Y,
-# empilhado sobre o painel de dados — a mesma lógica estrutural por trás do
-# facet_wrap() de 042C_Tese_Dotplot.R (rótulo de categoria separado do dado),
-# adaptada para série temporal em vez de pequenos múltiplos.
-# Formato retrato (LARGURA_TEXTO): 10 rótulos de governo em 15,9cm precisam
-# de fonte menor — ao contrário de quando a figura ocupava 24,6cm no
-# formato paisagem. Os eixos do painel de dados mantêm 13pt (base_size-1);
-# o banner acima usa 8pt, suficiente para caber sem colidir.
-# ==============================================================================
-TAMANHO_EIXO_PT <- 8                     # banner de governo, retrato 15,9cm
-TAMANHO_EIXO_MM <- TAMANHO_EIXO_PT / .pt  # ggplot2::.pt converte pt -> mm para geom_text(size=)
-
-p_banner <- ggplot(GOV) +
-  geom_segment(aes(x = seg_min, xend = seg_max, y = 0.12, yend = 0.12),
-               colour = "grey75", linewidth = 0.5) +
-  geom_text(data = GOV[-idx_ultimo, ], aes(x = x_label, y = 0.55, label = nome),
-            hjust = 0.5, size = TAMANHO_EIXO_MM, fontface = "bold",
-            colour = "#222222", family = THESIS_FONT) +
-  geom_text(data = GOV[idx_ultimo, ], aes(x = x_label, y = 0.55, label = nome),
-            hjust = 0, size = TAMANHO_EIXO_MM, fontface = "bold",
-            colour = "#222222", family = THESIS_FONT) +
-  scale_x_compartilhada +
-  scale_y_continuous(limits = c(0, 1), expand = c(0, 0)) +
-  # clip="off": "Itamar" (primeiro bloco) estava sendo cortado em "amar" pela
-  # borda esquerda do painel — o texto centralizado excede ligeiramente o
-  # domínio expandido. Sem geom de dados aqui além do texto, não há risco de
-  # cortar algo que devesse ficar cortado.
-  coord_cartesian(clip = "off") +
-  labs(x = NULL, y = NULL) +
-  theme_void(base_family = THESIS_FONT) +
-  theme(plot.margin = margin(2, 5.5, 1, 5.5))
-
-# ── LEGENDA UNICA DAS QUATRO SERIES (2026-08-09, a pedido do autor) ──────────
-# ANTES: duas legendas empilhadas — "Metric" (forma/tracejado, em preto) e
-# "Age Group" (cor, em bolinhas) —, e o leitor tinha de cruzar 2x2 de cabeca
-# para identificar cada curva. Nenhuma das chaves mostrava a aparencia REAL de
-# nenhuma das quatro series: a de "Metric" nao tinha cor, a de "Age Group" nao
-# tinha tracejado.
-# TENTATIVA DESCARTADA: rotulagem direta na ponta de cada linha. Funciona em
-# principio (as quatro terminam separadas), mas nesta figura nao cabe — os
-# rotulos exigiam ~9 anos de folga a direita, o que comprimiu o painel e passou
-# a colidir os nomes dos governos no banner ("Dilma I D. II Temer Bolsonaro")
-# e os anos do eixo. Custo horizontal alto demais para retrato com 33 anos.
-# AGORA: uma legenda so, com as quatro series, cada chave exibindo cor +
-# tracejado + simbolo de verdade. Custa uma linha vertical em vez de largura.
-NIVEIS_SERIE <- c(
-  "18-64 Access (ever enrolled)", "18-24 Access (ever enrolled)",
-  "18-24 Enrollment (currently enrolled)", "18-64 Enrollment (currently enrolled)"
-)
-LBL_SERIE_W <- c(
-  "18-64 Access (ever enrolled)"          = "Ages 18–64, ever enrolled",
-  "18-24 Access (ever enrolled)"          = "Ages 18–24, ever enrolled",
-  "18-24 Enrollment (currently enrolled)" = "Ages 18–24, currently enrolled",
-  "18-64 Enrollment (currently enrolled)" = "Ages 18–64, currently enrolled"
-)
-COR_ADULTO <- PALETA_QUALITATIVA[[1]]
-COR_JOVEM  <- PALETA_QUALITATIVA[[2]]
-COR_SERIE_W <- setNames(c(COR_ADULTO, COR_JOVEM, COR_JOVEM, COR_ADULTO), NIVEIS_SERIE)
-LTY_SERIE_W <- setNames(c("solid", "solid", "dashed", "dashed"), NIVEIS_SERIE)
-SHP_SERIE_W <- setNames(c(16, 16, 17, 17), NIVEIS_SERIE)
-
-data_lines <- data_lines |>
-  mutate(serie_w = factor(cenario, levels = NIVEIS_SERIE))
-
-p_main <- ggplot() +
-  geom_ribbon(data = data_lines, aes(x = ano, ymin = lower, ymax = upper, group = cenario),
-              fill = "grey50", alpha = 0.3) +
-  geom_line(data = data_lines,
-            aes(x = ano, y = valor, colour = serie_w, linetype = serie_w),
-            linewidth = 1.0) +
-  geom_point(data = data_lines,
-             aes(x = ano, y = valor, colour = serie_w, shape = serie_w),
-             size = 2.4) +
-  scale_colour_manual(name = NULL, values = COR_SERIE_W, labels = LBL_SERIE_W) +
-  scale_linetype_manual(name = NULL, values = LTY_SERIE_W, labels = LBL_SERIE_W) +
-  scale_shape_manual(name = NULL, values = SHP_SERIE_W, labels = LBL_SERIE_W) +
-  # 2 colunas x 2 linhas (formato original, mantido a pedido do autor —
-  # a tentativa de coluna unica foi rejeitada). O recorte era de fonte
-  # grande demais (13pt, herdada de base_size=14) para caber 2 rotulos
-  # longos lado a lado em LARGURA_TEXTO, nao do numero de colunas em si —
-  # ver legend.text/legend.spacing.x no theme() abaixo, que resolve sem
-  # mudar o layout.
-  guides(colour = guide_legend(nrow = 2, byrow = TRUE)) +
-  scale_x_compartilhada +
-  scale_y_continuous(expand = expansion(mult = c(0.02, 0.05))) +
-  labs(
-    x = NULL, # painel deixou de ser o mais baixo da pilha (painel B/Gini
-              # assume o eixo X compartilhado) -- rotulo e texto do eixo
-              # ficam so em pB, para nao duplicar
-    # Titulo do eixo Y encurtado (2026-08-26): a versao longa, rotacionada,
-    # tinha altura suficiente para colidir com a tag "A" no canto
-    # superior-esquerdo do painel (plot.tag e posicionado relativo ao
-    # PAINEL, nao ao grob inteiro -- plot.margin nao resolve). "W" ja e
-    # definido por extenso na fignote; aqui so precisa ser reconhecivel.
-    y = "Wagstaff index (W)",
-    title    = if (MOSTRAR_TITULO) "Relative Inequality in Tertiary Education: Access vs Enrollment" else NULL,
-    subtitle = if (MOSTRAR_TITULO) "Grey bands = 95% CIs. Top banner = government term timeline." else NULL,
-    caption  = if (MOSTRAR_FONTE) "Calculated via complex survey GLM regression (Kish DEFF=2.0)." else NULL
-  ) +
-  theme(
-    panel.grid.minor = element_blank(),
-    axis.text.x      = element_blank(),
-    axis.ticks.x     = element_blank(),
-    legend.position  = "bottom",
-    legend.box       = "horizontal",
-    # Fonte da legenda reduzida (13pt -> 9pt) e espacamento entre colunas
-    # apertado: e o que fazia 2 colunas x 2 linhas nao caberem em
-    # LARGURA_TEXTO (6,27in) sem cortar "Ages 18-64, currently enrolled".
-    legend.text      = element_text(size = 9),
-    legend.key.size  = unit(0.7, "lines"),
-    legend.spacing.x = unit(0.15, "cm"),
-    plot.margin      = margin(6, 5.5, 2, 5.5)
-  )
-
-# ==============================================================================
-# 4b. PAINEL B — GINI DE RENDA (rascunho, a pedido do autor, 2026-08-26).
-# Reaproveita a serie oficial ja calculada e validada contra o IBGE (desvio
-# medio -0,0001) em 238_Serie_Desigualdade_Oficial.R -- a MESMA fonte que
-# 236_Tese_Desigualdade_Renda_Painel.R usa para seus paineis A/B. NAO
-# recalcula Gini aqui. Eixo X compartilhado (scale_x_compartilhada) com o
-# painel A garante alinhamento ano a ano entre os dois.
-# ==============================================================================
-SERIE_GINI_PATH <- file.path(BASE_DIR, "output", "238_serie_desigualdade_oficial.rds")
-if (!file.exists(SERIE_GINI_PATH)) {
-  stop("Serie oficial de Gini ausente. Rode antes: R/02_validation/238_Serie_Desigualdade_Oficial.R")
+banner_serie <- function(tamanho_pt = 7) {
+  banner_governos(fim_dados = FIM_DADOS, ini_dados = min(acesso$ano),
+                  scale_x = scale_x_serie, tamanho_pt = tamanho_pt) +
+    theme(plot.margin = margin(2, 5.5, 1, 5.5))
 }
-serie_gini <- readRDS(SERIE_GINI_PATH)$oficial |>
+tema_painel <- theme(
+  panel.grid.minor = element_blank(),
+  legend.position  = "bottom",
+  legend.box       = "horizontal",
+  legend.text      = element_text(size = 9),
+  legend.key.size  = unit(0.7, "lines"),
+  legend.spacing.x = unit(0.15, "cm"),
+  plot.margin      = margin(6, 5.5, 2, 5.5)
+)
+salvar_duplo <- function(p, prefixo, altura) {
+  for (formato in c("png", "pdf")) {
+    salvar_grafico(p, prefixo = prefixo, largura = LARGURA_TEXTO, altura = altura,
+                   unidades = "in", formato = formato)
+  }
+}
+
+# ==============================================================================
+# 5. FIGURA 1 -- ACESSO E MATRICULA, COM GINI E RENDA
+# ==============================================================================
+NIVEIS_A <- c("18-64 Access (ever enrolled)", "18-24 Access (ever enrolled)",
+              "18-24 Enrollment (currently enrolled)", "18-64 Enrollment (currently enrolled)")
+LBL_A <- setNames(TR(c("18–64 anos, já ingressou", "18–24 anos, já ingressou",
+                       "18–24 anos, matriculado", "18–64 anos, matriculado"),
+                     c("Ages 18–64, ever enrolled", "Ages 18–24, ever enrolled",
+                       "Ages 18–24, currently enrolled", "Ages 18–64, currently enrolled")), NIVEIS_A)
+COR_ADULTO <- PALETA_QUALITATIVA[[1]]
+COR_JOVEM <- PALETA_QUALITATIVA[[2]]
+COR_A <- setNames(c(COR_ADULTO, COR_JOVEM, COR_JOVEM, COR_ADULTO), NIVEIS_A)
+LTY_A <- setNames(c("solid", "solid", "dashed", "dashed"), NIVEIS_A)
+SHP_A <- setNames(c(16, 16, 17, 17), NIVEIS_A)
+
+d_a <- acesso |> mutate(serie = factor(cenario, levels = NIVEIS_A))
+
+p_a <- ggplot(d_a, aes(x = ano, y = W, colour = serie, linetype = serie)) +
+  geom_line(linewidth = 1.0, na.rm = TRUE) +
+  geom_point(aes(shape = serie), size = 2.4, na.rm = TRUE) +
+  scale_colour_manual(name = NULL, values = COR_A, labels = LBL_A) +
+  scale_linetype_manual(name = NULL, values = LTY_A, labels = LBL_A) +
+  scale_shape_manual(name = NULL, values = SHP_A, labels = LBL_A) +
+  guides(colour = guide_legend(nrow = 2, byrow = TRUE)) +
+  scale_x_serie +
+  scale_y_continuous(labels = virgula(1), expand = expansion(mult = c(0.02, 0.05))) +
+  labs(x = TR("Ano", "Year"), y = TR("Índice de Wagstaff (W)", "Wagstaff index (W)")) +
+  tema_painel +
+  theme(axis.text.x = element_text(size = 11), axis.ticks.x = element_line())
+
+serie_gini <- readRDS(file.path(BASE_DIR, "output", "238_serie_desigualdade_oficial.rds"))$oficial |>
   select(ano, gini, retroponderado) |>
   arrange(ano) |>
   mutate(seg = cumsum(c(1L, as.integer(diff(ano) > 1L))))
+serie_renda <- readRDS(file.path(BASE_DIR, "output", "242_serie_renda_domiciliar.rds"))$principal |>
+  select(ano, mediana, visita5) |>
+  arrange(ano) |>
+  mutate(seg = cumsum(c(1L, as.integer(diff(ano) > 1L))))
 
-cat("\nSANIDADE — Gini de renda (painel B) em anos-marco:\n")
-print(serie_gini |>
-        filter(ano %in% c(1992L, 1999L, 2002L, 2014L, 2019L, 2024L)) |>
-        mutate(gini = round(gini, 3)) |>
-        select(ano, gini, retroponderado) |> as.data.frame(),
-      row.names = FALSE)
+COR_GINI <- PALETA_QUALITATIVA[3]
+COR_RENDA <- "#0072B2"
+esc_b <- diff(range(serie_gini$gini)) / diff(range(serie_renda$mediana))
+esc_a <- min(serie_gini$gini) - esc_b * min(serie_renda$mediana)
+serie_renda <- serie_renda |> mutate(y_plot = esc_a + esc_b * mediana)
+LBL_B <- TR(c(gini = "Índice de Gini", renda = "Renda mediana (eixo direito)"),
+            c(gini = "Gini index", renda = "Median income (right axis)"))
 
-# COR_GINI (2026-08-26, revisado a pedido do autor): NAO mais o lilas
-# "#CC79A7" emprestado do 234/236 -- aquele script tem sua propria paleta
-# local (Gini/Palma/decis), sem relacao com esta figura. Aqui o painel A ja
-# consome as duas primeiras cores da PALETA_QUALITATIVA do projeto (laranja
-# = 18-64, azul-ceu = 18-24, via COR_ADULTO/COR_JOVEM). Para o painel B ler
-# como parte do MESMO sistema de cor -- nao uma paleta a parte -- uso a
-# proxima cor da mesma paleta oficial (verde, indice 3), que tambem ja e a
-# cor consagrada para "agregado nacional" nas figuras de desigualdade de
-# renda do projeto (236: "National average").
-COR_GINI  <- PALETA_QUALITATIVA[3]
-X_EMENDA  <- 2015.5
-
-pB <- ggplot(serie_gini, aes(x = ano, y = gini, group = seg)) +
-  geom_vline(xintercept = X_EMENDA, colour = "#9A9A9A", linewidth = 0.4) +
-  # Linha e pontos no MESMO peso visual do painel A (linewidth 1.0, pontos
-  # 2.4) -- pedido do autor: o Gini deve ler como a mesma gramatica visual
-  # do Wagstaff, so que numa serie so, nao quatro.
-  geom_line(colour = COR_GINI, linewidth = 1.0) +
-  # Pontos vazados em 2020-2021: PNADC retroponderada, coletada por telefone
-  # (CATI) -- mesma convencao de 236 para nao afirmar comparabilidade que a
-  # serie nao tem.
-  geom_point(data = ~ filter(.x, !retroponderado), colour = COR_GINI, size = 2.4) +
-  geom_point(data = ~ filter(.x, retroponderado), colour = COR_GINI,
+p_b <- ggplot(mapping = aes(x = ano, group = seg)) +
+  geom_vline(xintercept = 2015.5, colour = "#9A9A9A", linewidth = 0.4) +
+  geom_line(data = serie_gini, aes(y = gini, colour = "gini"), linewidth = 1.0) +
+  geom_line(data = serie_renda, aes(y = y_plot, colour = "renda"), linewidth = 1.0) +
+  geom_point(data = filter(serie_gini, !retroponderado), aes(y = gini, colour = "gini"), size = 2.4) +
+  geom_point(data = filter(serie_gini, retroponderado), aes(y = gini, colour = "gini"),
              fill = "white", shape = 21, size = 2.6, stroke = 0.7) +
-  scale_x_compartilhada +
-  scale_y_continuous(breaks = seq(0.48, 0.62, 0.02),
-                      labels = function(x) sprintf("%.2f", x),
-                      expand = expansion(mult = c(0.05, 0.12))) +
-  labs(x = "Year", y = "Gini index\n(household income)") +
+  geom_point(data = filter(serie_renda, !visita5), aes(y = y_plot, colour = "renda"),
+             shape = 15, size = 2.2) +
+  geom_point(data = filter(serie_renda, visita5), aes(y = y_plot, colour = "renda"),
+             fill = "white", shape = 22, size = 2.4, stroke = 0.7) +
+  scale_colour_manual(name = NULL, values = c(gini = COR_GINI, renda = COR_RENDA),
+                      labels = LBL_B, breaks = c("gini", "renda")) +
+  guides(colour = guide_legend(override.aes = list(shape = c(16, 15), fill = NA, size = 2.4))) +
+  scale_x_serie +
+  scale_y_continuous(breaks = seq(0.48, 0.62, 0.02), labels = virgula(2),
+                     expand = expansion(mult = c(0.05, 0.12)),
+                     sec.axis = sec_axis(~ (. - esc_a) / esc_b,
+                                         name = TR("Renda domiciliar per capita\nmediana (R$ de jan./2024)",
+                                                   "Median per capita household\nincome (R$, Jan. 2024)"),
+                                         labels = function(x) format(round(x), big.mark = TR(".", ","), trim = TRUE))) +
+  labs(x = TR("Ano", "Year"), y = TR("Índice de Gini\n(renda domiciliar)", "Gini index\n(household income)")) +
   theme(
-    panel.grid.minor = element_blank(),
-    axis.title.y      = element_text(size = 9),
-    plot.margin       = margin(6, 5.5, 5.5, 5.5)
+    panel.grid.minor   = element_blank(),
+    axis.title.y       = element_text(size = 9, colour = COR_GINI),
+    axis.title.y.right = element_text(size = 9, colour = COR_RENDA),
+    legend.position    = "bottom",
+    legend.text        = element_text(size = 9),
+    legend.key.size    = unit(0.7, "lines"),
+    axis.text.x        = element_text(size = 11),
+    plot.margin        = margin(6, 5.5, 5.5, 5.5)
   )
 
-# Tags A/B: o top margin extra em p_main/pB (acima) ja abre espaco vertical
-# para a tag nao ficar colada no titulo do eixo Y; aqui so fixamos a
-# ancoragem no canto e uma margem propria da propria tag, para ela nao
-# nascer rente a borda do painel.
-p_combined <- p_banner / p_main / pB +
-  plot_layout(heights = c(1, 7, 4)) +
+p_fig1 <- banner_serie() / p_a / p_b +
+  plot_layout(heights = c(0.6, 7, 5)) +
   plot_annotation(tag_levels = list(c("", "A", "B"))) &
   theme(plot.tag.position = "topleft",
         plot.tag = element_text(size = 12, face = "bold", family = THESIS_FONT,
-                                 margin = margin(t = 2, l = 2, b = 4)))
+                                margin = margin(t = 2, l = 2, b = 4)))
+salvar_duplo(p_fig1, paste0("097I_Wagstaff_Direto_Acesso_Matricula_", IDIOMA), 7.45)
 
-# Canvas retrato: figura de série temporal única não precisa de landscape
-# (a pedido do autor, 2026-06-30 — "preciso delas no formato normal").
-# ALTURA_TRIPLO (em vez de ALTURA_ALTA) porque a pilha passou a ter 3 paineis
-# (banner + A + B), nao 2. Ajustado de 6.30 para 7.50 (2026-08-27, a pedido
-# do autor -- painel B/Gini estava "comprimido demais"): reaproveita o valor
-# ja convencionado em ALTURA_DUPLA (plot_theme.R) em vez de inventar uma
-# altura nova. Junto com heights = c(1, 7, 4) (era c(1, 8, 3)), da ao painel B
-# 2,5in de altura util (era 1,575in), sem encolher o painel A.
-ALTURA_TRIPLO <- 7.50
-salvar_grafico(p_combined, prefixo = "097D_Tese_Wagstaff_Acesso_Matricula",
-               largura = LARGURA_TEXTO, altura = ALTURA_TRIPLO, unidades = "in",
-               formato = "png")
-salvar_grafico(p_combined, prefixo = "097D_Tese_Wagstaff_Acesso_Matricula",
-               largura = LARGURA_TEXTO, altura = ALTURA_TRIPLO, unidades = "in",
-               formato = "pdf")
+# ==============================================================================
+# 6. FIGURA 2 -- DECOMPOSICAO EM ELEGIBILIDADE E TRANSICAO
+# ==============================================================================
+NIVEIS_F <- c("W_sup", "W_part_em", "W_part_T")
+LBL_F <- setNames(TR(c("Ingressou na educação terciária", "Elegibilidade (ensino médio)",
+                       "Transição (entre concluintes)"),
+                     c("Entered tertiary", "Eligibility (upper secondary)",
+                       "Transition (among completers)")), NIVEIS_F)
+COR_F <- c(W_sup = PALETA_QUALITATIVA[[2]], W_part_em = PALETA_QUALITATIVA[[1]],
+           W_part_T = PALETA_QUALITATIVA[[3]])
+LTY_F <- c(W_sup = "solid", W_part_em = "solid", W_part_T = "dashed")
+SHP_F <- c(W_sup = 17, W_part_em = 16, W_part_T = 15)
 
-# ──────────────────────────────────────────────────────────────────────────
-# PROMOVER = FALSE (rascunho, 2026-08-26): painel B (Gini) e visual novo,
-# ainda em avaliacao com o autor. Enquanto FALSE, a figura fica so em
-# 6-images-tables/graphs/ (gitignored) -- NAO sobrescreve o PDF final citado
-# pelos dois capitulos (@fig-wagstaff-intro em 0010, @fig-wagstaff-acesso-
-# matricula em 0202). Trocar para TRUE so depois de aprovacao do visual E de
-# decidir com o autor se a mudanca propaga para os dois capitulos ou fica so
-# na introducao (ver plano 2026-08-26_Painel_Gini_Wagstaff).
-# ──────────────────────────────────────────────────────────────────────────
+d_f <- funil |>
+  pivot_longer(all_of(NIVEIS_F), names_to = "serie", values_to = "valor") |>
+  mutate(serie = factor(serie, levels = NIVEIS_F)) |>
+  arrange(serie, ano) |>
+  mutate(seg = cumsum(c(1L, as.integer(diff(ano) > 1L))), .by = serie)
+
+p_f <- ggplot(d_f, aes(x = ano, y = valor, colour = serie, linetype = serie,
+                       group = interaction(serie, seg))) +
+  geom_line(linewidth = 1.0) +
+  geom_point(aes(shape = serie), size = 2.4) +
+  scale_colour_manual(name = NULL, values = COR_F, labels = LBL_F) +
+  scale_linetype_manual(name = NULL, values = LTY_F, labels = LBL_F) +
+  scale_shape_manual(name = NULL, values = SHP_F, labels = LBL_F) +
+  guides(colour = guide_legend(nrow = 2, byrow = TRUE)) +
+  scale_x_serie +
+  scale_y_continuous(labels = virgula(1), expand = expansion(mult = c(0.02, 0.05))) +
+  labs(x = TR("Ano", "Year"), y = TR("Índice de Wagstaff (W)", "Wagstaff index (W)")) +
+  tema_painel
+
+p_fig2 <- banner_serie(8) / p_f + plot_layout(heights = c(1, 11))
+salvar_duplo(p_fig2, paste0("097I_Wagstaff_Direto_Decomposicao_Funil_", IDIOMA), ALTURA_ALTA)
+
+# ==============================================================================
+# 7. FIGURA 3 -- SERIE CONDICIONAL COM POSTOS REORDENADOS
+# ==============================================================================
+NIVEIS_C <- c("W_em", "W_sup", "W_cond")
+LBL_C <- setNames(TR(c("Concluiu o ensino médio", "Ingressou na terciária",
+                       "Ingressou, entre concluintes"),
+                     c("Completed upper secondary", "Entered tertiary",
+                       "Entered tertiary, among completers")), NIVEIS_C)
+COR_C <- setNames(c(PALETA_QUALITATIVA[[1]], PALETA_QUALITATIVA[[2]], PALETA_QUALITATIVA[[3]]), NIVEIS_C)
+LTY_C <- setNames(c("solid", "solid", "dashed"), NIVEIS_C)
+SHP_C <- setNames(c(16, 17, 15), NIVEIS_C)
+
+d_c <- cond |>
+  pivot_longer(all_of(NIVEIS_C), names_to = "serie", values_to = "valor") |>
+  mutate(serie = factor(serie, levels = NIVEIS_C))
+
+p_c <- ggplot(d_c, aes(x = ano, y = valor, colour = serie, linetype = serie)) +
+  geom_line(linewidth = 1.0, na.rm = TRUE) +
+  geom_point(aes(shape = serie), size = 2.4, na.rm = TRUE) +
+  scale_colour_manual(name = NULL, values = COR_C, labels = LBL_C) +
+  scale_linetype_manual(name = NULL, values = LTY_C, labels = LBL_C) +
+  scale_shape_manual(name = NULL, values = SHP_C, labels = LBL_C) +
+  guides(colour = guide_legend(nrow = 1)) +
+  scale_x_serie +
+  scale_y_continuous(labels = virgula(1), expand = expansion(mult = c(0.02, 0.05))) +
+  labs(x = TR("Ano", "Year"), y = TR("Índice de Wagstaff (W)", "Wagstaff index (W)")) +
+  tema_painel
+
+p_fig3 <- banner_serie(8) / p_c + plot_layout(heights = c(1, 11))
+salvar_duplo(p_fig3, paste0("097I_Wagstaff_Direto_Transicao_Condicional_", IDIOMA), ALTURA_ALTA)
+
+# ==============================================================================
+# 8. FIGURA 4 -- MATRICULA POR REDE (2001-2025; linhas quebram nos anos sem dado)
+# ==============================================================================
+anos_rede <- seq(min(rede$ano), max(rede$ano))
+d_r <- expand.grid(ano = anos_rede, serie = unname(SERIES_REDE), stringsAsFactors = FALSE) |>
+  left_join(rede |> select(ano, serie, W), by = c("ano", "serie")) |>
+  mutate(serie = factor(serie, levels = unname(SERIES_REDE)))
+
+scale_x_rede <- scale_x_anos_tese(anos = d_r$ano)
+banner_rede <- banner_governos(fim_dados = max(anos_rede), ini_dados = min(anos_rede),
+                               scale_x = scale_x_rede) +
+  theme(plot.margin = margin(2, 5.5, 1, 5.5))
+
+p_r <- ggplot(d_r, aes(x = ano, y = W, colour = serie)) +
+  geom_line(linewidth = 0.9, na.rm = TRUE) +
+  geom_point(size = 1.3, na.rm = TRUE) +
+  scale_colour_thesis(name = NULL, labels = setNames(ROTULO_REDE, SERIES_REDE)) +
+  scale_x_rede +
+  scale_y_continuous(labels = virgula(2)) +
+  labs(x = TR("Ano", "Year"), y = TR("Índice de Wagstaff (W)", "Wagstaff index (W)")) +
+  theme(legend.position = "bottom", plot.margin = margin(1, 5.5, 5.5, 5.5))
+
+p_fig4 <- banner_rede / p_r + plot_layout(heights = c(1, 11))
+salvar_duplo(p_fig4, paste0("097I_Wagstaff_Direto_Rede_Publica_Privada_", IDIOMA), ALTURA_ALTA)
+
+# ==============================================================================
+# 9. PROMOCAO PARA final/ (decisao do autor, 2026-11-08)
+# ==============================================================================
+# Depois da critica do coorientador ao DEFF fixo de 2,0, o autor decidiu ficar
+# com o indice direto, sem faixas de IC e sem regressao. As quatro figuras
+# substituem as versoes de 097D, 097H, gerar_figuras_residuais_pt (097G) e 043
+# nas mesmas pastas -pt. A legenda e a nota de cada figura ficam no capitulo;
+# o .qmd gerado aqui leva so a legenda e a fonte.
 PROMOVER <- TRUE
 if (PROMOVER) {
-  finalizar_figura(
-    plot        = p_combined,
-    fig_label   = "wagstaff-acesso-matricula",
-    # 2026-08-09: ano final derivado dos DADOS, nao fixo. A versao anterior
-    # tinha "2024" escrito na legenda; ao estender a serie para 2025 o PDF
-    # passou a conter um ano que a legenda negava — erro invisivel em quem so
-    # olha a figura. Derivar de max(res_long$ano) impede que se repita.
-    fig_cap     = paste0("Relative inequality in tertiary education access and ",
-                         "enrollment, by age group, Brazil 1992–", ANO_MAX_SERIE,
-                         " (Wagstaff concentration index)."),
-    fonte       = paste0("IBGE — PNAD (1992–2015) and PNAD Contínua (2016–",
-                         ANO_MAX_SERIE, ")"),
-    nota        = "Wagstaff index (W): a Gini-like scalar bounded for binary outcomes; W near zero means access is de-commodified (income-independent), high W means access remains a commodity. Solid/circles = ever accessed; dashed/triangles = currently enrolled. Grey bands: 95\\% CIs. Panel B: Gini index of household per-capita income, official IBGE universe (238_Serie_Desigualdade_Oficial.R).",
-    apendice    = "sec-fignote-wagstaff-acesso-matricula",
-    script_path = here::here("posts", "wagstaff-acesso-matricula", "plot.R"),
-    largura = LARGURA_TEXTO, altura = ALTURA_TRIPLO, unidades = "in"
-  )
-} else {
-  cat("\nPROMOVER = FALSE: rascunho em graphs/. Nada em final/ ou nos .qmd foi tocado.\n")
+  script_097I <- here::here("posts", "wagstaff-acesso-matricula", "plot.R")
+  ANO_INI <- min(acesso$ano)
+  FONTE_PNAD <- paste0("IBGE --- PNAD (", ANO_INI, "--2015) ", TR("e", "and"), " PNAD Contínua (2016--", FIM_DADOS, ")")
+  promover <- function(plot, fig_label, fig_cap, altura, fonte = FONTE_PNAD) {
+    finalizar_figura(plot = plot, fig_label = fig_label, fig_cap = fig_cap,
+                     script_path = script_097I, fonte = fonte,
+                     largura = LARGURA_TEXTO, altura = altura, unidades = "in",
+                     idioma = IDIOMA)
+  }
+  promover(p_fig1, paste0("wagstaff-acesso-matricula", SUFIXO),
+           if (IDIOMA == "en") paste0("Relative inequality in access to and enrollment in tertiary education, ",
+                  "by age group, Brazil, ", ANO_INI, "–", FIM_DADOS,
+                  " (Wagstaff concentration index), with the Gini index and median per capita ",
+                  "household income over the same period.") else paste0("Desigualdade relativa no acesso e na matrícula na educação terciária, ",
+                  "por faixa etária, Brasil, ", ANO_INI, "–", FIM_DADOS,
+                  " (índice de concentração de Wagstaff), e índice de Gini e renda domiciliar ",
+                  "per capita mediana no mesmo período."),
+           7.45)
+  promover(p_fig2, paste0("wagstaff-decomposicao-funil", SUFIXO),
+           if (IDIOMA == "en") paste0("Income inequality in tertiary access decomposed into eligibility ",
+                  "and transition, ages 18 to 24, Brazil, ", ANO_INI, "–", FIM_DADOS,
+                  " (Wagstaff concentration index).") else paste0("Desigualdade de renda no ingresso na educação terciária decomposta em ",
+                  "elegibilidade e transição, 18 a 24 anos, Brasil, ", ANO_INI, "–", FIM_DADOS,
+                  " (índice de concentração de Wagstaff)."),
+           ALTURA_ALTA)
+  promover(p_fig3, paste0("wagstaff-transicao-condicional", SUFIXO),
+           if (IDIOMA == "en") paste0("Relative inequality in upper secondary completion, tertiary access ",
+                  "and the transition to tertiary education among upper secondary completers, ",
+                  "ages 18 to 24, Brazil, ", ANO_INI, "–", FIM_DADOS,
+                  " (Wagstaff concentration index).") else paste0("Desigualdade relativa na conclusão do ensino médio, no acesso à educação ",
+                  "terciária e na transição à educação terciária entre concluintes do ensino ",
+                  "médio, 18 a 24 anos, Brasil, ", ANO_INI, "–", FIM_DADOS,
+                  " (índice de concentração de Wagstaff)."),
+           ALTURA_ALTA)
+  promover(p_fig4, paste0("wagstaff-rede-publica-privada-timeseries", SUFIXO),
+           if (IDIOMA == "en") paste0("Income inequality in tertiary enrollment by network ",
+                  "(Wagstaff index), Brazil, ", min(anos_rede), "–", max(anos_rede), ".") else paste0("Desigualdade de renda na matrícula na educação terciária por rede ",
+                  "(índice de Wagstaff), Brasil, ", min(anos_rede), "–", max(anos_rede), "."),
+           ALTURA_ALTA,
+           fonte = paste0("IBGE --- PNAD Anual (", min(anos_rede), "--2015) ", TR("e", "and"), " PNAD Contínua (2016--",
+                          max(anos_rede), ")"))
 }
 
-cat("══════ Script 097D_Tese_Wagstaff_Acesso_Matricula concluído ══════\n")
+cat("\n====== 097I concluido ======\n")

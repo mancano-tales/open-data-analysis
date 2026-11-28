@@ -1,0 +1,79 @@
+---
+title: "Simulação: Taxas de Acesso e Vagas Novas com Razão de Chance Constante"
+date: 2026-11-28
+categories: [Simulação, Razão de Chance, Desigualdade]
+image: ../../posts/simulacao-razao-chance/fig-pt.png
+description: "Simulação didática: taxas de acesso e vagas novas de dois decis de renda com razão de chance constante."
+---
+
+![](../../posts/simulacao-razao-chance/fig-pt.png)
+
+## Visão Geral
+
+Esta figura é uma simulação didática, sem dados observados.
+Com razão de chance constante entre o decil mais rico e o mais pobre, as duas taxas de acesso crescem desde o início.
+O painel B mostra as vagas novas acumuladas.
+O decil mais rico ganha mais vagas enquanto está longe do teto, e o mais pobre passa a ganhar mais perto dele.
+
+## Metodologia
+
+A razão de chance entre o 10º e o 1º decil fica fixa em 8.
+A expansão desloca o logaritmo das chances dos dois grupos pelo mesmo valor a cada período, ao longo de 20 períodos.
+Com isso, o 10º decil vai de 20% a 80%, e o 1º, de 3% a 33%.
+O painel A mostra as taxas de acesso e, no eixo da direita, a razão de chance.
+O painel B mostra as vagas novas acumuladas desde o início, supondo grupos de 100 jovens cada.
+O script confere que a razão de chance vale 8 em todos os períodos.
+
+## Como Citar
+
+Se você usar esta figura ou o pipeline que a gera, cite tanto a dissertação quanto esta análise específica. As referências seguem a 7ª edição da APA.
+
+**Dissertação (em elaboração; a entrada será atualizada após a defesa):**
+
+> Mançano, T. (2026). *Inequality in access to tertiary education in Brazil: Household incomes, reforming policies, and the politics of who gets in (1990s–2020s)* [Dissertação de mestrado não publicada]. Universidade de São Paulo.
+
+**Esta figura e o pipeline:**
+
+> Mançano, T. (2026, 28 de novembro). *Simulação: Taxas de Acesso e Vagas Novas com Razão de Chance Constante* [Figura e pipeline reprodutível]. Open Data Analysis. https://mancano-tales.github.io/open-data-analysis/pt/posts-pt/simulacao-razao-chance/
+
+**No texto:** (Mançano, 2026) — ao citar várias análises deste catálogo no mesmo trabalho, a APA as distingue como 2026a, 2026b, … na ordem em que aparecem na lista de referências.
+
+**BibTeX:**
+
+```bibtex
+@mastersthesis{Mancano2026Thesis,
+  author = {Man\c{c}ano, Tales},
+  title  = {Inequality in Access to Tertiary Education in Brazil: Household
+            Incomes, Reforming Policies, and the Politics of Who Gets In
+            (1990s--2020s)},
+  school = {University of S\~{a}o Paulo},
+  year   = {2026},
+  type   = {Master's thesis},
+  note   = {Unpublished; Graduate Program in Political Science}
+}
+
+@misc{Mancano2026_simulacao_razao_chance_pt,
+  author       = {Man\c{c}ano, Tales},
+  title        = {Simulação: Taxas de Acesso e Vagas Novas com Razão de Chance Constante},
+  year         = {2026},
+  month        = nov,
+  howpublished = {Open Data Analysis, \url{https://mancano-tales.github.io/open-data-analysis/pt/posts-pt/simulacao-razao-chance/}},
+  note         = {Figura e pipeline reprodutível. Código-fonte: \url{https://github.com/mancano-tales/open-data-analysis}, pasta posts/simulacao-razao-chance/. Acesso em AAAA-MM-DD}
+}
+```
+
+Uma versão permanente (tag do Git + DOI no Zenodo) será linkada aqui assim que a dissertação for defendida; até lá, cite a URL da página acima e acrescente a data de acesso (código-fonte: https://github.com/mancano-tales/open-data-analysis, pasta `posts/simulacao-razao-chance/`).
+
+## Pipeline
+
+1. [`plot.R`](../../posts/simulacao-razao-chance/plot.R) simula os valores e desenha a figura, sem dados de entrada.
+   Com `FIG_IDIOMA=pt` (padrão), grava a versão em português, a da dissertação, em `output/figures/simulacao-razao-chance-pt/`.
+   Com `FIG_IDIOMA=en`, grava a versão em inglês em `output/figures/simulacao-razao-chance/`.
+   Compare com `fig-pt.png` e `fig-en.png` deste post.
+
+## Reprodutibilidade
+
+**Tier: A**
+
+A figura não usa dados.
+Todos os valores são simulados pelo próprio script.

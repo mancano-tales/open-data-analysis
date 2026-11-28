@@ -218,7 +218,7 @@ window.Quarto = {
 </header>
 
 
-<p><img src="../../posts/replicacao-senkevics2024-coortes/thumbnail.png" class="img-fluid"></p>
+<p><img src="../../posts/replicacao-senkevics2024-coortes/fig-pt.png" class="img-fluid"></p>
 <section id="visão-geral" class="level2">
 <h2 class="anchored" data-anchor-id="visão-geral">Visão Geral</h2>
 <p>Esta figura replica a Figura 3 de Senkevics, Barbosa, Carvalhaes e Ribeiro (2024) para a coorte de estudantes na última série do ensino médio em 2012 e a estende à coorte de 2019. Para os decis de renda mais pobre e mais rico, mostra a probabilidade de não ingressar em nenhuma instituição de ensino superior, de ingressar numa pública ou numa privada em cinco anos, por decil de desempenho no ENEM. A área do círculo é a distribuição condicional do desempenho dentro de cada decil de renda. Os dados são registros administrativos vinculados (Censo Escolar, ENEM, Censo da Educação Superior) consultados pela plataforma SEDAP+ do INEP, que devolve tabelas agregadas sob privacidade diferencial; as tabelas de contingência de 300 células que a figura lê são redistribuídas com este post, de modo que a figura em si reproduz sem credencial.</p>
@@ -272,7 +272,7 @@ window.Quarto = {
 <h2 class="anchored" data-anchor-id="pipeline">Pipeline</h2>
 <p>A figura lê duas tabelas agregadas redistribuídas na pasta <a href="../../posts/replicacao-senkevics2024-coortes/data/"><code>data/</code></a> do post — <a href="../../posts/replicacao-senkevics2024-coortes/data/coorte_2012_030_matriz_final.csv"><code>coorte_2012_030_matriz_final.csv</code></a> e <a href="../../posts/replicacao-senkevics2024-coortes/data/coorte_2019_030_matriz_final.csv"><code>coorte_2019_030_matriz_final.csv</code></a>, cada uma com 300 linhas (<code>income_D</code>, <code>performance</code>, <code>choice</code>, <code>n</code>). Para desenhar a figura a partir delas:</p>
 <ol type="1">
-<li><a href="../../posts/replicacao-senkevics2024-coortes/plot.R"><code>plot.R</code></a> — ajusta o logit multinomial saturado por coorte e grava a figura em <code>output/figures/replicacao-senkevics2024-coortes/</code> — compare com o <code>thumbnail.png</code> deste post</li>
+<li><a href="../../posts/replicacao-senkevics2024-coortes/plot.R"><code>plot.R</code></a> — ajusta o logit multinomial saturado por coorte e grava a figura em <code>output/figures/replicacao-senkevics2024-coortes-pt/</code> com <code>FIG_IDIOMA=pt</code> (padrão, a versão da dissertação) e em <code>output/figures/replicacao-senkevics2024-coortes/</code> com <code>FIG_IDIOMA=en</code>. Compare com <code>fig-pt.png</code> e com <code>thumbnail.png</code>, a versão em inglês, deste post. Os arquivos <code>010_coorte_tamanho.csv</code> de cada coorte, em <code>data/</code>, dão o tamanho da coorte escolar usado na nota da figura. Os arquivos <code>030_excluidos_D7_total.csv</code> trazem só o total de estudantes excluídos por falta de renda, também usado na nota.</li>
 </ol>
 <p>Para reextrair as tabelas dos microdados vinculados (exige credencial SEDAP+ do INEP exportada como <code>SEDAP_TOKEN</code>), rode, a partir da raiz do projeto e uma vez por coorte com <code>COORTE_ANO=2012</code> e <code>COORTE_ANO=2019</code> no ambiente:</p>
 <ol type="1">

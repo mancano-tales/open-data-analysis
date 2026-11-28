@@ -188,7 +188,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </header>
 
 
-<p><img src="../../posts/ipca-mensalidade-curso-superior/thumbnail.png" class="img-fluid"></p>
+<p><img src="../../posts/ipca-mensalidade-curso-superior/fig-pt.png" class="img-fluid"></p>
 <section id="visão-geral" class="level2">
 <h2 class="anchored" data-anchor-id="visão-geral">Visão Geral</h2>
 <p>Esta figura acompanha como o custo das mensalidades do ensino superior no Brasil se moveu em relação a dois referenciais desde 1999: a inflação geral ao consumidor e o salário mínimo. Ela mostra se as mensalidades ficaram mais ou menos caras em termos reais e, separadamente, se ficaram mais ou menos acessíveis em relação ao piso salarial ao qual a renda de boa parte dos domicílios brasileiros está ancorada.</p>
@@ -235,7 +235,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <h2 class="anchored" data-anchor-id="pipeline">Pipeline</h2>
 <p>Scripts desta análise:</p>
 <ul>
-<li>Plotagem: <a href="../../posts/ipca-mensalidade-curso-superior/plot.R"><code>plot.R</code></a> — grava a figura em <code>output/figures/ipca-mensalidade-curso-superior/</code> — compare com o <code>thumbnail.png</code> deste post</li>
+<li>Plotagem: <a href="../../posts/ipca-mensalidade-curso-superior/plot.R"><code>plot.R</code></a> — grava a figura em <code>output/figures/ipca-mensalidade-curso-superior-pt/</code> com <code>FIG_IDIOMA=pt</code> (padrão, a versão da dissertação) e em <code>output/figures/ipca-mensalidade-curso-superior/</code> com <code>FIG_IDIOMA=en</code>. Compare com <code>fig-pt.png</code> e com <code>thumbnail.png</code>, a versão em inglês, deste post.</li>
 <li>Pipeline upstream: autocontido — baixa as séries do subitem do IPCA (SIDRA) e do salário mínimo (IPEADATA) e as guarda em <code>data-raw/ipca-mensalidades/output/</code>. É o mesmo script de <a href="../../shared-pipeline/ipca/010_IPCA_Curso_Superior_Series.R"><code>shared-pipeline/ipca/010_IPCA_Curso_Superior_Series.R</code></a>.</li>
 </ul>
 </section>
