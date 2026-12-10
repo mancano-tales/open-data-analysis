@@ -28,6 +28,14 @@ for (const directory of ['docs', 'docs/pt']) {
     }).length;
   assert.equal(rows, expected, directory + ': catalogue missing rendered posts');
   const search = JSON.parse(fs.readFileSync(path.join(root, directory, 'search.json'), 'utf8'));
+  // Each profile must publish only its own language: a page of the other one
+  // leaks a search result (or a second listing) that leads to a 404.
+  const deadSearch = [...new Set(search.map(item => directory + '/' + item.href.split('#')[0]))]
+    .filter(target => !files.includes(target));
+  assert.deepEqual(deadSearch, [], directory + ': search results without a published page');
+  const listings = JSON.parse(fs.readFileSync(path.join(root, directory, 'listings.json'), 'utf8'));
+  assert.deepEqual(listings.map(item => item.listing), ['/' + home],
+    directory + ': listings of the other language were rendered');
   for (const post of ['gini-renda-mediana', 'gasto-federal-educacao-superior',
     'gasto-estudante-educacao-basica']) {
     assert.ok(search.some(item => item.href.includes('/' + post + '/')),
