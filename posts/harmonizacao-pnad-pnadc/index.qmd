@@ -14,7 +14,7 @@ Twenty-one of the figures in this catalog do not read from a single household su
 
 ## Methodology
 
-**Data sources.** PNAD Anual (1992–2011, collected by IBGE) provides annual microdata on income, education, and labor-market outcomes; its rural North was excluded in 2004–2015 for comparability with PNAD Contínua's initial geographic coverage. PNAD Contínua (2012–2025) is the redesigned continuous survey, with a more complex sample design (rotating panels, stratified primary sampling units) requiring exact complex-survey estimation via `survey::svydesign()`. Decennial Demographic Censuses (1991, 2000, 2010, 2022), accessed via the `censobr` R package, are used separately as independent validation points — not as part of the harmonized panel itself.
+**Data sources.** PNAD Anual (1992–2015, collected by IBGE) provides annual microdata on income, education, and labor-market outcomes; the rural North, which the survey only began to sample in 2004, was excluded from 2004–2015 to keep the same geographic coverage as 1992–2003. PNAD Contínua has covered that area from the start, which introduces a small coverage break in 2016 (about +0.4 percentage points in the national access rate at ages 18–24). PNAD Contínua (2012–2025) is the redesigned continuous survey, with a more complex sample design (rotating panels, stratified primary sampling units) requiring exact complex-survey estimation via `survey::svydesign()`. Decennial Demographic Censuses (1991, 2000, 2010, 2022), accessed via the `censobr` R package, are used separately as independent validation points — not as part of the harmonized panel itself.
 
 **Key methodological decisions.** A numbered decision log documents every consequential choice made while harmonizing the two surveys. The most important:
 
@@ -22,13 +22,13 @@ Twenty-one of the figures in this catalog do not read from a single household su
 |---|---|
 | D01 | Deflate all monetary values to January 2024 prices using the IPCA (via `deflateBR`) |
 | D02 | Exclude observations with zero per-capita household income |
-| D03 | Exclude the rural North (Brazilian states 11–16) from PNAD Anual 2004–2015, for comparability with PNAD Contínua's initial coverage |
+| D03 | Exclude the rural North (Brazilian states 11–16) from PNAD Anual 2004–2015, for comparability with 1992–2003, when the survey did not yet sample that area |
 | D11 | Exclude 2020–2021 from the harmonized series (pandemic-era PNAD Contínua data-quality issues) |
 | D19 | Tertiary enrollment indicator = currently enrolled (a separate variable from ever-enrolled) |
 | D20 | Treat the PNAD 1992–1999 non-declared-income sentinel code as missing at import, rather than letting it rank at the top of the income distribution |
 | D21 | Retain each survey's own income-aggregation unit across the splice — family in PNAD Anual, household in PNAD Contínua — rather than rebuilding both on a single unit |
 
-**Resulting datasets and variables.** The pipeline produces two analysis-ready files: the 18–24 age subset used for tertiary-access figures, and the full population with valid income, used for income-decile construction. Both are restricted to individuals with strictly positive per-capita household income; PNAD Contínua is restricted to first-interview respondents to avoid its panel structure inflating sample size. The series covers 1992–1999, 2001–2009, 2011–2019, and 2022–2025 — 2000 and 2010 are absent because no PNAD was fielded in census years. Core variables include income (nominal and inflation-adjusted), a tertiary-education access indicator validated against an external reference series to within ±0.3 percentage points nationally, income decile and vintile (computed within each year and source, using sampling weights), and a source flag (2012–2015 exists in both surveys, an intentional overlap kept to validate the splice — any analysis spanning those years must pick one source to avoid double-counting).
+**Resulting datasets and variables.** The pipeline produces two analysis-ready files: the 18–24 age subset used for tertiary-access figures, and the full population with valid income, used for income-decile construction. Both are restricted to individuals with strictly positive per-capita household income; PNAD Contínua is restricted to first-interview respondents to avoid its panel structure inflating sample size. The series covers 1992–1993, 1995–1999, 2001–2009, 2011–2019, and 2022–2025. The years 1994, 2000, and 2010 are absent because no PNAD was fielded in 1994 or in census years. Core variables include income (nominal and inflation-adjusted), a tertiary-education access indicator validated against an external reference series to within ±0.3 percentage points nationally, income decile and vintile (computed within each year and source, using sampling weights), and a source flag (2012–2015 exists in both surveys, an intentional overlap kept to validate the splice — any analysis spanning those years must pick one source to avoid double-counting).
 
 **External validation.** The harmonized tertiary-access series was benchmarked against the independent series of Salata et al. (2025), which uses a different data-processing pipeline entirely. After correcting two coding errors — the original construction had omitted respondents who already completed or withdrew from tertiary education, concentrated in the top income decile; and, found in a code audit on 2026-09-15, the 2001–2006 PNAD dictionaries code university-entrance preparation (*pré-vestibular*) under the number that the 1990s dictionaries use for graduate study, so that for six years entrance-exam students had been counted as tertiary entrants (about +1.5 percentage points nationally, up to +4.8 in the top decile) — the two series agree closely across the full window:
 
@@ -47,9 +47,9 @@ No artificial break was detected at the PNAD/PNAD Contínua splice point (2012�
 
 If you use this harmonized panel or the pipeline behind it, please cite both the dissertation and this specific analysis. References follow APA 7th edition.
 
-**Dissertation (in preparation; the entry will be updated after the defense):**
+**Dissertation (the entry will be updated after the defense):**
 
-> Mançano, T. (2026). *Inequality in access to tertiary education in Brazil: Household incomes, reforming policies, and the politics of who gets in (1990s–2020s)* [Unpublished master's thesis]. University of São Paulo.
+> Mançano, T. (2026). *Quem paga a conta? Renda, políticas e desigualdade na educação terciária no Brasil (1992–2025)* [Who pays for it? Income, policies, and inequality in tertiary education in Brazil (1992–2025)] [Master's thesis, University of São Paulo]. Zenodo. https://doi.org/10.5281/zenodo.24657629
 
 **This harmonized panel and pipeline:**
 
@@ -62,13 +62,13 @@ If you use this harmonized panel or the pipeline behind it, please cite both the
 ```bibtex
 @mastersthesis{Mancano2026Thesis,
   author = {Man\c{c}ano, Tales},
-  title  = {Inequality in Access to Tertiary Education in Brazil: Household
-            Incomes, Reforming Policies, and the Politics of Who Gets In
-            (1990s--2020s)},
+  title  = {Quem paga a conta? {R}enda, pol\'{i}ticas e desigualdade na educa\c{c}\~{a}o
+            terci\'{a}ria no {B}rasil (1992--2025)},
   school = {University of S\~{a}o Paulo},
   year   = {2026},
   type   = {Master's thesis},
-  note   = {Unpublished; Graduate Program in Political Science}
+  doi    = {10.5281/zenodo.24657629},
+  note   = {Graduate Program in Political Science}
 }
 
 @misc{Mancano2026_harmonizacao_pnad_pnadc,

@@ -38,8 +38,8 @@ Completers grow from 17.6% of the cohort in 1992 to 73.6% in 2025.
 The conditional series therefore mixes changes in the transition with changes in who is eligible.
 It is descriptive and identifies the effect of no policy.
 
-**Caveats.** From 1992 to 1995, the PNAD Anual years-of-schooling variable (`V4703`) is missing for about 21% to 22% of respondents and counts as non-completion unless `ens_sup` equals one.
-The first four years should not be read substantively.
+**Caveats.** From 1992 to 1995, the PNAD Anual years-of-schooling variable (`V4703`) is missing for about 21% to 22% of all residents, because the survey does not compute it for children aged 0 to 9.
+They are not part of this figure: among those aged 18 to 24, between 0.5% and 0.9% of values are missing in every year of the 1990s.
 The switch from PNAD Anual to PNAD Contínua shows up as a step in 2016.
 
 **Change of version (November 2026).** The previous version of this post estimated $W$ by weighted regression, with a fixed design effect of 2.0, and drew 95% confidence bands.
@@ -50,9 +50,9 @@ The script compares the new values with those of the previous version, and the l
 
 If you use this figure or the pipeline behind it, please cite both the dissertation and this specific analysis. References follow APA 7th edition.
 
-**Dissertation (in preparation; the entry will be updated after the defense):**
+**Dissertation (the entry will be updated after the defense):**
 
-> Mançano, T. (2026). *Inequality in access to tertiary education in Brazil: Household incomes, reforming policies, and the politics of who gets in (1990s–2020s)* [Unpublished master's thesis]. University of São Paulo.
+> Mançano, T. (2026). *Quem paga a conta? Renda, políticas e desigualdade na educação terciária no Brasil (1992–2025)* [Who pays for it? Income, policies, and inequality in tertiary education in Brazil (1992–2025)] [Master's thesis, University of São Paulo]. Zenodo. https://doi.org/10.5281/zenodo.24657629
 
 **This figure and pipeline:**
 
@@ -65,13 +65,13 @@ If you use this figure or the pipeline behind it, please cite both the dissertat
 ```bibtex
 @mastersthesis{Mancano2026Thesis,
   author = {Man\c{c}ano, Tales},
-  title  = {Inequality in Access to Tertiary Education in Brazil: Household
-            Incomes, Reforming Policies, and the Politics of Who Gets In
-            (1990s--2020s)},
+  title  = {Quem paga a conta? {R}enda, pol\'{i}ticas e desigualdade na educa\c{c}\~{a}o
+            terci\'{a}ria no {B}rasil (1992--2025)},
   school = {University of S\~{a}o Paulo},
   year   = {2026},
   type   = {Master's thesis},
-  note   = {Unpublished; Graduate Program in Political Science}
+  doi    = {10.5281/zenodo.24657629},
+  note   = {Graduate Program in Political Science}
 }
 
 @misc{Mancano2026_wagstaff_transicao_condicional,

@@ -10,7 +10,6 @@
 <meta name="description" content="Tertiary education access rate by income decile, historical line series from 1992 onward.">
 
 <title>Tertiary Education Access Rate by Income Decile, Historical Series – Open Data Analysis</title>
-<link href="../../favicon.svg" rel="icon" type="image/svg+xml">
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -71,6 +70,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <script src="../../site_libs/quarto-search/fuse.min.js"></script>
 <script src="../../site_libs/quarto-search/quarto-search.js"></script>
 <meta name="quarto:offset" content="../../">
+<link href="../../favicon.svg" rel="icon" type="image/svg+xml">
 <script src="../../site_libs/quarto-html/quarto.js" type="module"></script>
 <script src="../../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
 <script src="../../site_libs/quarto-html/popper.min.js"></script>
@@ -194,18 +194,18 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <p><img src="thumbnail.png" class="img-fluid"></p>
 <section id="overview" class="level2">
 <h2 class="anchored" data-anchor-id="overview">Overview</h2>
-<p>This figure tracks, from 1992 onward, the share of young Brazilians aged 18–24 who had ever enrolled in tertiary education at some point in their lives, broken down by household income decile — from the poorest tenth (D1) to the richest tenth (D10). It shows how unevenly access to higher education expanded across the income distribution over more than three decades. Diamond markers overlay four Demographic Census years as an independent check on the survey-based series. Data come from Brazil’s main household surveys (PNAD/PNAD Contínua) and the Demographic Census, both from IBGE.</p>
+<p>This figure tracks, from 1992 onward, the share of young Brazilians aged 18–24 who had ever enrolled in tertiary education at some point in their lives, broken down by household income decile — from the poorest tenth (D1) to the richest tenth (D10). It shows how unevenly access to higher education expanded across the income distribution over more than three decades. Diamond markers overlay three Demographic Census years (2000, 2010, and 2022) as an independent check on the survey-based series. Data come from Brazil’s main household surveys (PNAD/PNAD Contínua) and the Demographic Census, both from IBGE.</p>
 </section>
 <section id="methodology" class="level2">
 <h2 class="anchored" data-anchor-id="methodology">Methodology</h2>
-<p>Each series is the share of 18–24-year-olds who had ever enrolled in tertiary education (<code>ens_sup</code>, cumulative access), by decile of per-capita household income and for the population as a whole. Deciles are computed within each survey year and source, over the full population with strictly positive income. The harmonized series uses PNAD Anual through 2015 and PNAD Contínua from 2016 onward, so each year draws on a single source; the rural North is absent from PNAD Anual 2004–2015. Lines are interrupted in years without a survey: 2000 and 2010 (census years) and 2020–2021 (excluded for pandemic-related data-quality reasons). Confidence intervals are 95% intervals: Wilson score intervals with the Kish effective sample size under a design effect of 2.0 for PNAD Anual (1992–2015), and design-based intervals from exact complex-survey estimation via <code>survey::svydesign()</code> for PNAD Contínua (2016–2025). Diamonds mark independent validation points from the long-form samples of the 1991, 2000, 2010, and 2022 Demographic Censuses (via <code>censobr</code>); their 95% confidence intervals span at most 0.6 to 0.7 percentage points, narrower than the diamond markers themselves. The 1991 census reports income in fourteen ordinal ranges, from which deciles are approximated. Government labels indicate the president in office.</p>
+<p>Each series is the share of 18–24-year-olds who had ever enrolled in tertiary education (<code>ens_sup</code>, cumulative access), by decile of per-capita household income and for the population as a whole. Deciles are computed within each survey year and source, over the full population with strictly positive income. The harmonized series uses PNAD Anual through 2015 and PNAD Contínua from 2016 onward, so each year draws on a single source; the rural North is absent from PNAD Anual 2004–2015. Lines are interrupted in years without a survey: 2000 and 2010 (census years) and 2020–2021 (excluded for pandemic-related data-quality reasons). Confidence intervals are 95% intervals: Wilson score intervals computed from the variance of the complex sample design (strata and primary sampling units, via <code>survey::svydesign()</code>) in both surveys. In PNAD Anual 1992–1999, the primary sampling units are reconstructed from the census tract and the municipality; from 2001 onward, they are IBGE’s official variables. Diamonds mark independent validation points from the long-form samples of the 2000, 2010, and 2022 Demographic Censuses (via <code>censobr</code>); their 95% confidence intervals span at most 0.6 to 0.7 percentage points, narrower than the diamond markers themselves. Government labels indicate the president in office.</p>
 </section>
 <section id="how-to-cite" class="level2">
 <h2 class="anchored" data-anchor-id="how-to-cite">How to Cite</h2>
 <p>If you use this figure or the pipeline behind it, please cite both the dissertation and this specific analysis. References follow APA 7th edition.</p>
-<p><strong>Dissertation (in preparation; the entry will be updated after the defense):</strong></p>
+<p><strong>Dissertation (the entry will be updated after the defense):</strong></p>
 <blockquote class="blockquote">
-<p>Mançano, T. (2026). <em>Inequality in access to tertiary education in Brazil: Household incomes, reforming policies, and the politics of who gets in (1990s–2020s)</em> [Unpublished master’s thesis]. University of São Paulo.</p>
+<p>Mançano, T. (2026). <em>Quem paga a conta? Renda, políticas e desigualdade na educação terciária no Brasil (1992–2025)</em> [Who pays for it? Income, policies, and inequality in tertiary education in Brazil (1992–2025)] [Master’s thesis, University of São Paulo]. Zenodo. https://doi.org/10.5281/zenodo.24657629</p>
 </blockquote>
 <p><strong>This figure and pipeline:</strong></p>
 <blockquote class="blockquote">
@@ -215,13 +215,13 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <p><strong>BibTeX:</strong></p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode bibtex code-with-copy"><code class="sourceCode bibtex"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="va">@mastersthesis</span>{<span class="ot">Mancano2026Thesis</span>,</span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>  <span class="dt">author</span> = {Man<span class="ch">\c</span>{c}ano, Tales},</span>
-<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>  <span class="dt">title</span>  = {Inequality in Access to Tertiary Education in Brazil: Household</span>
-<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>            Incomes, Reforming Policies, and the Politics of Who Gets In</span>
-<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>            (1990s--2020s)},</span>
-<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>  <span class="dt">school</span> = {University of S<span class="ch">\~</span>{a}o Paulo},</span>
-<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>  <span class="dt">year</span>   = {2026},</span>
-<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>  <span class="dt">type</span>   = {Master's thesis},</span>
-<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>  <span class="dt">note</span>   = {Unpublished; Graduate Program in Political Science}</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>  <span class="dt">title</span>  = {Quem paga a conta? {R}enda, pol<span class="ch">\'</span>{i}ticas e desigualdade na educa<span class="ch">\c</span>{c}<span class="ch">\~</span>{a}o</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>            terci<span class="ch">\'</span>{a}ria no {B}rasil (1992--2025)},</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>  <span class="dt">school</span> = {University of S<span class="ch">\~</span>{a}o Paulo},</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>  <span class="dt">year</span>   = {2026},</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>  <span class="dt">type</span>   = {Master's thesis},</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>  <span class="dt">doi</span>    = {10.5281/zenodo.24657629},</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>  <span class="dt">note</span>   = {Graduate Program in Political Science}</span>
 <span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>}</span>
 <span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a><span class="va">@misc</span>{<span class="ot">Mancano2026_decil_acesso_serie_historica</span>,</span>
@@ -241,7 +241,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <ol type="1">
 <li><a href="../../shared-pipeline/pnadc/000_PNADC_Download_Consolidate.R"><code>shared-pipeline/pnadc/000_PNADC_Download_Consolidate.R</code></a> — downloads PNAD Contínua 2012–2025 (1st interview) with <code>PNADcIBGE::get_pnadc()</code> into <code>data-raw/pnadc_raw/</code> and consolidates it into <code>data-raw/pnadc_consolidado_2012_2025_interview1.rds</code></li>
 <li><a href="../../shared-pipeline/pnadc/020_PNAD_Anual_Manual_Import_2001_2015.R"><code>shared-pipeline/pnadc/020_PNAD_Anual_Manual_Import_2001_2015.R</code></a> — downloads the PNAD Anual 2001–2015 microdata from the IBGE FTP into <code>data-raw/pnad_anual_raw/</code> and imports them into <code>data-raw/harmonizing-br-data/output/PNAD_Anual_2001_2015.parquet</code></li>
-<li><a href="../../shared-pipeline/pnadc/050_PNAD_Historica_Manual_Import_1992_1999.R"><code>shared-pipeline/pnadc/050_PNAD_Historica_Manual_Import_1992_1999.R</code></a> — same for PNAD Anual 1992–1999 (<code>PNAD_Anual_1992_1999.parquet</code>)</li>
+<li><a href="../../shared-pipeline/pnadc/050_PNAD_Historica_Manual_Import_1992_1999.R"><code>shared-pipeline/pnadc/050_PNAD_Historica_Manual_Import_1992_1999.R</code></a> — same for PNAD Anual 1992–1999 (<code>PNAD_Anual_1992_1999.parquet</code>); this script and the previous one source <code>shared-pipeline/utils/desenho_pnad_anual.R</code>, which adds strata and primary sampling units</li>
 <li><a href="../../shared-pipeline/pnadc/035_Splice_Microdados.R"><code>shared-pipeline/pnadc/035_Splice_Microdados.R</code></a> — splices PNAD Anual and PNAD Contínua into the harmonized panel — <code>Microdados_Todas_Idades_1992_2025.parquet</code> and <code>Microdados_Jovens_18_24_1992_2025.parquet</code> in <code>data-raw/harmonizing-br-data/output/</code> (sources <code>shared-pipeline/utils/codigos_curso_pnad.R</code>)</li>
 <li><a href="../../shared-pipeline/censo/040_Censo_Pontos_Validacao.R"><code>shared-pipeline/censo/040_Censo_Pontos_Validacao.R</code></a> — builds the Demographic Census validation points with <code>censobr</code> (<code>Censo_Pontos_Validacao_1991_2022.parquet</code>). The 2022 point needs IBGE’s controlled-access sample microdata (see Reproducibility below); the diagnostic comparison with Salata et al.&nbsp;(2025) at the end of the script is skipped unless their replication parquet is present in <code>data-raw/Salata-etal-2025/</code></li>
 <li><a href="plot.R"><code>plot.R</code></a> — reads <code>Microdados_Jovens_18_24_1992_2025.parquet</code>, <code>Censo_Pontos_Validacao_1991_2022.parquet</code> and <code>data-raw/pnadc_consolidado_2012_2025_interview1.rds</code>; writes the figure to <code>output/figures/decil-acesso-serie-historica-pt/</code> with <code>FIG_IDIOMA=pt</code> (the default, the dissertation version) and to <code>output/figures/decil-acesso-serie-historica/</code> with <code>FIG_IDIOMA=en</code>. Compare them with this post’s <code>thumbnail.png</code>, the English version, and <code>fig-pt.png</code>.</li>
@@ -251,7 +251,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <section id="reproducibility" class="level2">
 <h2 class="anchored" data-anchor-id="reproducibility">Reproducibility</h2>
 <p><strong>Tier: A/B</strong></p>
-<p>The PNAD/PNADC series and the 1991, 2000, and 2010 census diamonds are Tier A: public data, accessible via package/API without any credential (PNADcIBGE, censobr, sidrar, ipeadatar). The 2022 census diamond is Tier B: it depends on the sample microdata’s controlled-access release from IBGE, requested manually at <a href="https://microdados.ibge.gov.br/">microdados.ibge.gov.br</a> — <code>censobr::import_microdata22_controlado()</code> only processes a zip file you already have in hand, it does not fetch it for you. Run the scripts in <code>shared-pipeline/</code> in numeric order to reconstruct the intermediate data; reproducing everything except the 2022 diamond needs no prior request.</p>
+<p>The PNAD/PNADC series and the 2000 and 2010 census diamonds are Tier A: public data, accessible via package/API without any credential (PNADcIBGE, censobr, sidrar, ipeadatar). The 2022 census diamond is Tier B: it depends on the sample microdata’s controlled-access release from IBGE, requested manually at <a href="https://microdados.ibge.gov.br/">microdados.ibge.gov.br</a> — <code>censobr::import_microdata22_controlado()</code> only processes a zip file you already have in hand, it does not fetch it for you. Run the scripts in <code>shared-pipeline/</code> in numeric order to reconstruct the intermediate data; reproducing everything except the 2022 diamond needs no prior request.</p>
 
 
 </section>

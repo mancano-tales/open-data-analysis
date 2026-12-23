@@ -14,15 +14,15 @@ Esta figura mostra como a composição por renda dos estudantes brasileiros de 1
 
 ## Metodologia
 
-Cada barra mostra a proporção de estudantes de 18 a 24 anos vinda de cada decil de renda. Variável: `ens_sup` = já ingressou no ensino superior alguma vez. Os decis de renda são os decis nacionais do painel harmonizado — calculados dentro de cada ano e fonte sobre toda a população com renda estritamente positiva — os mesmos usados pela série de taxa de acesso, de modo que um decil designa a mesma população nas duas figuras. Como os jovens de 18–24 anos não se distribuem uniformemente pelos decis nacionais (em 2025, 6,2% deles estão no décimo decil e 10,3% no primeiro), uma participação igual de estudantes por decil não é a referência de equidade. Uma versão desta figura publicada antes de 2026-09-15 ordenava a amostra de 18–24 anos pela sua própria distribuição de renda, o que colocava 23,3% dos estudantes de 2025 no "D10", contra 15,4% com os decis nacionais. Os anos 2000 e 2010 são excluídos porque não houve PNAD em anos de Censo; 2020–2021 são excluídos por causa da COVID-19 e do Auxílio Emergencial, que distorceu a distribuição de renda. Para 2012–2015, usam-se apenas observações da PNAD Anual, para evitar contagem dupla nos anos de sobreposição PNAD/PNADC. Rótulos percentuais são exibidos para decis com participação ≥ 6%; apenas o rótulo do decil (sem percentual) para participações ≥ 3%. Os rótulos de governo indicam o presidente em exercício.
+Cada barra mostra a proporção de estudantes de 18 a 24 anos vinda de cada decil de renda. Variável: `ens_sup` = já ingressou no ensino superior alguma vez. Os decis de renda são os decis nacionais do painel harmonizado — calculados dentro de cada ano e fonte sobre toda a população com renda estritamente positiva — os mesmos usados pela série de taxa de acesso, de modo que um decil designa a mesma população nas duas figuras. Como os jovens de 18–24 anos não se distribuem uniformemente pelos decis nacionais (em 2025, 6,2% deles estão no décimo decil e 10,3% no primeiro), uma participação igual de estudantes por decil não é a referência de equidade. Uma versão desta figura publicada antes de 2026-09-15 ordenava a amostra de 18–24 anos pela sua própria distribuição de renda, o que colocava 23,3% dos estudantes de 2025 no "D10", contra 15,4% com os decis nacionais. Os anos 1994, 2000 e 2010 ficam de fora porque a PNAD não foi realizada em 1994 nem nos anos de Censo; 2020–2021 são excluídos por causa da COVID-19 e do Auxílio Emergencial, que distorceu a distribuição de renda. Para 2012–2015, usam-se apenas observações da PNAD Anual, para evitar contagem dupla nos anos de sobreposição PNAD/PNADC. Rótulos percentuais são exibidos para decis com participação ≥ 6%; apenas o rótulo do decil (sem percentual) para participações ≥ 3%. Os rótulos de governo indicam o presidente em exercício.
 
 ## Como Citar
 
 Se você usar esta figura ou o pipeline que a gera, cite tanto a dissertação quanto esta análise específica. As referências seguem a 7ª edição da APA.
 
-**Dissertação (em elaboração; a entrada será atualizada após a defesa):**
+**Dissertação (a entrada será atualizada após a defesa):**
 
-> Mançano, T. (2026). *Inequality in access to tertiary education in Brazil: Household incomes, reforming policies, and the politics of who gets in (1990s–2020s)* [Dissertação de mestrado não publicada]. Universidade de São Paulo.
+> Mançano, T. (2026). *Quem paga a conta? Renda, políticas e desigualdade na educação terciária no Brasil (1992–2025)* [Dissertação de mestrado, Universidade de São Paulo]. Zenodo. https://doi.org/10.5281/zenodo.24657629
 
 **Esta figura e o pipeline:**
 
@@ -35,13 +35,13 @@ Se você usar esta figura ou o pipeline que a gera, cite tanto a dissertação q
 ```bibtex
 @mastersthesis{Mancano2026Thesis,
   author = {Man\c{c}ano, Tales},
-  title  = {Inequality in Access to Tertiary Education in Brazil: Household
-            Incomes, Reforming Policies, and the Politics of Who Gets In
-            (1990s--2020s)},
+  title  = {Quem paga a conta? {R}enda, pol\'{i}ticas e desigualdade na educa\c{c}\~{a}o
+            terci\'{a}ria no {B}rasil (1992--2025)},
   school = {University of S\~{a}o Paulo},
   year   = {2026},
   type   = {Master's thesis},
-  note   = {Unpublished; Graduate Program in Political Science}
+  doi    = {10.5281/zenodo.24657629},
+  note   = {Graduate Program in Political Science}
 }
 
 @misc{Mancano2026_composicao_decil_ens_sup_18_24_pt,

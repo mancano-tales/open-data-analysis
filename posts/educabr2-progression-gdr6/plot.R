@@ -74,6 +74,10 @@ p1 <- ggplot() +
   theme_educabr(plot_titles = FALSE) +
   labs(x = "Year", y = "Enrollments (log scale)")
 
+# theme_educabr() liga o showtext, que desenha o texto a 96 dpi; como a figura e'
+# gravada a 300 dpi, os rotulos saiam com um terco do tamanho e em outra fonte.
+if (requireNamespace("showtext", quietly = TRUE)) showtext::showtext_auto(FALSE)
+
 finalizar_figura(
   plot = p1,
   fig_label = "educabr2-enrollment-sources",

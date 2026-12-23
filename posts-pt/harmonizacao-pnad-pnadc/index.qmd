@@ -14,7 +14,7 @@ Vinte e uma das figuras deste catálogo não leem de uma única pesquisa domicil
 
 ## Metodologia
 
-**Fontes de dado.** A PNAD Anual (1992–2011, coletada pelo IBGE) traz microdados anuais sobre renda, educação e mercado de trabalho; sua região Norte rural foi excluída em 2004–2015 para comparabilidade com a cobertura geográfica inicial da PNAD Contínua. A PNAD Contínua (2012–2025) é a pesquisa contínua redesenhada, com desenho amostral mais complexo (painéis rotativos, amostragem estratificada por unidade primária), exigindo estimação exata de desenho amostral complexo via `survey::svydesign()`. Os Censos Demográficos decenais (1991, 2000, 2010, 2022), acessados via o pacote R `censobr`, são usados separadamente como pontos de validação independentes — não fazem parte do painel harmonizado em si.
+**Fontes de dado.** A PNAD Anual (1992–2015, coletada pelo IBGE) traz microdados anuais sobre renda, educação e mercado de trabalho; a zona rural da região Norte, que a pesquisa só passou a amostrar em 2004, foi excluída de 2004–2015 para manter a mesma cobertura geográfica de 1992–2003. A PNAD Contínua cobre essa área desde o início, o que introduz uma pequena descontinuidade de cobertura em 2016 (cerca de +0,4 ponto percentual na taxa nacional de acesso entre 18 e 24 anos). A PNAD Contínua (2012–2025) é a pesquisa contínua redesenhada, com desenho amostral mais complexo (painéis rotativos, amostragem estratificada por unidade primária), exigindo estimação exata de desenho amostral complexo via `survey::svydesign()`. Os Censos Demográficos decenais (1991, 2000, 2010, 2022), acessados via o pacote R `censobr`, são usados separadamente como pontos de validação independentes — não fazem parte do painel harmonizado em si.
 
 **Decisões metodológicas centrais.** Um log numerado de decisões documenta toda escolha consequente feita ao harmonizar as duas pesquisas. As mais importantes:
 
@@ -22,13 +22,13 @@ Vinte e uma das figuras deste catálogo não leem de uma única pesquisa domicil
 |---|---|
 | D01 | Deflaciona todos os valores monetários a preços de janeiro de 2024 via IPCA (pacote `deflateBR`) |
 | D02 | Exclui observações com renda domiciliar per capita zero |
-| D03 | Exclui a região Norte rural (UFs 11–16) da PNAD Anual em 2004–2015, para comparabilidade com a cobertura inicial da PNAD Contínua |
+| D03 | Exclui a região Norte rural (UFs 11–16) da PNAD Anual em 2004–2015, para comparabilidade com 1992–2003, quando a pesquisa ainda não amostrava essa área |
 | D11 | Exclui 2020–2021 da série harmonizada (problemas de qualidade de dado da PNAD Contínua na pandemia) |
 | D19 | Indicador de matrícula no ensino superior = matriculado atualmente (variável separada de "já ingressou alguma vez") |
 | D20 | Trata o código-sentinela de renda não declarada da PNAD 1992–1999 como ausente na importação, em vez de deixá-lo no topo da distribuição de renda |
 | D21 | Mantém a unidade de agregação de renda própria de cada pesquisa através da emenda — família na PNAD Anual, domicílio na PNAD Contínua — em vez de reconstruir as duas numa unidade só |
 
-**Bancos e variáveis resultantes.** O pipeline produz dois arquivos prontos para análise: o subconjunto de 18–24 anos usado nas figuras de acesso ao ensino superior, e a população total com renda válida, usada na construção dos decis de renda. Ambos são restritos a indivíduos com renda domiciliar per capita estritamente positiva; a PNAD Contínua é restrita aos respondentes da primeira entrevista para evitar que sua estrutura de painel infle o tamanho da amostra. A série cobre 1992–1999, 2001–2009, 2011–2019 e 2022–2025 — 2000 e 2010 estão ausentes porque não houve PNAD em anos de Censo. As variáveis centrais incluem renda (nominal e corrigida pela inflação), um indicador de acesso ao ensino superior validado contra uma série de referência externa com precisão de ±0,3 pontos percentuais no nível nacional, decil e vintil de renda (calculados dentro de cada ano e fonte, usando pesos amostrais), e uma flag de fonte (2012–2015 existe nas duas pesquisas, uma sobreposição intencional mantida para validar a emenda — qualquer análise que atravesse esses anos precisa escolher uma única fonte para não contar em dobro).
+**Bancos e variáveis resultantes.** O pipeline produz dois arquivos prontos para análise: o subconjunto de 18–24 anos usado nas figuras de acesso ao ensino superior, e a população total com renda válida, usada na construção dos decis de renda. Ambos são restritos a indivíduos com renda domiciliar per capita estritamente positiva; a PNAD Contínua é restrita aos respondentes da primeira entrevista para evitar que sua estrutura de painel infle o tamanho da amostra. A série cobre 1992–1993, 1995–1999, 2001–2009, 2011–2019 e 2022–2025. Faltam 1994, 2000 e 2010 porque a PNAD não foi realizada em 1994 nem nos anos de Censo. As variáveis centrais incluem renda (nominal e corrigida pela inflação), um indicador de acesso ao ensino superior validado contra uma série de referência externa com precisão de ±0,3 pontos percentuais no nível nacional, decil e vintil de renda (calculados dentro de cada ano e fonte, usando pesos amostrais), e uma flag de fonte (2012–2015 existe nas duas pesquisas, uma sobreposição intencional mantida para validar a emenda — qualquer análise que atravesse esses anos precisa escolher uma única fonte para não contar em dobro).
 
 **Validação externa.** A série harmonizada de acesso ao ensino superior foi comparada contra a série independente de Salata et al. (2025), que usa um pipeline de processamento de dado inteiramente diferente. Depois de corrigir dois erros de codificação — a construção original omitia respondentes que já haviam concluído ou abandonado o ensino superior, concentrado no decil de renda mais alto; e, achado numa auditoria de código em 2026-09-15, os dicionários da PNAD de 2001–2006 codificam o pré-vestibular sob o número que os dicionários dos anos 1990 usam para mestrado/doutorado, de modo que por seis anos vestibulandos foram contados como ingressantes no superior (cerca de +1,5 ponto percentual no nacional, até +4,8 no decil mais alto) — as duas séries concordam de perto em toda a janela:
 
@@ -47,9 +47,9 @@ Nenhuma quebra artificial foi detectada no ponto de emenda PNAD/PNAD Contínua (
 
 Se você usar este painel harmonizado ou o pipeline que o gera, cite tanto a dissertação quanto esta análise específica. As referências seguem a 7ª edição da APA.
 
-**Dissertação (em elaboração; a entrada será atualizada após a defesa):**
+**Dissertação (a entrada será atualizada após a defesa):**
 
-> Mançano, T. (2026). *Inequality in access to tertiary education in Brazil: Household incomes, reforming policies, and the politics of who gets in (1990s–2020s)* [Dissertação de mestrado não publicada]. Universidade de São Paulo.
+> Mançano, T. (2026). *Quem paga a conta? Renda, políticas e desigualdade na educação terciária no Brasil (1992–2025)* [Dissertação de mestrado, Universidade de São Paulo]. Zenodo. https://doi.org/10.5281/zenodo.24657629
 
 **Este painel harmonizado e o pipeline:**
 
@@ -62,13 +62,13 @@ Se você usar este painel harmonizado ou o pipeline que o gera, cite tanto a dis
 ```bibtex
 @mastersthesis{Mancano2026Thesis,
   author = {Man\c{c}ano, Tales},
-  title  = {Inequality in Access to Tertiary Education in Brazil: Household
-            Incomes, Reforming Policies, and the Politics of Who Gets In
-            (1990s--2020s)},
+  title  = {Quem paga a conta? {R}enda, pol\'{i}ticas e desigualdade na educa\c{c}\~{a}o
+            terci\'{a}ria no {B}rasil (1992--2025)},
   school = {University of S\~{a}o Paulo},
   year   = {2026},
   type   = {Master's thesis},
-  note   = {Unpublished; Graduate Program in Political Science}
+  doi    = {10.5281/zenodo.24657629},
+  note   = {Graduate Program in Political Science}
 }
 
 @misc{Mancano2026_harmonizacao_pnad_pnadc_pt,

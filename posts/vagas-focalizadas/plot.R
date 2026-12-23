@@ -69,7 +69,7 @@ base_dir <- here::here("data-raw", "INEP", "CENSUP_Publico")
 cache_agg <- here::here("data-raw", "INEP", "derived", "censup_agg_vagas_focalizadas.rds")
 ANOS <- 2009:2024
 
-if (!dir.exists(base_dir)) {
+if (!file.exists(cache_agg) && !dir.exists(base_dir)) {
   stop("Microdados publicos do CENSUP nao encontrados em data-raw/INEP/CENSUP_Publico/. ",
        "Rode antes: shared-pipeline/censup/001_Code_Download_Decompress_all_Public_CENSUP_data.R",
        call. = FALSE)
@@ -277,7 +277,8 @@ fim_b <- dados_b |>
     # Cotas (603 mil) acima da propria linha; ProUni (401 mil) e FIES (177 mil)
     # ABAIXO das suas — a linha do ProUni desce de 567 para 404 entre 2019 e
     # 2023 e um rotulo por cima, correndo para a esquerda, cairia sobre ela.
-    y_lab = n_mil + c(Cotas = 70, ProUni = -60, FIES = -60)[as.character(politica)]
+    # Com -60 o rotulo do ProUni encostava na linha em 2023.
+    y_lab = n_mil + c(Cotas = 70, ProUni = -100, FIES = -60)[as.character(politica)]
   )
 
 pico_fies <- dados_b |>

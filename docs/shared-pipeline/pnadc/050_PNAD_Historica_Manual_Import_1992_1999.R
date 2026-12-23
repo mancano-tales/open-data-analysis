@@ -39,10 +39,16 @@ UF_NORTE_ORIGINAL <- c(11L, 12L, 13L, 14L, 15L, 16L)  # RO, AC, AM, RR, PA, AP
 # Variáveis alvo essenciais da década de 90 (V0101 removido devido a erro estrutural no dicionário SAS)
 # V0606 + V0607: "já frequentou escola" + "nível mais alto frequentado" — necessários para ens_sup correto (D10)
 # V4728: situação censitária (urbano/rural) — necessária para filtro geográfico (D03)
+# CONTROL/V0102 + V0103 (2026-11-08): chave do domicilio, para trazer estrato e
+# UPA do arquivo de domicilios (CONTROL e o nome de V0102 nos layouts 1992-1993).
 alvo_vars <- c("UF", "V0302", "V8005", "V0404", "V4703", "V4722", "V4724", "V4729",
                "V0602", "V0603", "V0604", "V0605", "V6003",
                "V0606", "V0607",
-               "V4728")
+               "V4728",
+               "CONTROL", "V0102", "V0103")
+
+# Estrato e UPA (reconstruida) do arquivo de domicilios — ver o cabecalho do utilitario.
+source(here::here("shared-pipeline", "utils", "desenho_pnad_anual.R"))
 
 # Função para extrair posições a partir do dicionário SAS do IBGE
 parse_sas_dict <- function(sas_file, vars_of_interest) {
@@ -161,7 +167,27 @@ for (ano_i in anos_anos_90) {
     # 4. Leitura Otimizada com read_fwf
     cat("  → Lendo arquivo TXT...\n")
     df <- read_fwf(txt_path, col_positions = col_positions, col_types = cols(.default = col_character()), progress = FALSE)
-    
+
+    # 4b. Desenho amostral (2026-11-08): estrato e UPA do arquivo de domicilios,
+    #     ligados pela chave UF + V0102 + V0103. Nao muda ordem nem numero de linhas.
+    dom_info <- arquivos_dados %>% filter(
+      grepl("^(DOM|D[0-9]{2}BR|Domicil)", basename(Name), ignore.case = TRUE) &
+      !grepl("\\.zip$", basename(Name), ignore.case = TRUE)
+    )
+    lay_dom_info <- arquivos_layout %>% filter(
+      grepl("^(SAS_?DO|Input DOM)", basename(Name), ignore.case = TRUE)
+    )
+    if (nrow(dom_info) != 1 || nrow(lay_dom_info) != 1) {
+      stop("Arquivo ou layout de domicilios nao identificado de forma unica.")
+    }
+    unzip(dest_dados, files = dom_info$Name, exdir = ano_dir)
+    unzip(dest_layout, files = lay_dom_info$Name, exdir = ano_dir)
+    desenho <- ler_desenho_dom(file.path(ano_dir, dom_info$Name),
+                               file.path(ano_dir, lay_dom_info$Name), usar_uf = TRUE)
+    df <- anexar_desenho(df, desenho, usar_uf = TRUE)
+    cat(sprintf("  → Desenho: %d estratos, %d UPAs (reconstruidas)\n",
+                n_distinct(df$estrato), n_distinct(df$upa)))
+
     # ── Normalização dos nomes de variáveis (variam entre anos) ──────────────────
     # "frequenta escola": em alguns anos é V0602, em outros V0604
     if (!"V0602" %in% names(df) && "V0604" %in% names(df)) df$V0602 <- df$V0604

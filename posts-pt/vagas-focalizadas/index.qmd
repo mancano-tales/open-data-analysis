@@ -14,15 +14,15 @@ Esta figura pergunta quanto do ensino superior brasileiro é alocado por um crit
 
 ## Metodologia
 
-Cada ano é agregado do arquivo `CADASTRO_CURSOS` dos microdados públicos do Censo da Educação Superior: setor por `TP_CATEGORIA_ADMINISTRATIVA` (1–3 público, demais privado); matrícula (`QT_MAT`); vagas reservadas (`QT_MAT_RESERVA_VAGA`); ProUni como soma das bolsas integrais e parciais (`QT_MAT_PROUNII + QT_MAT_PROUNIP`); FIES (`QT_MAT_FIES`). ProUni e FIES são contados só na rede privada e cotas só na rede pública; registros fora da rede legal são ruído de preenchimento (< 0,1%). A sobreposição entre ProUni parcial e FIES não é separável e os dois são tratados como disjuntos. "Vagas" aqui são estoques de matrícula, não vagas ofertadas. `QT_MAT_RESERVA_VAGA` conta todo estudante matriculado por qualquer programa de reserva registrado pelo Censo — escola pública, renda, raça, deficiência e "outros" — inclusive programas institucionais anteriores à Lei 12.711/2012; os campos por subtipo (`QT_MAT_RV_*`) existem no microdado mas não são usados aqui, de modo que a figura não separa a lei federal de cotas dos esquemas anteriores e estaduais. A parcela focalizada sobe de 9,2% da matrícula em 2009 para 27,7% em 2016 e recua para 12,1% em 2024; quase todo o bojo é FIES, que atinge 1,34 milhão de contratos em 2015. A parcela sem dívida (cotas mais ProUni) sobe de 7,0% para 13,7% em 2019 e se acomoda em 10,5%; dentro dela, o ProUni cai de 616 mil (2019) para 435 mil (2024) enquanto a matrícula por cotas cresce de 85 mil para 642 mil e é, em termos absolutos, o maior dos três instrumentos desde 2021.
+Cada ano é agregado do arquivo `CADASTRO_CURSOS` dos microdados públicos do Censo da Educação Superior: setor por `TP_CATEGORIA_ADMINISTRATIVA` (1–3 público, demais privado); matrícula (`QT_MAT`); vagas reservadas (`QT_MAT_RESERVA_VAGA`); ProUni como soma das bolsas integrais e parciais (`QT_MAT_PROUNII + QT_MAT_PROUNIP`); FIES (`QT_MAT_FIES`). ProUni e FIES são contados só na rede privada e cotas só na rede pública; registros fora da rede legal são ruído de preenchimento (menos de 0,2% da matrícula total em qualquer ano). A sobreposição entre ProUni parcial e FIES não é separável e os dois são tratados como disjuntos. "Vagas" aqui são estoques de matrícula, não vagas ofertadas. `QT_MAT_RESERVA_VAGA` conta todo estudante matriculado por qualquer programa de reserva registrado pelo Censo — escola pública, renda, raça, deficiência e "outros" — inclusive programas institucionais anteriores à Lei 12.711/2012; os campos por subtipo (`QT_MAT_RV_*`) existem no microdado mas não são usados aqui, de modo que a figura não separa a lei federal de cotas dos esquemas anteriores e estaduais. A parcela focalizada sobe de 9,3% da matrícula em 2009 para 27,7% em 2016 e recua para 12,1% em 2024; quase todo o bojo é FIES, que atinge 1,34 milhão de contratos em 2015. A parcela sem dívida (cotas mais ProUni) sobe de 7,1% para 13,7% em 2019 e se acomoda em 10,5%; dentro dela, o ProUni cai de 616 mil (2019) para 435 mil (2024) enquanto a matrícula por cotas cresce de 85 mil para 642 mil e é, em termos absolutos, o maior dos três instrumentos desde 2021.
 
 ## Como Citar
 
 Se você usar esta figura ou o pipeline que a gera, cite tanto a dissertação quanto esta análise específica. As referências seguem a 7ª edição da APA.
 
-**Dissertação (em elaboração; a entrada será atualizada após a defesa):**
+**Dissertação (a entrada será atualizada após a defesa):**
 
-> Mançano, T. (2026). *Inequality in access to tertiary education in Brazil: Household incomes, reforming policies, and the politics of who gets in (1990s–2020s)* [Dissertação de mestrado não publicada]. Universidade de São Paulo.
+> Mançano, T. (2026). *Quem paga a conta? Renda, políticas e desigualdade na educação terciária no Brasil (1992–2025)* [Dissertação de mestrado, Universidade de São Paulo]. Zenodo. https://doi.org/10.5281/zenodo.24657629
 
 **Esta figura e o pipeline:**
 
@@ -35,13 +35,13 @@ Se você usar esta figura ou o pipeline que a gera, cite tanto a dissertação q
 ```bibtex
 @mastersthesis{Mancano2026Thesis,
   author = {Man\c{c}ano, Tales},
-  title  = {Inequality in Access to Tertiary Education in Brazil: Household
-            Incomes, Reforming Policies, and the Politics of Who Gets In
-            (1990s--2020s)},
+  title  = {Quem paga a conta? {R}enda, pol\'{i}ticas e desigualdade na educa\c{c}\~{a}o
+            terci\'{a}ria no {B}rasil (1992--2025)},
   school = {University of S\~{a}o Paulo},
   year   = {2026},
   type   = {Master's thesis},
-  note   = {Unpublished; Graduate Program in Political Science}
+  doi    = {10.5281/zenodo.24657629},
+  note   = {Graduate Program in Political Science}
 }
 
 @misc{Mancano2026_vagas_focalizadas_pt,

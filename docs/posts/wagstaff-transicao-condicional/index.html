@@ -10,7 +10,6 @@
 <meta name="description" content="Income inequality in upper secondary completion, in tertiary access, and in the tertiary transition among completers, ages 18–24, Brazil 1992–2025 (Wagstaff concentration index).">
 
 <title>Upper Secondary Funnel vs.&nbsp;Tertiary Transition, Wagstaff Index – Open Data Analysis</title>
-<link href="../../favicon.svg" rel="icon" type="image/svg+xml">
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -71,6 +70,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <script src="../../site_libs/quarto-search/fuse.min.js"></script>
 <script src="../../site_libs/quarto-search/quarto-search.js"></script>
 <meta name="quarto:offset" content="../../">
+<link href="../../favicon.svg" rel="icon" type="image/svg+xml">
 <script src="../../site_libs/quarto-html/quarto.js" type="module"></script>
 <script src="../../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
 <script src="../../site_libs/quarto-html/popper.min.js"></script>
@@ -232,15 +232,15 @@ window.Quarto = {
 <p><strong>Sample.</strong> Each year comes from a single survey, PNAD Anual through 2015 and PNAD Contínua from 2016. The sample covers people in households with positive per capita income. The years 2020 and 2021 are not shown.</p>
 <p><strong>The three series.</strong> Upper secondary completion is <code>medio_completo</code>: eleven or more years of schooling or any tertiary enrollment in PNAD Anual, and <code>VD3004</code> of 5 or more in PNAD Contínua. Ever entering tertiary education is <code>ens_sup</code>. The dashed series restricts the sample to completers, recomputes income ranks within that group and computes <span class="math inline">\(W\)</span> of entry on that basis.</p>
 <p><strong>Reading.</strong> Conditioning on completion is conditioning on an outcome that depends on income. Completers grow from 17.6% of the cohort in 1992 to 73.6% in 2025. The conditional series therefore mixes changes in the transition with changes in who is eligible. It is descriptive and identifies the effect of no policy.</p>
-<p><strong>Caveats.</strong> From 1992 to 1995, the PNAD Anual years-of-schooling variable (<code>V4703</code>) is missing for about 21% to 22% of respondents and counts as non-completion unless <code>ens_sup</code> equals one. The first four years should not be read substantively. The switch from PNAD Anual to PNAD Contínua shows up as a step in 2016.</p>
+<p><strong>Caveats.</strong> From 1992 to 1995, the PNAD Anual years-of-schooling variable (<code>V4703</code>) is missing for about 21% to 22% of all residents, because the survey does not compute it for children aged 0 to 9. They are not part of this figure: among those aged 18 to 24, between 0.5% and 0.9% of values are missing in every year of the 1990s. The switch from PNAD Anual to PNAD Contínua shows up as a step in 2016.</p>
 <p><strong>Change of version (November 2026).</strong> The previous version of this post estimated <span class="math inline">\(W\)</span> by weighted regression, with a fixed design effect of 2.0, and drew 95% confidence bands. The dissertation now uses the direct computation, without bands. The script compares the new values with those of the previous version, and the largest absolute difference in <span class="math inline">\(W\)</span> is below <span class="math inline">\(10^{-12}\)</span>.</p>
 </section>
 <section id="how-to-cite" class="level2">
 <h2 class="anchored" data-anchor-id="how-to-cite">How to Cite</h2>
 <p>If you use this figure or the pipeline behind it, please cite both the dissertation and this specific analysis. References follow APA 7th edition.</p>
-<p><strong>Dissertation (in preparation; the entry will be updated after the defense):</strong></p>
+<p><strong>Dissertation (the entry will be updated after the defense):</strong></p>
 <blockquote class="blockquote">
-<p>Mançano, T. (2026). <em>Inequality in access to tertiary education in Brazil: Household incomes, reforming policies, and the politics of who gets in (1990s–2020s)</em> [Unpublished master’s thesis]. University of São Paulo.</p>
+<p>Mançano, T. (2026). <em>Quem paga a conta? Renda, políticas e desigualdade na educação terciária no Brasil (1992–2025)</em> [Who pays for it? Income, policies, and inequality in tertiary education in Brazil (1992–2025)] [Master’s thesis, University of São Paulo]. Zenodo. https://doi.org/10.5281/zenodo.24657629</p>
 </blockquote>
 <p><strong>This figure and pipeline:</strong></p>
 <blockquote class="blockquote">
@@ -250,13 +250,13 @@ window.Quarto = {
 <p><strong>BibTeX:</strong></p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode bibtex code-with-copy"><code class="sourceCode bibtex"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="va">@mastersthesis</span>{<span class="ot">Mancano2026Thesis</span>,</span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>  <span class="dt">author</span> = {Man<span class="ch">\c</span>{c}ano, Tales},</span>
-<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>  <span class="dt">title</span>  = {Inequality in Access to Tertiary Education in Brazil: Household</span>
-<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>            Incomes, Reforming Policies, and the Politics of Who Gets In</span>
-<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>            (1990s--2020s)},</span>
-<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>  <span class="dt">school</span> = {University of S<span class="ch">\~</span>{a}o Paulo},</span>
-<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>  <span class="dt">year</span>   = {2026},</span>
-<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>  <span class="dt">type</span>   = {Master's thesis},</span>
-<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>  <span class="dt">note</span>   = {Unpublished; Graduate Program in Political Science}</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>  <span class="dt">title</span>  = {Quem paga a conta? {R}enda, pol<span class="ch">\'</span>{i}ticas e desigualdade na educa<span class="ch">\c</span>{c}<span class="ch">\~</span>{a}o</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>            terci<span class="ch">\'</span>{a}ria no {B}rasil (1992--2025)},</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>  <span class="dt">school</span> = {University of S<span class="ch">\~</span>{a}o Paulo},</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>  <span class="dt">year</span>   = {2026},</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>  <span class="dt">type</span>   = {Master's thesis},</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>  <span class="dt">doi</span>    = {10.5281/zenodo.24657629},</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>  <span class="dt">note</span>   = {Graduate Program in Political Science}</span>
 <span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>}</span>
 <span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a><span class="va">@misc</span>{<span class="ot">Mancano2026_wagstaff_transicao_condicional</span>,</span>

@@ -12,7 +12,7 @@
 # scale_x_year_educabr) — identidade de software paper. plot_theme.R entra
 # para finalizar_figura() e dimensões A4.
 #
-# Uso: Rscript 4-DA-Code/2026-07_educabr2-appendix/300_educabr2_appendix_figures.R
+# Uso: Rscript posts/educabr2-enrollment-reconstructed/plot.R
 
 suppressPackageStartupMessages({
   library(educabr2)
@@ -41,11 +41,15 @@ cat("Gerando D1: expansão secular multi-fonte...\n")
 
 df_es <- get_enrollment(
   level = "superior", network = "total", institution_type = "total",
-  modality = "total", indicator = "count", include_derived = FALSE, lang = "en"
+  modality = "total", indicator = "count", include_derived = TRUE, lang = "en"
 ) %>%
-  filter(source %in% c("ibge_seculo_xx", "maduro_junior_2007",
-                       "kang_paese_felix_2021", "inep_sinopse_censup",
-                       "inep_microdados_censup")) %>%
+  # Em 2000-2008 o total so existe como linha derivada (presencial + EAD), de
+  # chave composta "fonte_presencial+fonte_ead"; sem ela a serie salta de 1999
+  # para 2009. A fonte da linha e a do componente presencial.
+  mutate(fonte_base = sub("[+].*$", "", as.character(source))) %>%
+  filter(fonte_base %in% c("ibge_seculo_xx", "maduro_junior_2007",
+                           "kang_paese_felix_2021", "inep_sinopse_censup",
+                           "inep_microdados_censup")) %>%
   distinct(year, source, value, .keep_all = TRUE)
 
 # Série harmonizada: hierarquia de deduplicação documentada do pacote
@@ -53,7 +57,7 @@ precedencia <- c(inep_microdados_censup = 1, inep_sinopse_censup = 2,
                  kang_paese_felix_2021 = 3, maduro_junior_2007 = 4,
                  ibge_seculo_xx = 5)
 df_spliced <- df_es %>%
-  mutate(prec = precedencia[source]) %>%
+  mutate(prec = precedencia[fonte_base]) %>%
   group_by(year) %>% slice_min(prec, n = 1, with_ties = FALSE) %>% ungroup() %>%
   arrange(year)
 
@@ -62,9 +66,9 @@ p1 <- ggplot() +
              colour = COR_CONTEXTO, size = 1.0, alpha = 0.55) +
   geom_line(data = df_spliced, aes(x = year, y = value),
             colour = COR_SERIE, linewidth = 0.9) +
-  annotate("text", x = 1990, y = 210000, label = "Harmonized series",
-           colour = COR_SERIE, size = 3.1, hjust = 1, family = "serif") +
-  annotate("segment", x = 1991, xend = 1999, y = 260000, yend = 990000,
+  annotate("text", x = 1982, y = 210000, label = "Harmonized series",
+           colour = COR_SERIE, size = 3.1, hjust = 0, family = "serif") +
+  annotate("segment", x = 1994, xend = 1999, y = 260000, yend = 1900000,
            colour = COR_SERIE, linewidth = 0.25) +
   annotate("text", x = 1962, y = 3.2e6, label = "Grey points: all competing sources",
            colour = "grey40", size = 3.1, hjust = 0.5, family = "serif") +
@@ -74,12 +78,16 @@ p1 <- ggplot() +
   theme_educabr(plot_titles = FALSE) +
   labs(x = "Year", y = "Enrollments (log scale)")
 
+# theme_educabr() liga o showtext, que desenha o texto a 96 dpi; como a figura e'
+# gravada a 300 dpi, os rotulos saiam com um terco do tamanho e em outra fonte.
+if (requireNamespace("showtext", quietly = TRUE)) showtext::showtext_auto(FALSE)
+
 finalizar_figura(
   plot = p1,
   fig_label = "educabr2-enrollment-sources",
   fig_cap = "Tertiary education enrollment in Brazil, 1907-2024: harmonized series and competing sources.",
-  fonte = "educabr2 R package (v0.1.2), drawing from IBGE, Maduro Jr., Kang et al., and INEP.",
-  nota = "The blue line splices the five sources by the package's deduplication hierarchy (most disaggregated official source wins); grey points show every competing estimate. Their overlap makes the cross-source agreement, and the few divergent stretches, directly visible. The vertical axis is logarithmic: enrollment grew roughly a thousandfold across the century.",
+  fonte = "educabr2 R package (v0.3.0), drawing from IBGE, Maduro Jr., Kang et al., and INEP.",
+  nota = "The blue line splices the five sources by the package's deduplication hierarchy (most disaggregated official source wins); grey points show every competing estimate. In 2000-2008 the totals are derived rows (in-person plus distance enrollment), the only totals available for those years. Their overlap makes the cross-source agreement, and the few divergent stretches, directly visible. The vertical axis is logarithmic: enrollment grew roughly a thousandfold across the century.",
   script_path = script_path
 )
 
@@ -119,18 +127,18 @@ p2 <- ggplot(df_recon_wide, aes(x = year)) +
   geom_point(aes(y = original / 1e6), colour = COR_SERIE, size = 1.6) +
   geom_point(aes(y = reconstructed / 1e6), colour = COR_SERIE, size = 1.6,
              shape = 21, fill = "white") +
-  annotate("text", x = 2007.9, y = df_recon_wide$original[df_recon_wide$year == 2008] / 1e6 - 0.13,
+  annotate("text", x = 2007.85, y = df_recon_wide$original[df_recon_wide$year == 2008] / 1e6 - 0.38,
            label = "Published total\n(in-person only)", hjust = 1, vjust = 1,
            size = 3.0, colour = COR_SERIE, family = "serif", lineheight = 0.95) +
   annotate("text", x = 2006.6, y = df_recon_wide$reconstructed[df_recon_wide$year == 2007] / 1e6 + 0.28,
            label = "Reconstructed total\n(+ separately-tracked EAD)", hjust = 1, vjust = 0,
            size = 3.0, colour = COR_SERIE, family = "serif", lineheight = 0.95) +
-  annotate("text", x = 2008.05, y = mean(unlist(df_recon_wide[df_recon_wide$year == 2008, c("original", "reconstructed")])) / 1e6,
-           label = sprintf("+%s", format(round(gap_2008 / 1e3) * 1e3, big.mark = ",")),
+  annotate("text", x = 2008.08, y = mean(unlist(df_recon_wide[df_recon_wide$year == 2008, c("original", "reconstructed")])) / 1e6,
+           label = sprintf("+%s", format(round(gap_2008 / 1e3) * 1e3, big.mark = ".")),
            hjust = 0, size = 3.0, colour = "#B07800", family = "serif") +
   scale_x_continuous(breaks = 2000:2008,
-                     expand = expansion(mult = c(0.03, 0.12))) +
-  scale_y_continuous(labels = function(x) paste0(x, "M")) +
+                     expand = expansion(mult = c(0.03, 0.14))) +
+  scale_y_continuous(labels = function(x) as.character(x)) +
   theme_educabr(plot_titles = FALSE) +
   labs(x = "Year", y = "Enrollments (millions)")
 
@@ -200,7 +208,9 @@ p4 <- ggplot(df_exp, aes(x = year, y = value)) +
            hjust = 1, size = 2.9, colour = "grey45", family = "serif") +
   geom_line(colour = COR_SERIE, linewidth = 0.8) +
   geom_point(colour = COR_SERIE, size = 1.1) +
-  annotate("text", x = a_ini + 1.5, y = v_ini * 1.35,
+  annotate("segment", x = a_ini, xend = a_ini, y = v_ini * 1.15, yend = 155,
+           colour = COR_SERIE, linewidth = 0.25, linetype = "dotted") +
+  annotate("text", x = a_ini, y = 175,
            label = sprintf("%.0f× (%d)", v_ini, a_ini),
            hjust = 0, size = 3.2, colour = COR_SERIE, family = "serif") +
   annotate("text", x = a_fim - 1.5, y = v_fim * 0.72,
@@ -208,7 +218,8 @@ p4 <- ggplot(df_exp, aes(x = year, y = value)) +
            hjust = 1, size = 3.2, colour = COR_SERIE, family = "serif") +
   scale_x_year_educabr(df_exp$year) +
   scale_y_log10(breaks = c(1, 3, 10, 30, 100),
-                labels = c("1×", "3×", "10×", "30×", "100×")) +
+                labels = c("1×", "3×", "10×", "30×", "100×"),
+                limits = c(NA, 210)) +
   theme_educabr(plot_titles = FALSE) +
   labs(x = "Year", y = "Tertiary / primary spending per student (log scale)")
 
@@ -302,7 +313,7 @@ p6 <- ggplot(src, aes(y = rotulo)) +
                                  "INEP registers"           = "#0072B2",
                                  "IBGE compilations"        = "#009E73")) +
   guides(colour = guide_legend(nrow = 1)) +
-  scale_x_year_educabr(c(src$year_start, src$year_end)) +
+  scale_x_continuous(breaks = c(1870, 1900, 1920, 1940, 1960, 1980, 2000, 2024)) +
   theme_educabr(plot_titles = FALSE) +
   theme(panel.grid.major.y = element_blank(),
         axis.text.y = element_text(size = 8)) +

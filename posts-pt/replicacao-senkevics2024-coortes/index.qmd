@@ -14,13 +14,15 @@ Esta figura replica a Figura 3 de Senkevics, Barbosa, Carvalhaes e Ribeiro (2024
 
 ## Metodologia
 
-**Desenho.** A coorte é todo estudante matriculado na última série do ensino médio no Censo Escolar do ano da coorte (`TP_ETAPA_ENSINO` em 27, 28, 29, 32, 33, 34, 37, 38), com 16 a 22 anos, seguido nas edições do ENEM dos cinco anos seguintes e no Censo da Educação Superior dos cinco anos posteriores; o estudante conta como ingressante se qualquer primeira matrícula aparece na janela, e o setor é o da mais antiga (`TP_CATEGORIA_ADMINISTRATIVA` 1–3 público, 4–9 privado). O desempenho é a média das quatro provas objetivas do ENEM, convertida em decis dentro da coorte. A renda familiar per capita divide o ponto médio da faixa de renda declarada (em salários mínimos da edição do ENEM, deflacionados pelo INPC para março de 2023) pelo número declarado de moradores, cortada em decis dentro da coorte. As constantes vêm do pacote de replicação dos autores (`015_Especificacao.R` registra a linha de origem de cada uma). As amostras analíticas têm 977.450 estudantes (2012) e 746.852 (2019), em 300 células cada.
+**Desenho.** A coorte é todo estudante matriculado na última série do ensino médio no Censo Escolar do ano da coorte (`TP_ETAPA_ENSINO` em 27, 28, 29, 32, 33, 34, 37, 38), com 16 a 22 anos, seguido nas edições do ENEM dos cinco anos seguintes e no Censo da Educação Superior dos cinco anos posteriores; o estudante conta como ingressante se qualquer primeira matrícula aparece na janela, e o setor é o da mais antiga (`TP_CATEGORIA_ADMINISTRATIVA` 1–3 público, 4–9 privado). O desempenho é a média das quatro provas objetivas do ENEM, convertida em decis dentro da coorte. A renda familiar per capita divide o ponto médio da faixa de renda declarada (em salários mínimos da edição do ENEM, deflacionados pelo INPC para março de 2023) pelo número declarado de moradores, cortada em decis dentro da coorte. As constantes vêm do pacote de replicação dos autores (`015_Especificacao.R` registra a linha de origem de cada uma). As amostras analíticas têm 1.303.341 estudantes (2012) e 982.286 (2019), em 300 células cada.
 
 **Estimação.** As probabilidades previstas vêm de um logit multinomial do destino sobre a interação completa de decil de renda e decil de desempenho, ajustado com `nnet::multinom` na tabela de contingência com as contagens de célula como pesos — a especificação reduzida dos autores. Com um parâmetro por célula o modelo é saturado, de modo que as previsões coincidem com as proporções observadas; a figura publicada acrescenta controles (sexo, cor, idade, rede escolar, localização rural, UF, edição do ENEM), razão pela qual seus níveis diferem onde a composição mais difere entre estratos de renda.
 
-**Desvios em relação ao original, impostos pela camada de acesso.** O SEDAP+ devolve apenas consultas agregadas sob privacidade diferencial ($\varepsilon = 1$). (D1) A coorte é de estudantes *matriculados* na última série, não de concluintes aprovados. (D2) Os oito controles são omitidos. (D3) Um estudante com várias provas do ENEM é pontuado na *última* edição. (D4) Sem desempate aleatório para matrículas simultâneas; o ano mais antigo decide. (D5) As contagens de célula carregam ruído de privacidade de cerca de três estudantes por célula (no máximo 27 observados). (D6) As faixas de renda são ancoradas no salário mínimo impresso no questionário de cada edição. (D7) Estudantes sem questionário socioeconômico são excluídos (330 em 2012, 2.091 em 2019). Validação para 2012: 74,8% privado / 25,2% público entre ingressantes (publicado 75,8 / 24,2); 67,1% da coorte ingressando em cinco anos (publicado 68,9%).
+**Desvios em relação ao original, impostos pela camada de acesso.** O SEDAP+ devolve apenas consultas agregadas sob privacidade diferencial ($\varepsilon = 1$). (D1) A coorte é de estudantes *matriculados* na última série, não de concluintes aprovados. (D2) Os oito controles são omitidos. (D3) Um estudante com várias provas do ENEM é pontuado na *última* edição em que compareceu às quatro provas objetivas. (D4) Sem desempate aleatório para matrículas simultâneas; o ano mais antigo decide. (D5) As contagens de célula carregam ruído de privacidade de cerca de três estudantes por célula (no máximo 27 observados). (D6) As faixas de renda são ancoradas no salário mínimo impresso no questionário de cada edição. (D7) Estudantes sem questionário socioeconômico são excluídos (364 em 2012, 2.579 em 2019). Validação para 2012: 75,1% privado / 24,9% público entre ingressantes (publicado 75,8 / 24,2); 67,1% da coorte ingressando em cinco anos (publicado 68,9%).
 
-**Lendo as duas coortes.** Os decis são cortados dentro de cada coorte, de modo que um decil é uma posição relativa entre os examinandos daquela coorte. A cobertura da coorte escolar cai de 44,9% (2012) para 35,0% (2019), porque menos estudantes têm CPF vinculável e a participação no ENEM desabou nas edições da pandemia. A menor célula tem 749 estudantes e todo intervalo de Wilson de 95% é mais estreito que ±3,3 pontos percentuais; nenhum intervalo é desenhado. Entre as coortes, a probabilidade de não acesso do decil mais pobre cai 14–18 pontos nos decis de desempenho 1–7, e seu ingresso no setor privado no decil de desempenho mais baixo dobra; o decil mais rico pouco se move.
+**Lendo as duas coortes.** Os decis são cortados dentro de cada coorte, de modo que um decil é uma posição relativa entre os examinandos daquela coorte. A cobertura da coorte escolar cai de 59,9% (2012) para 46,1% (2019), porque menos estudantes têm CPF vinculável e a participação no ENEM desabou nas edições da pandemia. A menor célula tem 1.219 estudantes e todo intervalo de Wilson de 95% é mais estreito que ±2,7 pontos percentuais; nenhum intervalo é desenhado. Entre as coortes, a probabilidade de não acesso do decil mais pobre cai 13–15 pontos nos decis de desempenho 1–7, e seu ingresso no setor privado no decil de desempenho mais baixo sobe de 16% para 28%; o decil mais rico pouco se move.
+
+**Correção (2026-10-20).** Uma extração anterior excluía o estudante de uma edição do ENEM sempre que ele estivesse inscrito em outra posterior, mesmo que tivesse faltado a ela. Como a edição posterior exigia presença, esses estudantes saíam da amostra. Agora cada estudante é pontuado na última edição em que compareceu às quatro provas objetivas. A consulta também atribuía ao decil superior as notas e rendas exatamente iguais a um ponto de corte; agora segue a convenção da função `cut()` do R, com intervalos abertos à esquerda e fechados à direita. As curvas mantêm a forma, e os valores mudam em até cerca de quatro pontos percentuais.
 
 ## Como Citar
 
@@ -30,9 +32,9 @@ Se você usar esta figura ou o pipeline que a gera, cite tanto a dissertação q
 
 > Senkevics, A., Barbosa, R., Carvalhaes, F., & Ribeiro, C. C. (2024). Decomposing heterogeneity in inequality of educational opportunities: Family income and academic performance in Brazilian higher education. *Sociological Science, 11*, 854–885. https://doi.org/10.15195/v11.a31
 
-**Dissertação (em elaboração; a entrada será atualizada após a defesa):**
+**Dissertação (a entrada será atualizada após a defesa):**
 
-> Mançano, T. (2026). *Inequality in access to tertiary education in Brazil: Household incomes, reforming policies, and the politics of who gets in (1990s–2020s)* [Dissertação de mestrado não publicada]. Universidade de São Paulo.
+> Mançano, T. (2026). *Quem paga a conta? Renda, políticas e desigualdade na educação terciária no Brasil (1992–2025)* [Dissertação de mestrado, Universidade de São Paulo]. Zenodo. https://doi.org/10.5281/zenodo.24657629
 
 **Esta figura e o pipeline:**
 
@@ -45,13 +47,13 @@ Se você usar esta figura ou o pipeline que a gera, cite tanto a dissertação q
 ```bibtex
 @mastersthesis{Mancano2026Thesis,
   author = {Man\c{c}ano, Tales},
-  title  = {Inequality in Access to Tertiary Education in Brazil: Household
-            Incomes, Reforming Policies, and the Politics of Who Gets In
-            (1990s--2020s)},
+  title  = {Quem paga a conta? {R}enda, pol\'{i}ticas e desigualdade na educa\c{c}\~{a}o
+            terci\'{a}ria no {B}rasil (1992--2025)},
   school = {University of S\~{a}o Paulo},
   year   = {2026},
   type   = {Master's thesis},
-  note   = {Unpublished; Graduate Program in Political Science}
+  doi    = {10.5281/zenodo.24657629},
+  note   = {Graduate Program in Political Science}
 }
 
 @misc{Mancano2026_replicacao_senkevics2024_coortes_pt,
@@ -70,7 +72,7 @@ Uma versão permanente (tag do Git + DOI no Zenodo) será linkada aqui assim que
 
 A figura lê duas tabelas agregadas redistribuídas na pasta [`data/`](../../posts/replicacao-senkevics2024-coortes/data/) do post — [`coorte_2012_030_matriz_final.csv`](../../posts/replicacao-senkevics2024-coortes/data/coorte_2012_030_matriz_final.csv) e [`coorte_2019_030_matriz_final.csv`](../../posts/replicacao-senkevics2024-coortes/data/coorte_2019_030_matriz_final.csv), cada uma com 300 linhas (`income_D`, `performance`, `choice`, `n`). Para desenhar a figura a partir delas:
 
-1. [`plot.R`](../../posts/replicacao-senkevics2024-coortes/plot.R) — ajusta o logit multinomial saturado por coorte e grava a figura em `output/figures/replicacao-senkevics2024-coortes-pt/` com `FIG_IDIOMA=pt` (padrão, a versão da dissertação) e em `output/figures/replicacao-senkevics2024-coortes/` com `FIG_IDIOMA=en`.
+1. [`plot.R`](../../posts/replicacao-senkevics2024-coortes/plot.R) — calcula as proporções por célula e grava a figura em `output/figures/replicacao-senkevics2024-coortes-pt/` com `FIG_IDIOMA=pt` (padrão, a versão da dissertação) e em `output/figures/replicacao-senkevics2024-coortes/` com `FIG_IDIOMA=en`.
    Compare com `fig-pt.png` e com `thumbnail.png`, a versão em inglês, deste post.
    Os arquivos `010_coorte_tamanho.csv` de cada coorte, em `data/`, dão o tamanho da coorte escolar usado na nota da figura.
    Os arquivos `030_excluidos_D7_total.csv` trazem só o total de estudantes excluídos por falta de renda, também usado na nota.
@@ -82,10 +84,10 @@ Para reextrair as tabelas dos microdados vinculados (exige credencial SEDAP+ do 
 3. [`shared-pipeline/sedap/senkevics/010_Coorte.R`](../../shared-pipeline/sedap/senkevics/010_Coorte.R) — dimensiona a coorte e mede quanto dela se vincula ao ENEM
 4. [`shared-pipeline/sedap/senkevics/020_Distribuicoes_Marginais.R`](../../shared-pipeline/sedap/senkevics/020_Distribuicoes_Marginais.R) — distribuições marginais de renda e nota necessárias aos pontos de corte dos decis
 5. [`shared-pipeline/sedap/senkevics/025_Pontos_Corte.R`](../../shared-pipeline/sedap/senkevics/025_Pontos_Corte.R) — calcula os pontos de corte dos decis de renda e desempenho
-6. [`shared-pipeline/sedap/senkevics/030_Extrair_Matriz_Final.R`](../../shared-pipeline/sedap/senkevics/030_Extrair_Matriz_Final.R) — consulta a tabela de 300 células e grava `data-raw/sedap/senkevics/coorte_<ano>/030_matriz_final.csv`; quando esse arquivo existe, o `plot.R` o lê de preferência à cópia redistribuída
+6. [`shared-pipeline/sedap/senkevics/030_Extrair_Matriz_Final.R`](../../shared-pipeline/sedap/senkevics/030_Extrair_Matriz_Final.R) — consulta a tabela de 300 células e grava `data-raw/sedap/senkevics/coorte_<ano>/030_matriz_final.csv`; as cópias redistribuídas neste post são as entradas do `plot.R`
 
 ## Reprodutibilidade
 
 **Tier: B** — figura reprodutível sem credencial a partir das tabelas agregadas redistribuídas; a reextração exige acesso ao SEDAP+.
 
-As tabelas agregadas não carregam registro individual: cada linha é uma contagem de estudantes numa célula de dez decis de renda × dez decis de desempenho × três destinos, a menor célula com 749 estudantes, e as contagens já incluem o ruído de privacidade diferencial da plataforma. Os scripts de extração em `shared-pipeline/sedap/senkevics/` só rodam com credencial aprovada do INEP exportada como `SEDAP_TOKEN`; sem ela, a lógica permanece disponível para auditoria.
+As tabelas agregadas não carregam registro individual: cada linha é uma contagem de estudantes numa célula de dez decis de renda × dez decis de desempenho × três destinos, a menor célula com 1.219 estudantes, e as contagens já incluem o ruído de privacidade diferencial da plataforma. Os scripts de extração em `shared-pipeline/sedap/senkevics/` só rodam com credencial aprovada do INEP exportada como `SEDAP_TOKEN`; sem ela, a lógica permanece disponível para auditoria.

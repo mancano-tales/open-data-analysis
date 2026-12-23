@@ -9,7 +9,6 @@
 <meta name="description" content="Taxa de acesso ao ensino superior por decil de renda, série histórica de linhas a partir de 1992.">
 
 <title>Taxa de Acesso ao Ensino Superior por Decil de Renda, Série Histórica – Open Data Analysis</title>
-<link href="../../../favicon.svg" rel="icon" type="image/svg+xml">
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -70,6 +69,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <script src="../../site_libs/quarto-search/fuse.min.js"></script>
 <script src="../../site_libs/quarto-search/quarto-search.js"></script>
 <meta name="quarto:offset" content="../../">
+<link href="../../favicon.svg" rel="icon" type="image/svg+xml">
 <script src="../../site_libs/quarto-html/quarto.js" type="module"></script>
 <script src="../../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
 <script src="../../site_libs/quarto-html/popper.min.js"></script>
@@ -193,18 +193,18 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <p><img src="../../posts/decil-acesso-serie-historica/fig-pt.png" class="img-fluid"></p>
 <section id="visão-geral" class="level2">
 <h2 class="anchored" data-anchor-id="visão-geral">Visão Geral</h2>
-<p>Esta figura acompanha, a partir de 1992, a proporção de jovens brasileiros de 18 a 24 anos que já ingressaram no ensino superior em algum momento da vida, segmentada por decil de renda domiciliar per capita — do decil mais pobre (D1) ao mais rico (D10). Ela mostra o quão desigual foi a expansão do acesso ao ensino superior ao longo da distribuição de renda em mais de três décadas. Marcadores em losango sobrepõem quatro anos de Censo Demográfico como verificação independente da série baseada em pesquisas amostrais. Os dados vêm das principais pesquisas domiciliares do Brasil (PNAD/PNAD Contínua) e do Censo Demográfico, ambos do IBGE.</p>
+<p>Esta figura acompanha, a partir de 1992, a proporção de jovens brasileiros de 18 a 24 anos que já ingressaram no ensino superior em algum momento da vida, segmentada por decil de renda domiciliar per capita — do decil mais pobre (D1) ao mais rico (D10). Ela mostra o quão desigual foi a expansão do acesso ao ensino superior ao longo da distribuição de renda em mais de três décadas. Marcadores em losango sobrepõem três anos de Censo Demográfico (2000, 2010 e 2022) como verificação independente da série baseada em pesquisas amostrais. Os dados vêm das principais pesquisas domiciliares do Brasil (PNAD/PNAD Contínua) e do Censo Demográfico, ambos do IBGE.</p>
 </section>
 <section id="metodologia" class="level2">
 <h2 class="anchored" data-anchor-id="metodologia">Metodologia</h2>
-<p>Cada série é a proporção de jovens de 18 a 24 anos que já ingressaram no ensino superior (<code>ens_sup</code>, acesso acumulado) alguma vez, por decil de renda domiciliar per capita e para a população como um todo. Os decis são calculados dentro de cada ano de pesquisa e de cada fonte, sobre a população com renda estritamente positiva. A série harmonizada usa a PNAD Anual até 2015 e a PNAD Contínua a partir de 2016, de modo que cada ano se apoia em uma única fonte; a região Norte rural está ausente da PNAD Anual entre 2004 e 2015. As linhas são interrompidas em anos sem pesquisa: 2000 e 2010 (anos de Censo) e 2020–2021 (excluídos por razões de qualidade de dados ligadas à pandemia). Os intervalos de confiança são intervalos de 95%: intervalos de Wilson com tamanho de amostra efetivo de Kish sob um efeito de delineamento de 2,0 para a PNAD Anual (1992–2015), e intervalos baseados no desenho amostral complexo via estimação exata (<code>survey::svydesign()</code>) para a PNAD Contínua (2016–2025). Os losangos marcam pontos de validação independentes das amostras do questionário da amostra dos Censos Demográficos de 1991, 2000, 2010 e 2022 (via <code>censobr</code>); seus intervalos de confiança de 95% têm no máximo 0,6 a 0,7 pontos percentuais de amplitude, mais estreitos que os próprios marcadores. O Censo de 1991 reporta a renda em catorze faixas ordinais, a partir das quais os decis são aproximados. Os rótulos no topo indicam o presidente em exercício.</p>
+<p>Cada série é a proporção de jovens de 18 a 24 anos que já ingressaram no ensino superior (<code>ens_sup</code>, acesso acumulado) alguma vez, por decil de renda domiciliar per capita e para a população como um todo. Os decis são calculados dentro de cada ano de pesquisa e de cada fonte, sobre a população com renda estritamente positiva. A série harmonizada usa a PNAD Anual até 2015 e a PNAD Contínua a partir de 2016, de modo que cada ano se apoia em uma única fonte; a região Norte rural está ausente da PNAD Anual entre 2004 e 2015. As linhas são interrompidas em anos sem pesquisa: 2000 e 2010 (anos de Censo) e 2020–2021 (excluídos por razões de qualidade de dados ligadas à pandemia). Os intervalos de confiança são intervalos de 95%: intervalos de Wilson calculados com a variância do desenho amostral complexo (estratos e unidades primárias de amostragem, via <code>survey::svydesign()</code>) nas duas pesquisas. Na PNAD Anual de 1992–1999, as unidades primárias são reconstruídas a partir do setor censitário e do município; de 2001 em diante, são as variáveis oficiais do IBGE. Os losangos marcam pontos de validação independentes das amostras do questionário da amostra dos Censos Demográficos de 2000, 2010 e 2022 (via <code>censobr</code>); seus intervalos de confiança de 95% têm no máximo 0,6 a 0,7 pontos percentuais de amplitude, mais estreitos que os próprios marcadores. Os rótulos no topo indicam o presidente em exercício.</p>
 </section>
 <section id="como-citar" class="level2">
 <h2 class="anchored" data-anchor-id="como-citar">Como Citar</h2>
 <p>Se você usar esta figura ou o pipeline que a gera, cite tanto a dissertação quanto esta análise específica. As referências seguem a 7ª edição da APA.</p>
-<p><strong>Dissertação (em elaboração; a entrada será atualizada após a defesa):</strong></p>
+<p><strong>Dissertação (a entrada será atualizada após a defesa):</strong></p>
 <blockquote class="blockquote">
-<p>Mançano, T. (2026). <em>Inequality in access to tertiary education in Brazil: Household incomes, reforming policies, and the politics of who gets in (1990s–2020s)</em> [Dissertação de mestrado não publicada]. Universidade de São Paulo.</p>
+<p>Mançano, T. (2026). <em>Quem paga a conta? Renda, políticas e desigualdade na educação terciária no Brasil (1992–2025)</em> [Dissertação de mestrado, Universidade de São Paulo]. Zenodo. https://doi.org/10.5281/zenodo.24657629</p>
 </blockquote>
 <p><strong>Esta figura e o pipeline:</strong></p>
 <blockquote class="blockquote">
@@ -214,13 +214,13 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <p><strong>BibTeX:</strong></p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode bibtex code-with-copy"><code class="sourceCode bibtex"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="va">@mastersthesis</span>{<span class="ot">Mancano2026Thesis</span>,</span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>  <span class="dt">author</span> = {Man<span class="ch">\c</span>{c}ano, Tales},</span>
-<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>  <span class="dt">title</span>  = {Inequality in Access to Tertiary Education in Brazil: Household</span>
-<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>            Incomes, Reforming Policies, and the Politics of Who Gets In</span>
-<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>            (1990s--2020s)},</span>
-<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>  <span class="dt">school</span> = {University of S<span class="ch">\~</span>{a}o Paulo},</span>
-<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>  <span class="dt">year</span>   = {2026},</span>
-<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>  <span class="dt">type</span>   = {Master's thesis},</span>
-<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>  <span class="dt">note</span>   = {Unpublished; Graduate Program in Political Science}</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>  <span class="dt">title</span>  = {Quem paga a conta? {R}enda, pol<span class="ch">\'</span>{i}ticas e desigualdade na educa<span class="ch">\c</span>{c}<span class="ch">\~</span>{a}o</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>            terci<span class="ch">\'</span>{a}ria no {B}rasil (1992--2025)},</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>  <span class="dt">school</span> = {University of S<span class="ch">\~</span>{a}o Paulo},</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>  <span class="dt">year</span>   = {2026},</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>  <span class="dt">type</span>   = {Master's thesis},</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>  <span class="dt">doi</span>    = {10.5281/zenodo.24657629},</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>  <span class="dt">note</span>   = {Graduate Program in Political Science}</span>
 <span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>}</span>
 <span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a><span class="va">@misc</span>{<span class="ot">Mancano2026_decil_acesso_serie_historica_pt</span>,</span>
@@ -240,7 +240,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <ol type="1">
 <li><a href="../../shared-pipeline/pnadc/000_PNADC_Download_Consolidate.R"><code>shared-pipeline/pnadc/000_PNADC_Download_Consolidate.R</code></a> — baixa a PNAD Contínua 2012–2025 (1ª entrevista) com <code>PNADcIBGE::get_pnadc()</code> para <code>data-raw/pnadc_raw/</code> e a consolida em <code>data-raw/pnadc_consolidado_2012_2025_interview1.rds</code></li>
 <li><a href="../../shared-pipeline/pnadc/020_PNAD_Anual_Manual_Import_2001_2015.R"><code>shared-pipeline/pnadc/020_PNAD_Anual_Manual_Import_2001_2015.R</code></a> — baixa os microdados da PNAD Anual 2001–2015 do FTP do IBGE para <code>data-raw/pnad_anual_raw/</code> e os importa em <code>data-raw/harmonizing-br-data/output/PNAD_Anual_2001_2015.parquet</code></li>
-<li><a href="../../shared-pipeline/pnadc/050_PNAD_Historica_Manual_Import_1992_1999.R"><code>shared-pipeline/pnadc/050_PNAD_Historica_Manual_Import_1992_1999.R</code></a> — o mesmo para a PNAD Anual 1992–1999 (<code>PNAD_Anual_1992_1999.parquet</code>)</li>
+<li><a href="../../shared-pipeline/pnadc/050_PNAD_Historica_Manual_Import_1992_1999.R"><code>shared-pipeline/pnadc/050_PNAD_Historica_Manual_Import_1992_1999.R</code></a> — o mesmo para a PNAD Anual 1992–1999 (<code>PNAD_Anual_1992_1999.parquet</code>); este e o anterior carregam <code>shared-pipeline/utils/desenho_pnad_anual.R</code>, que traz estrato e unidade primária de amostragem</li>
 <li><a href="../../shared-pipeline/pnadc/035_Splice_Microdados.R"><code>shared-pipeline/pnadc/035_Splice_Microdados.R</code></a> — emenda PNAD Anual e PNAD Contínua no painel harmonizado — <code>Microdados_Todas_Idades_1992_2025.parquet</code> e <code>Microdados_Jovens_18_24_1992_2025.parquet</code> em <code>data-raw/harmonizing-br-data/output/</code> (carrega <code>shared-pipeline/utils/codigos_curso_pnad.R</code>)</li>
 <li><a href="../../shared-pipeline/censo/040_Censo_Pontos_Validacao.R"><code>shared-pipeline/censo/040_Censo_Pontos_Validacao.R</code></a> — constrói os pontos de validação do Censo Demográfico com <code>censobr</code> (<code>Censo_Pontos_Validacao_1991_2022.parquet</code>). O ponto de 2022 exige os microdados da amostra em acesso controlado do IBGE (ver Reprodutibilidade abaixo); a comparação diagnóstica com Salata et al.&nbsp;(2025) no fim do script é pulada se o parquet de replicação deles não estiver em <code>data-raw/Salata-etal-2025/</code></li>
 <li><a href="../../posts/decil-acesso-serie-historica/plot.R"><code>plot.R</code></a> — lê <code>Microdados_Jovens_18_24_1992_2025.parquet</code>, <code>Censo_Pontos_Validacao_1991_2022.parquet</code> e <code>data-raw/pnadc_consolidado_2012_2025_interview1.rds</code>; grava a figura em <code>output/figures/decil-acesso-serie-historica-pt/</code> com <code>FIG_IDIOMA=pt</code> (padrão, a versão da dissertação) e em <code>output/figures/decil-acesso-serie-historica/</code> com <code>FIG_IDIOMA=en</code>. Compare com <code>fig-pt.png</code> e com <code>thumbnail.png</code>, a versão em inglês, deste post.</li>
@@ -250,7 +250,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <section id="reprodutibilidade" class="level2">
 <h2 class="anchored" data-anchor-id="reprodutibilidade">Reprodutibilidade</h2>
 <p><strong>Tier: A/B</strong></p>
-<p>A série PNAD/PNADC e os losangos dos Censos de 1991, 2000 e 2010 são Tier A: dados públicos, acessíveis via pacote/API sem necessidade de credencial (PNADcIBGE, censobr, sidrar, ipeadatar). O losango do Censo 2022 é Tier B: depende dos microdados da amostra em acesso controlado do IBGE, solicitados manualmente em <a href="https://microdados.ibge.gov.br/">microdados.ibge.gov.br</a> — <code>censobr::import_microdata22_controlado()</code> só processa um arquivo zip que você já tem em mãos, não o baixa por conta própria. Rode os scripts em <code>shared-pipeline/</code> na ordem numérica para reconstruir os dados intermediários; reproduzir tudo exceto o losango de 2022 não exige nenhuma solicitação prévia.</p>
+<p>A série PNAD/PNADC e os losangos dos Censos de 2000 e 2010 são Tier A: dados públicos, acessíveis via pacote/API sem necessidade de credencial (PNADcIBGE, censobr, sidrar, ipeadatar). O losango do Censo 2022 é Tier B: depende dos microdados da amostra em acesso controlado do IBGE, solicitados manualmente em <a href="https://microdados.ibge.gov.br/">microdados.ibge.gov.br</a> — <code>censobr::import_microdata22_controlado()</code> só processa um arquivo zip que você já tem em mãos, não o baixa por conta própria. Rode os scripts em <code>shared-pipeline/</code> na ordem numérica para reconstruir os dados intermediários; reproduzir tudo exceto o losango de 2022 não exige nenhuma solicitação prévia.</p>
 
 
 </section>

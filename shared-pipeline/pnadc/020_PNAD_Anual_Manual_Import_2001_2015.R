@@ -50,7 +50,12 @@ alvo_vars <- c("V0101", "UF", "V0302", "V8005", "V0404",
                "V0606", "V0607",
                "V6007",            # 2007+: renome de V0607 (confirmado em INPUT PES2007.txt)
                "V4728",
-               "S0602", "S6003", "S0606", "S6007")
+               "S0602", "S6003", "S0606", "S6007",
+               # 2026-11-08: chave do domicilio, para trazer estrato e UPA (V4617/V4618)
+               "V0102", "V0103")
+
+# Estrato e UPA do arquivo de domicilios — ver o cabecalho do utilitario.
+source(here::here("shared-pipeline", "utils", "desenho_pnad_anual.R"))
 
 parse_sas_dict <- function(sas_file, vars_of_interest) {
   linhas <- readLines(sas_file, encoding = "latin1", warn = FALSE)
@@ -199,7 +204,25 @@ for (ano_i in anos) {
     # 3. Leitura com read_fwf
     cat("  → Lendo arquivo TXT...\n")
     df <- read_fwf(txt_path, col_positions = col_positions, col_types = cols(.default = col_character()), progress = FALSE)
-    
+
+    # 3b. Desenho amostral (2026-11-08): V4617/V4618 do arquivo de domicilios,
+    #     ligados pela chave V0102 + V0103 (V0102 ja comeca pela UF). Os zips de
+    #     dados extraidos acima trazem DOM<ano> e o INPUT DOM<ano>.
+    dom_path <- list.files(ano_dir, pattern = "^DOM[0-9]{4}\\.txt$", recursive = TRUE,
+                           full.names = TRUE, ignore.case = TRUE)
+    lay_dom_path <- list.files(ano_dir, pattern = "^input[ _]?dom[0-9]{4}\\.(txt|sas)$",
+                               recursive = TRUE, full.names = TRUE, ignore.case = TRUE)
+    if (length(dom_path) == 0 || length(lay_dom_path) == 0) {
+      stop("Arquivo ou layout de domicilios nao encontrado.")
+    }
+    # Preferir as copias recem-extraidas dos zips usados acima
+    dom_path <- dom_path[order(!grepl("/temp_dados/", dom_path))]
+    lay_dom_path <- lay_dom_path[order(!grepl("/temp_layout/", lay_dom_path))]
+    desenho <- ler_desenho_dom(dom_path[1], lay_dom_path[1], usar_uf = FALSE)
+    df <- anexar_desenho(df, desenho, usar_uf = FALSE)
+    cat(sprintf("  → Desenho: %d estratos, %d UPAs (%s)\n",
+                n_distinct(df$estrato), n_distinct(df$upa), df$desenho_amostral[1]))
+
     # 4. Harmonização e limpeza de nomes de variáveis
     # Anos de estudo: V4803 substituiu V4703 a partir de 2007
     if ("V4803" %in% names(df)) df$V4703 <- df$V4803

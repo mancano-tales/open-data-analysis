@@ -36,6 +36,7 @@ TRADUCOES <- c(
   "Full period (1992\u20132023)" = "Per\u00edodo completo (1992\u20132023)",
   "Total change in access rate (pp over term)" = "Varia\u00e7\u00e3o total na taxa de acesso (p.p. no mandato)",
   "Gain (pp total)" = "Ganho (p.p. no total)",
+  "Loss (pp total)" = "Perda (p.p. no total)",
   "Not significant (95% CI crosses 0)" = "N\u00e3o significativo (IC de 95% cruza 0)",
   "Entered within three years (%)" = "Ingressou em at\u00e9 tr\u00eas anos (%)",
   "Cohort of 2013" = "Coorte de 2013", "Cohort of 2020" = "Coorte de 2020",
@@ -91,6 +92,7 @@ traduzir <- function(x, slug = NULL) {
   }
   if (identical(slug, "delta-acesso-decil-governo")) {
     x[x == "Ganho (p.p. no total)"] <- "Ganho (p.p.)"
+    x[x == "Perda (p.p. no total)"] <- "Perda (p.p.)"
     x[x == "N\u00e3o significativo (IC de 95% cruza 0)"] <- "N\u00e3o significativo (IC 95%)"
   }
   if (identical(slug, "educabr2-source-coverage")) {

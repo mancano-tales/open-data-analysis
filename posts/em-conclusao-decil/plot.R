@@ -3,11 +3,11 @@
 #
 # Figura nova (plano 2026-07-06, Parte D): taxa de conclusao do ensino medio
 # (18-24 anos) por decil de renda domiciliar per capita + media nacional,
-# 1992-2024, com IC 95%. Mesma receita do 041H_Tese_Decil_Lines_Censo.R
-# (splice PNAD Anual/PNADC, IC Wilson/Kish para PNAD Anual, desenho complexo
-# exato para PNADC, decis D02/D08/D18, interrupcoes 2000/2010/2020-21,
-# faixa de mandatos completa), trocando a variavel de ens_sup (acesso ao
-# ensino superior) para medio_completo (conclusao do ensino medio).
+# 1992-2025, com IC 95%. Mesma receita do 041H_Tese_Decil_Lines_Censo.R
+# (splice PNAD Anual/PNADC, IC de Wilson baseado na variancia do desenho
+# amostral complexo para PNAD Anual e PNADC, decis D02/D08/D18, interrupcoes
+# 2000/2010/2020-21, faixa de mandatos completa), trocando a variavel de
+# ens_sup (acesso ao ensino superior) para medio_completo (conclusao do EM).
 #
 # PAPEL NO ARGUMENTO (Rascunho-v2, secao "Evidence II: The Eligibility
 # Precondition"): mostra a barreira PRECEDENTE caindo -- as linhas dos decis
@@ -58,7 +58,6 @@ stopifnot(IDIOMA %in% c("pt", "en"))
 FIG_LABEL <- paste0("em-conclusao-decil", if (IDIOMA == "pt") "-pt" else "")
 
 ANO_SPLICE <- 2015L # PNAD Anual ate ANO_SPLICE; PNADC a partir de ANO_SPLICE+1
-DEFF <- 2.0
 Z95 <- qnorm(0.975)
 
 # ── PALETA — mesma codificacao de decis do 041H/245D (RdBu[-6]) ──────────────
@@ -100,20 +99,55 @@ LWT_SERIE["National Average"] <- 1.3
 # (1994.5, 2010.5...), duas convencoes que o autor aposentou nesta mesma data
 # em favor da POSSE e do bloco colapsado "D.II/Tem.".
 
-# ── IC de Wilson (score) para proporcao com n efetivo ─────────────────────────
-wilson_lo <- function(p, n, z = Z95) {
-  denom <- 1 + z^2 / n
-  (p + z^2 / (2 * n)) / denom -
-    (z / denom) * sqrt(p * (1 - p) / n + z^2 / (4 * n^2))
+# ── IC de Wilson baseado na variancia do desenho amostral complexo ─────────────
+# Para 0 < p < 1 e se > 0, usa n_eff = p(1 - p) / se^2 (tamanho efetivo exato
+# implicito pela linearizacao de Taylor sob estrato + UPA, sem assumir DEFF).
+# Para celulas de fronteira (p == 0, p == 1 ou se <= 0), aplica fallback
+# explicito para n_kish = (sum w)^2 / sum w^2, evitando [0, 0] ou NaN.
+wilson_desenho <- function(p, se, n_kish, z = Z95) {
+  n_eff <- ifelse(p > 0 & p < 1 & se > 0, (p * (1 - p)) / (se^2), n_kish)
+  n_eff <- pmax(n_eff, 1)
+  denom <- 1 + z^2 / n_eff
+  centro <- (p + z^2 / (2 * n_eff)) / denom
+  meia <- (z / denom) * sqrt(p * (1 - p) / n_eff + z^2 / (4 * n_eff^2))
+  list(lower = pmax(centro - meia, 0) * 100, upper = pmin(centro + meia, 1) * 100)
 }
-wilson_hi <- function(p, n, z = Z95) {
-  denom <- 1 + z^2 / n
-  (p + z^2 / (2 * n)) / denom +
-    (z / denom) * sqrt(p * (1 - p) / n + z^2 / (4 * n^2))
+
+estimar_ano_desenho <- function(df_yr, yr) {
+  des <- svydesign(
+    ids = ~upa, strata = ~estrato, weights = ~peso,
+    data = df_yr, nest = TRUE
+  )
+  p_dec <- svyby(~medio_completo, ~decil_num, des, svymean, na.rm = TRUE)
+  p_nac <- svymean(~medio_completo, des, na.rm = TRUE)
+  kish_dec <- df_yr |>
+    group_by(decil_num) |>
+    summarise(n_kish = sum(peso)^2 / sum(peso^2), .groups = "drop")
+  n_kish_nac <- sum(df_yr$peso)^2 / sum(df_yr$peso^2)
+  dec_df <- data.frame(
+    ano = yr,
+    decil_num = as.integer(as.character(p_dec$decil_num)),
+    p = as.numeric(p_dec$medio_completo),
+    se = as.numeric(p_dec$se)
+  ) |>
+    left_join(kish_dec, by = "decil_num")
+  ic_dec <- wilson_desenho(dec_df$p, dec_df$se, dec_df$n_kish)
+  p_n <- as.numeric(p_nac)
+  se_n <- as.numeric(SE(p_nac))
+  ic_nac <- wilson_desenho(p_n, se_n, n_kish_nac)
+  list(
+    dec = data.frame(
+      ano = dec_df$ano, decil_num = dec_df$decil_num,
+      prop = dec_df$p * 100, lower = ic_dec$lower, upper = ic_dec$upper
+    ),
+    nac = data.frame(
+      ano = yr, prop = p_n * 100, lower = ic_nac$lower, upper = ic_nac$upper
+    )
+  )
 }
 
 # ==============================================================================
-# 1. PNAD ANUAL (1992-2015) — Kish n_eff (DEFF = 2.0) + Wilson
+# 1. PNAD ANUAL (1992-2015) — desenho complexo (estrato e UPA do parquet)
 # ==============================================================================
 cat("Carregando parquet (jovens 18-24)...\n")
 # ens_sup e mantida so como chave de merge com o cache de desenho da PNADC
@@ -123,7 +157,7 @@ pnad_all <- arrow::read_parquet(
   PARQUET_PNAD,
   col_select = c(
     "ano", "fonte", "idade", "peso", "renda_dom_pcta",
-    "medio_completo", "ens_sup", "decil"
+    "medio_completo", "ens_sup", "decil", "estrato", "upa"
   )
 ) |>
   filter(
@@ -134,30 +168,21 @@ pnad_all <- arrow::read_parquet(
   mutate(decil_num = as.integer(decil))
 
 pnad_anual <- pnad_all |> filter(fonte == "PNAD Anual")
-pnad_cont <- pnad_all |> filter(fonte == "PNAD Contínua")
+pnad_cont <- pnad_all |> filter(fonte == "PNAD Contínua") |> select(-estrato, -upa)
+if (any(is.na(pnad_anual$upa)) || any(is.na(pnad_anual$estrato))) {
+  stop("PNAD Anual contem NAs em estrato/upa no parquet harmonizado.")
+}
 cat(sprintf(
   "  PNAD Anual: %d anos | PNADC: %d anos\n",
   length(unique(pnad_anual$ano)), length(unique(pnad_cont$ano))
 ))
 
-cat("Processando PNAD Anual (Kish n_eff + Wilson)...\n")
-agrega_anual <- function(df, ...) {
-  df |>
-    group_by(ano, ...) |>
-    summarise(
-      p = Hmisc::wtd.mean(medio_completo, weights = peso, na.rm = TRUE),
-      n_eff = (sum(peso)^2 / sum(peso^2)) / DEFF,
-      .groups = "drop"
-    ) |>
-    mutate(
-      prop  = p * 100,
-      lower = wilson_lo(p, pmax(n_eff, 1)) * 100,
-      upper = wilson_hi(p, pmax(n_eff, 1)) * 100
-    ) |>
-    select(-p)
-}
-df_dec_anual <- agrega_anual(pnad_anual, decil_num)
-df_nac_anual <- agrega_anual(pnad_anual)
+cat("Processando PNAD Anual (desenho complexo + Wilson)...\n")
+anual_results <- lapply(sort(unique(pnad_anual$ano)), function(yr) {
+  estimar_ano_desenho(filter(pnad_anual, ano == yr), yr)
+})
+df_dec_anual <- bind_rows(lapply(anual_results, `[[`, "dec"))
+df_nac_anual <- bind_rows(lapply(anual_results, `[[`, "nac"))
 
 # ==============================================================================
 # 2. PNADC (2016-2024) — desenho complexo exato (upa, estrato)
@@ -201,30 +226,9 @@ cat(sprintf(
   format(nrow(pnadc_d), big.mark = ".", decimal.mark = ",")
 ))
 
-cat("Calculando SE com desenho complexo por ano...\n")
+cat("Calculando SE com desenho complexo + Wilson por ano (PNADC)...\n")
 pnadc_results <- lapply(sort(unique(pnadc_d$ano)), function(yr) {
-  df_yr <- filter(pnadc_d, ano == yr)
-  des <- svydesign(
-    ids = ~upa, strata = ~estrato, weights = ~peso,
-    data = df_yr, nest = TRUE
-  )
-  p_dec <- svyby(~medio_completo, ~decil_num, des, svymean, na.rm = TRUE)
-  p_nac <- svymean(~medio_completo, des, na.rm = TRUE)
-  list(
-    dec = data.frame(
-      ano = yr,
-      decil_num = as.integer(as.character(p_dec$decil_num)),
-      prop = p_dec$medio_completo * 100, se = p_dec$se * 100
-    ) |>
-      mutate(lower = pmax(prop - Z95 * se, 0), upper = pmin(prop + Z95 * se, 100)) |>
-      select(-se),
-    nac = data.frame(
-      ano = yr, prop = as.numeric(p_nac) * 100,
-      se = as.numeric(SE(p_nac)) * 100
-    ) |>
-      mutate(lower = pmax(prop - Z95 * se, 0), upper = pmin(prop + Z95 * se, 100)) |>
-      select(-se)
-  )
+  estimar_ano_desenho(filter(pnadc_d, ano == yr), yr)
 })
 df_dec_pnadc <- bind_rows(lapply(pnadc_results, `[[`, "dec"))
 df_nac_pnadc <- bind_rows(lapply(pnadc_results, `[[`, "nac"))
@@ -406,7 +410,6 @@ salvar_grafico(p,
   formato = "pdf"
 )
 
-# Versao PT (2026-10-21): mesma redacao da nota do 041H para lacunas e ICs.
 nota_pt <- paste0(
   "Cada série é a proporção de jovens de 18 a 24 anos que concluíram o ",
   "ensino médio, por decil de renda domiciliar per capita; a linha verde ",
@@ -414,25 +417,26 @@ nota_pt <- paste0(
   "anos sem PNAD na série: 1994 (a pesquisa não foi realizada), 2000 e 2010 ",
   "(anos de Censo Demográfico, sem PNAD) e 2020--2021 (PNAD Contínua do ",
   "período da pandemia, excluída da série). Faixas cinza: intervalos de ",
-  "confiança de 95\\%. Na PNAD Anual (1992--2015), o intervalo é o de escore ",
-  "de Wilson, com o tamanho efetivo de amostra de Kish, ",
-  "$(\\sum w)^2/\\sum w^2$, dividido por um efeito de desenho de 2,0; na PNAD ",
-  "Contínua (2016--", max_ano, "), vem do próprio desenho amostral (estratos ",
-  "e unidades primárias de amostragem). Não há pontos de validação censitária ",
-  "independentes para esta variável (ver apêndice)."
+  "confiança de 95\\% de escore de Wilson calculados com a variância do ",
+  "desenho amostral complexo (estratos e unidades primárias de amostragem) ",
+  "em ambas as pesquisas (na PNAD Anual de 1992--1999, com unidades ",
+  "primárias reconstruídas a partir do setor censitário e do município; de ",
+  "2001 em diante, com as variáveis oficiais do IBGE). Não há pontos de ",
+  "validação censitária independentes para esta variável (ver apêndice)."
 )
 nota_en <- paste0(
   "Each series is the share of 18--24-year-olds who completed secondary ",
   "education, by decile of per-capita household income and for the ",
   "population as a whole (green line). Lines are interrupted in years ",
   "without a comparable survey (1994, 2000, 2010, 2020--2021). Shaded bands: ",
-  "95\\% CIs --- Wilson/Kish for PNAD Anual, design-based for PNAD ",
-  "Cont\\'{\\i}nua. No independent census validation points are available ",
-  "for this variable (see appendix)."
+  "design-based Wilson 95\\% CIs (strata and PSUs; reconstructed PSUs in ",
+  "1992--1999). No independent census validation points are available for ",
+  "this variable (see appendix)."
 )
 nota <- if (IDIOMA == "pt") nota_pt else nota_en
 
 finalizar_figura(
+  idioma = IDIOMA,
   plot = p,
   fig_label = FIG_LABEL,
   fig_cap = if (IDIOMA == "pt") paste0(

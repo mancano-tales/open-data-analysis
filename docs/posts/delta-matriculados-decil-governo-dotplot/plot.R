@@ -61,8 +61,9 @@ if (!file.exists(CACHED_PNADC)) {
 
 # ==============================================================================
 # 1-4b. CARREGAR E PREPARAR DADOS — idêntico a 042C_Tese.R (ver lá para o
-# detalhe metodológico de cada etapa: Kish/DEFF para PNAD Anual, svydesign
-# exato para PNADC, deltas por governo, painel "Full period").
+# detalhe de cada etapa: deltas por governo, painel "Full period"), exceto pelo
+# erro padrão da PNAD Anual, que desde 2026-12-23 vem do desenho amostral
+# (estrato e UPA), como na PNADC, e não mais de Kish com DEFF fixo de 2,0.
 # ==============================================================================
 cat("Carregando parquet...\n")
 # NOTA (2026-08-07): o filtro `!(fonte == "PNAD Anual" & ano >= 2012)` que ficava
@@ -78,20 +79,31 @@ pnad_all <- arrow::read_parquet(PARQUET_PNAD) |>
   filter(!is.na(decil_num), !is.na(ens_sup_a))
 
 pnad_anual <- pnad_all |> filter(fonte == "PNAD Anual")
-pnad_cont <- pnad_all |> filter(fonte == "PNAD Contínua")
+pnad_cont <- pnad_all |> filter(fonte == "PNAD Contínua") |> select(-any_of(c("estrato", "upa")))
+if (any(is.na(pnad_anual$upa)) || any(is.na(pnad_anual$estrato))) {
+  stop("PNAD Anual contem NAs em estrato/upa no parquet harmonizado.")
+}
 
-cat("Processando PNAD Anual (1992-2011)...\n")
-df_dec_anual <- pnad_anual |>
-  group_by(ano, decil_num) |>
-  summarise(
-    prop = Hmisc::wtd.mean(ens_sup_a, weights = peso, na.rm = TRUE) * 100,
-    n_eff = (sum(peso)^2 / sum(peso^2)) / 2.0,
-    .groups = "drop"
-  ) |>
-  mutate(
-    se = sqrt((prop / 100) * (1 - prop / 100) / pmax(n_eff, 1)) * 100,
+cat("Processando PNAD Anual (anos de fronteira de mandato) com desenho complexo (estrato e UPA)...\n")
+anos_anual_alvo <- c(1992L, 1995L, 1999L, 2003L, 2007L, 2011L, 2015L)
+stopifnot(all(anos_anual_alvo %in% pnad_anual$ano))
+anual_decil <- lapply(anos_anual_alvo, function(yr) {
+  df_yr <- filter(pnad_anual, ano == yr)
+  if (nrow(df_yr) == 0) {
+    return(NULL)
+  }
+  des <- svydesign(
+    ids = ~upa, strata = ~estrato, weights = ~peso,
+    data = df_yr, nest = TRUE
+  )
+  p <- svyby(~ens_sup_a, ~decil_num, des, svymean, na.rm = TRUE)
+  data.frame(
+    ano = yr, decil_num = as.integer(as.character(p$decil_num)),
+    prop = p$ens_sup_a * 100, se = p$se * 100,
     fonte = "PNAD Anual"
   )
+})
+df_dec_anual <- as_tibble(bind_rows(anual_decil))
 
 cat("Carregando cache PNADC...\n")
 raw_pnadc <- readRDS(CACHED_PNADC)
@@ -164,7 +176,7 @@ df_dec <- bind_rows(df_dec_anual, bind_rows(pnadc_decil)) |>
 #
 # Nota: o teste é o do IC do próprio delta (ci_low > 0 ou ci_high < 0), com
 # se_delta = sqrt(se1^2 + se0^2), que trata os dois anos como independentes.
-# É conservador contra a PNAD Anual (Kish/DEFF 2.0) e ignora a correlação entre
+# Ignora a correlação entre
 # ondas do painel da PNADC, de modo que o IC tende a ser largo demais — logo,
 # um ponto que sai colorido sai colorido com folga.
 # ------------------------------------------------------------------------------

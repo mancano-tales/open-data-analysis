@@ -20,6 +20,7 @@ async function copy(relative, destination) {
         'shared-pipeline/utils/plot_theme.R',
         // 2026-11-28: scripts novos citados pelos posts sincronizados com a dissertacao.
         'shared-pipeline/utils/traduzir_figura_pt.R',
+        'shared-pipeline/utils/desenho_pnad_anual.R',
         'shared-pipeline/pnadc/024_PNAD_Anual_Import_Universo_Completo.R',
         'shared-pipeline/pnadc/043_Extrair_Rede_Publica_Privada.R'];
       const exists = await fs.access(path.join(root, prefix + source)).then(() => true, () => false);

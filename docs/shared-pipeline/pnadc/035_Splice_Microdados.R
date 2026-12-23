@@ -43,6 +43,12 @@
 #       linhas/ano em 1992-2005) e elas entravam na base de todas as idades.
 #   (c) checagem de hierarquia passa a incluir ens_sup ⊆ medio_completo, que
 #       a decomposicao do 097F exige e ate' aqui so' ele verificava.
+#
+# 2026-11-08 (DEFF medido da PNAD Anual): colunas ADITIVAS de desenho amostral
+#   estrato, upa, desenho_amostral, estrato_rec, upa_rec. PNAD Anual 2001-2015:
+#   V4617/V4618 oficiais; 1992-1999: UPA reconstruida (shared-pipeline/utils/desenho_pnad_anual.R).
+#   PNADC: Estrato e UPA do cache. Nenhuma linha, ordem ou coluna antiga muda;
+#   conferido contra output/pre-desenho-backup/.
 # ==============================================================================
 
 library(dplyr)
@@ -194,7 +200,9 @@ df_pnad <- bind_rows(df_90, df_00) %>%   # bind_rows preenche V6003/V6007 com NA
     # ── medio_completo: concluiu o ensino médio ──────────────────────────────
     # Proxy padrão: 11+ anos de estudo (V4703, derivada IBGE do bloco de educação).
     # ∪ ens_sup para coerência hierárquica (entrou no superior ⇒ concluiu médio).
-    # ⚠ Caveat 1992-1995: ~21-22% de NA em anos_estudo_num → leve subestimação.
+    # 1992-1995: os ~21-22% de NA em anos_estudo_num sao criancas de 0-9 anos (IBGE
+    # nao calcula V4703 para elas). Entre 18-24 anos o NA e 0,5-0,7%, igual a
+    # 1996-1999 (medido em 2026-11-29, issue #43). Nao ha vies na coorte.
     medio_completo = as.integer(
       (!is.na(anos_estudo_num) & anos_estudo_num >= 11) | ens_sup == 1L
     ),
@@ -237,7 +245,9 @@ df_pnad <- bind_rows(df_90, df_00) %>%   # bind_rows preenche V6003/V6007 com NA
   ) %>%
   select(ano, idade, peso, renda_dom_pcta, renda_corrigida, ref_date,
          ing_medio, medio_completo, ens_sup, ens_sup_a, sup_completo, fonte,
-         sexo, cor, regiao, rural)
+         sexo, cor, regiao, rural,
+         # Desenho amostral (2026-11-08, aditivo): ver shared-pipeline/utils/desenho_pnad_anual.R
+         estrato, upa, desenho_amostral, estrato_rec, upa_rec)
 
 rm(df_90, df_00); gc()
 
@@ -334,11 +344,18 @@ df_pnadc <- df_pnadc %>%
     # aqui só passam adiante (pass-through), como ens_sup_a já faz.
     # local (V1022): 1=Urbana, 2=Rural — inverter para o binário 0/1 do rural.
     rural = case_when(local == 1L ~ 0L, local == 2L ~ 1L, TRUE ~ NA_integer_),
-    regiao = regiao_de_uf(uf)
+    regiao = regiao_de_uf(uf),
+    # Desenho amostral (2026-11-08, aditivo): Estrato e UPA do cache PNADC.
+    estrato = as.character(Estrato),
+    upa = as.character(UPA),
+    desenho_amostral = "oficial",
+    estrato_rec = NA_character_,
+    upa_rec = NA_character_
   ) %>%
   select(ano, idade, peso, renda_dom_pcta, renda_corrigida, ref_date,
          ing_medio, medio_completo, ens_sup, ens_sup_a, sup_completo, fonte,
-         sexo, cor, regiao, rural)
+         sexo, cor, regiao, rural,
+         estrato, upa, desenho_amostral, estrato_rec, upa_rec)
 
 # 3. Consolidação e Deflação
 cat("  → Unindo bases e deflacionando para Jan/2024...\n")

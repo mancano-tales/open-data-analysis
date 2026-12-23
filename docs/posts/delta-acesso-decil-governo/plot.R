@@ -83,20 +83,31 @@ pnad_all <- arrow::read_parquet(PARQUET_PNAD) |>
   filter(!is.na(decil_num), !is.na(ens_sup))
 
 pnad_anual <- pnad_all |> filter(fonte == "PNAD Anual")
-pnad_cont <- pnad_all |> filter(fonte == "PNAD Contínua")
+pnad_cont <- pnad_all |> filter(fonte == "PNAD Contínua") |> select(-any_of(c("estrato", "upa")))
+if (any(is.na(pnad_anual$upa)) || any(is.na(pnad_anual$estrato))) {
+  stop("PNAD Anual contem NAs em estrato/upa no parquet harmonizado.")
+}
 
-cat("Processando PNAD Anual (1992-2015)...\n")
-df_dec_anual <- pnad_anual |>
-  group_by(ano, decil_num) |>
-  summarise(
-    prop = Hmisc::wtd.mean(ens_sup, weights = peso, na.rm = TRUE) * 100,
-    n_eff = (sum(peso)^2 / sum(peso^2)) / 2.0,
-    .groups = "drop"
-  ) |>
-  mutate(
-    se = sqrt((prop / 100) * (1 - prop / 100) / pmax(n_eff, 1)) * 100,
+cat("Processando PNAD Anual (anos de fronteira de mandato) com desenho complexo (estrato e UPA)...\n")
+anos_anual_alvo <- c(1992L, 1995L, 1999L, 2003L, 2007L, 2011L, 2015L)
+stopifnot(all(anos_anual_alvo %in% pnad_anual$ano))
+anual_decil <- lapply(anos_anual_alvo, function(yr) {
+  df_yr <- filter(pnad_anual, ano == yr)
+  if (nrow(df_yr) == 0) {
+    return(NULL)
+  }
+  des <- svydesign(
+    ids = ~upa, strata = ~estrato, weights = ~peso,
+    data = df_yr, nest = TRUE
+  )
+  p <- svyby(~ens_sup, ~decil_num, des, svymean, na.rm = TRUE)
+  data.frame(
+    ano = yr, decil_num = as.integer(as.character(p$decil_num)),
+    prop = p$ens_sup * 100, se = p$se * 100,
     fonte = "PNAD Anual"
   )
+})
+df_dec_anual <- bind_rows(anual_decil)
 
 cat("Carregando cache PNADC...\n")
 raw_pnadc <- readRDS(CACHED_PNADC)
@@ -171,15 +182,14 @@ df_dec <- bind_rows(df_dec_anual, bind_rows(pnadc_decil)) |>
 # mudança não é estatisticamente distinguível de zero ao nível de 5%.
 #
 # O teste é o do IC do próprio delta, com se_delta = sqrt(se1^2 + se0^2), que
-# trata os dois anos como independentes: conservador contra a PNAD Anual
-# (Kish/DEFF 2.0) e cego à correlação entre ondas do painel da PNADC, de modo
-# que um ponto que sai colorido sai colorido com folga.
+# trata os dois anos como independentes (em ambos os anos o erro-padrão vem do
+# desenho amostral complexo via svydesign/svyby, desconsiderando eventual
+# correlação entre ondas do painel da PNADC).
 # ------------------------------------------------------------------------------
 NIVEIS_SINAL <- c("Gain", "Loss", "Not significant")
 
-# Rótulos NOMEADOS, não posicionais — esta figura não tem nenhuma perda
-# significativa, então o nível "Loss" é descartado da legenda (ver a nota em
-# `scale_colour_manual`) e um vetor posicional rotularia a chave errada.
+# Rótulos NOMEADOS (não posicionais) para preservar correspondência estável
+# entre níveis presentes na legenda e suas cores.
 ROTULOS_SINAL <- c(
   "Gain"            = "Gain (pp total)",
   "Loss"            = "Loss (pp total)",
@@ -275,7 +285,7 @@ delta_dec <- bind_rows(delta_dec, full_delta) |>
   mutate(governo = factor(governo, levels = unique(governo)))
 
 cat("\nFonte por painel (splice por mandato):\n")
-print(distinct(delta_dec, governo, fonte), n = 20)
+print(as.data.frame(distinct(delta_dec, governo, fonte)), row.names = FALSE)
 
 all_x <- c(delta_dec$ci_low, delta_dec$ci_high)
 xlim_shared <- c(
@@ -312,10 +322,8 @@ geoms_dotplot <- list(
 p_combined <- ggplot(delta_dec, aes(x = delta, y = factor(decil_num), colour = sinal)) +
   geoms_dotplot +
   facet_wrap(~governo, ncol = 3, scales = "fixed") +
-  # `drop` no padrão (TRUE) — ver a nota equivalente em 042C_Tese_Dotplot.R.
-  # No ggplot2 4.x, forçar a chave de um nível ausente desenha o rótulo sem o
-  # marcador; nesta figura, que não tem nenhuma perda significativa, isso
-  # produzia um "Loss" órfão na legenda.
+  # `drop` no padrão (TRUE): exibe na legenda apenas os níveis efetivamente
+  # presentes nos dados.
   scale_colour_manual(
     values = c(
       "Gain" = COR_POSITIVO,
