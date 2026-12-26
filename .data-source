@@ -8,3 +8,4 @@ tse_historico_drive = drive:projects/open-data-analysis/eleicoes-renda/historico
 
 # Matrizes agregadas do Sedap+ (data-raw/sedap), cópia canônica no Google Drive privado desde 2026-12-26.
 sedap = drive:projects/open-data-analysis/sedap
+# Catálogo de todos os conjuntos (origem, licença, se pode compartilhar): tools/data-source/data-catalog.md no repo-hub.
